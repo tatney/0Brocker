@@ -13,6 +13,10 @@ kotlin {
     }
 }
 dependencies {
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
+    implementation("com.google.crypto.tink:tink-android:1.21.0")
+    implementation("io.livekit:livekit-android:2.29.2")
     implementation(project(":shared"))
 
     implementation(libs.androidx.activity.compose)
@@ -29,6 +33,8 @@ fun publicSetting(name: String): String = providers.environmentVariable(name).or
     ?: providers.gradleProperty(name).orNull ?: cloudSettings.getProperty(name, "").trim().trim('"', '\'')
 fun quoted(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 val publicCloudKey = publicSetting("VITE_SUPABASE_ANON_KEY")
+val publicMapboxToken = publicSetting("MAPBOX_PUBLIC_TOKEN")
+require(publicMapboxToken.isBlank() || publicMapboxToken.startsWith("pk.")) { "Only a public Mapbox token may be embedded" }
 require(!publicCloudKey.startsWith("sb_secret_")) { "Only a public Supabase key may be embedded" }
 if (publicCloudKey.startsWith("eyJ")) {
     val payload = String(Base64.getUrlDecoder().decode(publicCloudKey.split('.')[1]))
@@ -42,6 +48,7 @@ android {
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         applicationId = when { isPreviewApp -> "com.homeapp.preview"; isLiveQaApp -> "com.homeapp.liveqa"; else -> "com.homeapp" }
         manifestPlaceholders["appLabel"] = when { isPreviewApp -> "0Brocker Preview"; isLiveQaApp -> "0Brocker Live QA"; else -> "0Brocker" }
         minSdk = libs.versions.android.minSdk.get().toInt()
@@ -49,6 +56,9 @@ android {
         buildConfigField("String", "SUPABASE_URL", quoted(publicSetting("VITE_SUPABASE_URL")))
         buildConfigField("String", "SUPABASE_KEY", quoted(publicCloudKey))
         buildConfigField("boolean", "IS_PREVIEW", isPreviewApp.toString())
+        buildConfigField("String", "MAPBOX_PUBLIC_TOKEN", quoted(publicMapboxToken))
+        buildConfigField("String", "MAPBOX_STYLE", quoted(publicSetting("MAPBOX_STYLE").ifBlank { "mapbox/streets-v12" }))
+        buildConfigField("String", "VALHALLA_BASE_URL", quoted(publicSetting("VALHALLA_BASE_URL").ifBlank { "https://valhalla1.openstreetmap.de" }))
         versionCode = 5
         versionName = "1.0.0-test.1"
     }

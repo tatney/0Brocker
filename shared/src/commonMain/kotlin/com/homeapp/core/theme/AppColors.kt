@@ -16,7 +16,7 @@ val kWalletNavy = Color(0xFF0D1B4B)
 // ─────────────────────────────────────────────────────────────────────────────
 // NEUTRALS
 // ─────────────────────────────────────────────────────────────────────────────
-val kBackground = Color(0xFFF6F5F2)
+val kBackground = Color(0xFFF8F9FC)
 val kSurface = Color(0xFFFFFFFF)
 val kTextPrimary = Color(0xFF252B33)
 val kTextSecondary = Color(0xFF68717C)
@@ -48,7 +48,7 @@ val kTealDark = Color(0xFF00564D)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Page-level plane. */
-val kSurfacePage = Color(0xFFF6F5F2)
+val kSurfacePage = Color(0xFFF8F9FC)
 
 /** Standard card plane. */
 val kSurfaceCard = Color(0xFFFFFFFF)

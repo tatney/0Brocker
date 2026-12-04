@@ -17,12 +17,28 @@ class V1PersistenceTest {
     }
     @Test fun testAccountWorksAndIncorrectPasswordIsRejected() = runBlocking {
         val db=db();SeedData.ensureTestAccount(db);SeedData.ensureTestAccount(db)
-        assertEquals(2L,db.homeAppDatabaseQueries.userCount().executeAsOne())
+        assertEquals(3L,db.homeAppDatabaseQueries.userCount().executeAsOne())
         val auth=AuthRepositoryImpl(db)
         assertTrue(auth.signIn("tester@0brocker.app","HomeTest!2026").isSuccess)
         assertTrue(auth.signIn("tester@0brocker.app","incorrect").isFailure)
         db.homeAppDatabaseQueries.updateUserPassword("",2)
         assertTrue(auth.signIn("tester@0brocker.app","anything").isFailure)
+    }
+    @Test fun simpleTestLoginIsInstalledForExistingDatabasesAndRejectsWrongPassword() = runBlocking {
+        val db=db()
+        val auth=AuthRepositoryImpl(db)
+        assertTrue(auth.signIn("testuser@gmail.com","Testuser@2026").isFailure)
+        SeedData.ensureTestAccount(db)
+        val user=db.homeAppDatabaseQueries.selectUserByEmail("testuser@gmail.com").executeAsOne()
+        assertTrue(user.password_hash.isNotBlank())
+        assertNotEquals("Testuser@2026",user.password_hash)
+        assertTrue(auth.signIn(" TESTUSER@gmail.com ","Testuser@2026").isSuccess)
+        auth.signOut()
+        assertTrue(auth.signIn("testuser@gmail.com","wrong-password").isFailure)
+        db.homeAppDatabaseQueries.updateUserPassword("outdated",user.id)
+        SeedData.ensureTestAccount(db)
+        assertEquals(user.id,db.homeAppDatabaseQueries.selectUserByEmail("testuser@gmail.com").executeAsOne().id)
+        assertTrue(auth.signIn("testuser@gmail.com","Testuser@2026").isSuccess)
     }
     @Test fun paymentSelectionDoesNotMarkBookingPaid() = runBlocking {
         val db=db();val repo=MarketplaceRepositoryImpl(db)

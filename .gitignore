@@ -29,6 +29,7 @@ apk/
 
 # Tooling
 .vercel/
+kotlin-js-store/
 *.log
 
 # Supabase CLI local state (project ref, pooler connection info)
@@ -39,3 +40,4 @@ supabase/.temp/
 
 # APK binaries are delivered through CI and Vercel, not source control
 admin/public/downloads/*.apk
+native/secure-chat/target/

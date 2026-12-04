@@ -22,10 +22,22 @@ internal fun provider(row: JsonObject) = ServiceProvider(
 class CloudMarketplaceRepository: MarketplaceRepository {
     override suspend fun attachPhoto(bookingId: Long, photo: ServicePhoto) { SupabaseGateway.uploadPhoto(bookingId, photo) }
     override fun observePhotos(bookingId: Long) = cloudFlow(emptyList<String>(),setOf("booking_photos")) { SupabaseGateway.read("booking_photos?select=object_path&booking_id=eq.$bookingId&uploaded=eq.true").rows().map { SupabaseGateway.photoUrl(it.string("object_path")) } }
-    override fun observeAllProviders() = cloudFlow(emptyList<ServiceProvider>()) { SupabaseGateway.rpc("provider_catalog",catalogLocation()).rows().map(::provider) }
+    override fun observeAllProviders() = cloudFlow(emptyList<ServiceProvider>(),allowGuest=true) {
+        try {
+            val services = SupabaseGateway.serviceSearchCatalog().rows().map { row ->
+                com.homeapp.features.services.map.SearchService(row.string("name"), ServiceCategory.valueOf(row.string("category")),
+                    (row["keywords"] as? JsonArray).orEmpty().map { it.jsonPrimitive.content },
+                    (row["icon_key"] as? JsonPrimitive)?.contentOrNull,
+                    (row["icon_asset_id"] as? JsonPrimitive)?.contentOrNull)
+            }
+            com.homeapp.features.services.map.ServiceSearchCatalogue.services = services
+        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: Exception) { /* Keep the last dictionary while offline or before migration. */ }
+        SupabaseGateway.catalog("provider_catalog",catalogLocation()).rows().map(::provider)
+    }
     override fun observeProvidersByCategory(category: String) = observeAllProviders().map {rows->rows.filter {it.category.equals(category,true)}}
     override fun observeProviderById(id: Long) = observeAllProviders().map {rows->rows.firstOrNull {it.id==id}}
-    override suspend fun searchProviders(query: String) = SupabaseGateway.rpc("provider_catalog").rows().map(::provider).filter {it.name.contains(query,true)||it.category.contains(query,true)||it.headline.contains(query,true)}
+    override suspend fun searchProviders(query: String) = SupabaseGateway.catalog("provider_catalog").rows().map(::provider).filter { com.homeapp.features.services.map.serviceQueryMatches(it, query) }
     private suspend fun booking(row: JsonObject): Booking {
         val me=(AppContainer.authRepository.observeSession().first() as? AuthState.SignedIn)?.user?.id?:0L
         return Booking(id=row.long("id"),customerId=if(row.string("customer_id")==SupabaseGateway.identity.value) me else 0,
@@ -59,8 +71,8 @@ class CloudMarketplaceRepository: MarketplaceRepository {
     override suspend fun insertReview(review: Review) { SupabaseGateway.rpc("submit_booking_review",json("p_booking" to review.bookingId,"p_scores" to JsonArray(listOf(review.quality,review.professionalism,review.timeliness,review.communication,review.valueRating,review.overall).map(::JsonPrimitive)),"p_comment" to review.comment)) }
 }
 class CloudPropertyRepository: PropertyRepository {
-    private fun property(r: JsonObject) = Property(r.long("id"),r.string("title"),r.string("location"),r.string("city"),r.string("listing_type"),r.string("asset_type"),r.string("property_category"),r.long("price_ugx"),r.string("price_label"),r.double("rating"),true,r.string("bedrooms"),r.string("emoji"),1000000000000L+r.long("owner_id"),r.string("owner_name"),true,r.double("ownership_valid_until").toLong())
-    override fun observeAll() = cloudFlow(emptyList<Property>()) {SupabaseGateway.rpc("property_catalog").rows().map(::property)}
+    private fun property(r: JsonObject) = Property(r.long("id"),r.string("title"),r.string("location"),r.string("city"),r.string("listing_type"),r.string("asset_type"),r.string("property_category"),r.long("price_ugx"),r.string("price_label"),r.double("rating"),true,r.string("bedrooms"),r.string("emoji"),1000000000000L+r.long("owner_id"),r.string("owner_name"),true,r.double("ownership_valid_until").toLong(),(r["map_latitude"] as? JsonPrimitive)?.doubleOrNull,(r["map_longitude"] as? JsonPrimitive)?.doubleOrNull)
+    override fun observeAll() = cloudFlow(emptyList<Property>(),allowGuest=true) {SupabaseGateway.catalog("property_catalog").rows().map(::property)}
     override fun search(query: String) = observeAll().map {it.filter {p->p.title.contains(query,true)||p.location.contains(query,true)||p.city.contains(query,true)}}
     override fun observeByType(type: String) = observeAll().map {it.filter {p->p.listingType==type}}
     override fun observeByFilters(listingType: String?,assetType: String?,category: String?) = observeAll().map {it.filter {p->(listingType==null||p.listingType==listingType)&&(assetType==null||p.assetType==assetType)&&(category==null||p.category==category)}}
@@ -76,12 +88,24 @@ class CloudPropertyRepository: PropertyRepository {
     override suspend fun insert(property: Property) {error("Publish through approved owner verification")}
 }
 class CloudChatRepository: ChatRepository {
-    private fun conversation(r: JsonObject) = ChatConversation(r.long("id"),r.string("name"),r.string("avatar_emoji"),r.string("last_message"),r.epoch("last_message_at"),0)
-    override fun observeConversations() = cloudFlow(emptyList<ChatConversation>()) {SupabaseGateway.read("conversations?select=*&order=last_message_at.desc").rows().map(::conversation)}
+    private fun conversation(r: JsonObject) = ChatConversation(r.long("id"),r.string("name"),r.string("avatar_emoji"),r.string("last_message"),r.epoch("last_message_at"),r.long("unread_count"),r.long("property_id").takeIf{it>0})
+    override fun observeConversations() = cloudFlow(emptyList<ChatConversation>()) {SupabaseGateway.rpc("my_conversations").rows().map(::conversation)}
     override fun observeConversation(id: Long) = observeConversations().map {it.firstOrNull {c->c.id==id}}
-    override fun observeMessages(conversationId: Long) = cloudFlow(emptyList<ChatMessage>()) {SupabaseGateway.read("messages?select=*&conversation_id=eq.$conversationId&order=created_at.asc").rows().map {r->ChatMessage(r.long("id"),r.long("conversation_id"),if(r.string("sender_id")==SupabaseGateway.identity.value) "me" else "other",r.string("text"),r.epoch("created_at"))}}
+    override fun observeMessages(conversationId: Long) = cloudFlow(emptyList<ChatMessage>()) {
+        val directory = try { com.homeapp.features.chat.SecureMessaging.devices(conversationId) } catch(e: kotlinx.coroutines.CancellationException) { throw e } catch (_: Exception) { emptyList() }
+        SupabaseGateway.read("messages?select=*&conversation_id=eq.$conversationId&order=created_at.asc").rows().map {r->
+            val stored = r.string("text")
+            var readable = true
+            val text = if (stored.startsWith("e2ee:v1:")) try {
+                com.homeapp.features.chat.SecureMessaging.open(conversationId,"message",stored.removePrefix("e2ee:v1:"),directory,r.string("sender_id"))
+            } catch (_: Exception) { readable=false; "Encrypted message — verify devices or use the original device to read it." }
+            else "[Legacy message · not end-to-end encrypted] " + stored
+            ChatMessage(r.long("id"),r.long("conversation_id"),if(r.string("sender_id")==SupabaseGateway.identity.value) "me" else "other",text,r.epoch("created_at"),readable)
+        }
+    }
     override suspend fun openOwnerConversation(propertyId: Long,userId: Long,ownerName: String) = SupabaseGateway.rpc("open_property_conversation",json("p_property" to propertyId)).jsonPrimitive.long
     override suspend fun conversationCount() = SupabaseGateway.read("conversations?select=id").rows().size.toLong()
-    override suspend fun unreadTotal() = 0L
-    override suspend fun sendMessage(conversationId: Long,text: String) {SupabaseGateway.rpc("send_conversation_message",json("p_conversation" to conversationId,"p_text" to text))}
+    override suspend fun unreadTotal() = SupabaseGateway.rpc("my_conversations").rows().sumOf {it.long("unread_count")}
+    override suspend fun markRead(conversationId: Long,throughMessageId: Long) {SupabaseGateway.rpc("mark_conversation_read",json("p_conversation" to conversationId,"p_through_message" to throughMessageId))}
+    override suspend fun sendMessage(conversationId: Long,text: String) {com.homeapp.features.chat.SecureMessaging.send(conversationId,text)}
 }

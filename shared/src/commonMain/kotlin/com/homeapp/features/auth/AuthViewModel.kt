@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Ordered steps of the sign-in / onboarding flow. */
-enum class AuthStep { SIGN_IN, SIGN_UP, ONBOARDING }
+enum class AuthStep { SIGN_IN, SIGN_UP, ONBOARDING, RECOVERY, CONFIRM_EMAIL }
 
 data class AuthUiState(
     val step: AuthStep = AuthStep.SIGN_IN,
@@ -22,6 +22,9 @@ data class AuthUiState(
     val avatarEmoji: String = DEFAULT_AVATAR,
     val isBusy: Boolean = false,
     val error: String? = null,
+    val emailCode: String = "",
+    val passwordConfirmation: String = "",
+    val notice: String? = null,
 ) {
     companion object {
         val AVATAR_CHOICES = listOf("🙂", "🧑", "👩", "🧔", "👩‍🦰", "🧑‍🦱")
@@ -40,7 +43,10 @@ class AuthViewModel : ViewModel() {
     fun chooseRole(role: com.homeapp.features.marketplace.WorkspaceRole) { _uiState.update {it.copy(role=role)} }
     fun testAccount(role: String, onDone: () -> Unit) {
         if(!com.homeapp.data.cloud.CloudRuntime.preview) return
-        _uiState.update {it.copy(email=role.lowercase()+"@test.0brocker.app",password="HomeTest!2026")}
+        _uiState.update {it.copy(
+            email=if(role=="Customer") com.homeapp.data.PreviewTestAccount.EMAIL else role.lowercase()+"@test.0brocker.app",
+            password=if(role=="Customer") com.homeapp.data.PreviewTestAccount.PASSWORD else "HomeTest!2026",
+        )}
         signIn(onDone)
     }
     fun onEmailChange(value: String) {
@@ -49,6 +55,35 @@ class AuthViewModel : ViewModel() {
 
     fun onPasswordChange(value: String) {
         _uiState.update { it.copy(password = value, error = null) }
+    }
+
+    fun openRecovery(confirmation: Boolean = false) {
+        _uiState.update { it.copy(step=if(confirmation) AuthStep.CONFIRM_EMAIL else AuthStep.RECOVERY,password="",passwordConfirmation="",emailCode="",error=null,notice=null) }
+    }
+    fun onEmailCodeChange(value: String) = _uiState.update {it.copy(emailCode=value.trim().take(4096),error=null)}
+    fun onPasswordConfirmationChange(value: String) = _uiState.update {it.copy(passwordConfirmation=value,error=null)}
+    fun sendEmailCode() {
+        val s=_uiState.value
+        if(s.isBusy) return
+        _uiState.update {it.copy(isBusy=true,error=null,notice=null)}
+        viewModelScope.launch {
+            repo.sendEmailCode(s.email,s.step==AuthStep.CONFIRM_EMAIL)
+                .onSuccess {_uiState.update {it.copy(isBusy=false,notice="If this address is eligible, an email has been sent. Copy its verification link without opening it, or enter the code if provided. Check your spam folder too.")}}
+                .onFailure {e->_uiState.update {it.copy(isBusy=false,error=e.message?:"Unable to send code")}}
+        }
+    }
+    fun finishEmailCode() {
+        val s=_uiState.value
+        if(s.isBusy) return
+        if(s.step==AuthStep.RECOVERY && (s.password.length<8 || s.password!=s.passwordConfirmation)) {
+            _uiState.update {it.copy(error="Use at least 8 characters and enter the same new password twice")};return
+        }
+        _uiState.update {it.copy(isBusy=true,error=null)}
+        viewModelScope.launch {
+            val result=if(s.step==AuthStep.CONFIRM_EMAIL) repo.confirmEmail(s.email,s.emailCode) else repo.resetPassword(s.email,s.emailCode,s.password)
+            result.onSuccess {_uiState.update {it.copy(step=AuthStep.SIGN_IN,isBusy=false,password="",passwordConfirmation="",emailCode="",notice=if(s.step==AuthStep.CONFIRM_EMAIL) "Email confirmed. Sign in to continue." else "Password changed. Sign in with your new password.")}}
+                .onFailure {e->_uiState.update {it.copy(isBusy=false,error=e.message?:"Code could not be verified. Request a new code.")}}
+        }
     }
 
     fun toggleMode() {
@@ -81,7 +116,7 @@ class AuthViewModel : ViewModel() {
                     }
                 }
                 .onFailure { e ->
-                    _uiState.update { it.copy(isBusy = false, error = e.message ?: "Unable to sign in") }
+                    _uiState.update { it.copy(isBusy = false, error = signInErrorMessage(e.message, com.homeapp.data.cloud.CloudRuntime.enabled)) }
                 }
         }
     }
@@ -101,7 +136,8 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             repo.signUp(email, state.password)
                 .onSuccess {
-                    _uiState.update { it.copy(isBusy = false, step = AuthStep.ONBOARDING) }
+                    val signedIn=repo.observeSession().first() is com.homeapp.data.model.AuthState.SignedIn
+                    _uiState.update { it.copy(isBusy = false, step = if(signedIn) AuthStep.ONBOARDING else AuthStep.CONFIRM_EMAIL,password="",notice=if(signedIn) null else "Copy the verification link from your email without opening it, or enter its code if provided.") }
                 }
                 .onFailure { e ->
                     _uiState.update { it.copy(isBusy = false, error = e.message ?: "Unable to create account") }
@@ -147,5 +183,14 @@ class AuthViewModel : ViewModel() {
 
     fun dismissError() {
         _uiState.update { it.copy(error = null) }
+    }
+}
+
+internal fun signInErrorMessage(message: String?, live: Boolean): String {
+    val invalid = message?.lowercase() in setOf("invalid login credentials", "invalid email or password")
+    return when {
+        invalid && live -> "Email or password not recognised. Use your live account; Preview and demo logins do not automatically work here. New account? Confirm your email, then try again."
+        invalid -> "Email or password not recognised for this device's offline workspace. Live accounts are separate."
+        else -> message ?: "Unable to sign in. Please try again."
     }
 }

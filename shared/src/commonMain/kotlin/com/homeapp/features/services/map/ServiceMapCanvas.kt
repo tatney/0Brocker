@@ -302,33 +302,10 @@ private fun ProviderMarker(
 
     Box(
         modifier = modifier
-            .size(48.dp)
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = label },
+            .size(48.dp),
         contentAlignment = Alignment.Center,
     ) {
-        // Leading mark: the service glyph, tinted by the category accent.
-        Surface(
-            shape = CircleShape,
-            color = if (selected) colors.accent else colors.container,
-            border = BorderStroke(
-                width = if (selected) 2.dp else 1.5.dp,
-                color = if (selected) colors.accent else colors.accent.copy(alpha = 0.45f),
-            ),
-            shadowElevation = if (selected) 6.dp else 2.dp,
-        ) {
-            Box(
-                modifier = Modifier.size(if (selected) 44.dp else 40.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = com.homeapp.core.icons.illustratedServiceIcon(category.name),
-                    contentDescription = null,
-                    tint = Color.Unspecified,
-                    modifier = Modifier.size(if (selected) 36.dp else 30.dp),
-                )
-            }
-        }
+        ServiceObjectMarker(category,selected,label,onClick)
 
         // Secondary: rating badge, anchored bottom-end.
         Surface(

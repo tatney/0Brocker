@@ -64,7 +64,7 @@ class ReviewViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
             if (booking == null || booking.customerId != customerId || booking.status == com.homeapp.data.model.BookingStatus.REVIEWED) {
                 _uiState.update { it.copy(isBusy = false, error = "This booking is unavailable or already reviewed") }; return@launch
             }
-            runCatching { AppContainer.marketplaceRepository.insertReview(
+            runCatching { saveBookingReview(AppContainer.marketplaceRepository,
                 Review(
                     id = kotlin.random.Random.nextLong(1_000_000, 9_999_999),
                     bookingId = bookingId,
@@ -78,9 +78,8 @@ class ReviewViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                     overall = state.overallRating,
                     comment = state.comment,
                     createdAtEpoch = currentTimeEpochSeconds(),
-                )
+                ), booking.status, com.homeapp.data.cloud.CloudRuntime.enabled
             )
-            if (booking.status in listOf(com.homeapp.data.model.BookingStatus.COMPLETED, com.homeapp.data.model.BookingStatus.PAYMENT)) AppContainer.marketplaceRepository.updateBookingStatus(bookingId, com.homeapp.data.model.BookingStatus.REVIEWED)
             }.onFailure { failure -> _uiState.update { it.copy(isBusy = false, error=failure.message?:"Review blocked") }; return@launch }
             _uiState.update { it.copy(isBusy = false, isSubmitted = true) }
             onDone()

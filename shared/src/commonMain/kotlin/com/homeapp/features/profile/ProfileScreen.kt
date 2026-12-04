@@ -18,6 +18,8 @@ import com.homeapp.core.icons.*
 fun ProfileScreen(onSignOut: () -> Unit, onBack: () -> Unit = {}, viewModel: ProfileViewModel = viewModel { ProfileViewModel() }, onVerification: () -> Unit = {}, onWorkspace: () -> Unit = {}) {
     val state by viewModel.uiState.collectAsState()
     val user = state.user
+    var privacy by rememberSaveable {mutableStateOf(false)}
+    if(privacy){com.homeapp.features.privacy.PrivacyCentre {privacy=false};return}
     var information by rememberSaveable { mutableStateOf<String?>(null) }
     val rose = Color(0xFFFF355D)
     if(information != null) AlertDialog(onDismissRequest = { information = null }, title = { Text(information!!) }, text = { Text("This service is not connected in the testing app yet.") }, confirmButton = { TextButton(onClick = { information = null }) { Text("Close") } })
@@ -38,6 +40,7 @@ fun ProfileScreen(onSignOut: () -> Unit, onBack: () -> Unit = {}, viewModel: Pro
             Text("EMAIL ADDRESS", fontSize = 13.sp, color = Color.DarkGray)
             Text(user?.email ?: "Not provided", fontSize = 15.sp)
             Spacer(Modifier.height(24.dp))
+            OutlinedButton(onClick={privacy=true}){Text("Privacy & permissions")}
             Button(onClick=onWorkspace,colors=ButtonDefaults.buttonColors(containerColor=rose)) {Text("Customer, provider and owner workspaces")}
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFFFEAF0))) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

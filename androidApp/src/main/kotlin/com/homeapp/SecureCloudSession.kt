@@ -11,9 +11,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /** Android Keystore protects refresh tokens; preferences contain only ciphertext. */
-class SecureCloudSession(context: Context) {
-    private val prefs=context.getSharedPreferences("cloud-session",Context.MODE_PRIVATE)
-    private val alias="homeapp-cloud-session-v1"
+class SecureCloudSession(context: Context, preferenceName: String = "cloud-session", private val alias: String = "homeapp-cloud-session-v1") {
+    private val prefs=context.getSharedPreferences(preferenceName,Context.MODE_PRIVATE)
     private fun key(): SecretKey {
         val store=KeyStore.getInstance("AndroidKeyStore").apply {load(null)}
         (store.getKey(alias,null) as? SecretKey)?.let {return it}

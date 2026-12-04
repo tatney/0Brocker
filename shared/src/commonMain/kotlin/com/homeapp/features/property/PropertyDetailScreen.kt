@@ -1,5 +1,8 @@
-﻿package com.homeapp.features.property
+package com.homeapp.features.property
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import com.homeapp.core.widgets.AppTopBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -57,6 +61,11 @@ import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kTealLight
 import com.homeapp.core.theme.kTextSecondary
+import com.homeapp.core.widgets.StitchText
+import com.homeapp.core.widgets.StitchPill
+import com.homeapp.core.widgets.StitchInk
+import com.homeapp.core.widgets.StitchMuted
+import com.homeapp.core.widgets.LocalAccountAction
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.CTAButton
 import com.homeapp.core.widgets.OutlineButton
@@ -71,14 +80,18 @@ fun PropertyDetailScreen(
     onOpenThread: (Long) -> Unit = {},
     mapContract: MapContract = StaticMapPlaceholder,
     viewModel: PropertyDetailViewModel = viewModel(),
+    onMap: () -> Unit = {},
 ) {
+    val accountAction = LocalAccountAction.current
     val property by viewModel.property.collectAsState()
     val saved by viewModel.isSaved.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val isContacting by viewModel.isContacting.collectAsState()
     val error by viewModel.error.collectAsState()
     error?.let { message -> AlertDialog(onDismissRequest={viewModel.error.value=null},title={Text("Unable to complete action")},text={Text(message)},confirmButton={TextButton(onClick={viewModel.error.value=null}){Text("Close")}}) }
     var showContact by remember { mutableStateOf(false) }
     if (showContact) AlertDialog(onDismissRequest = { showContact = false }, title = { Text("Direct owner contact") },
-        text = { Text(if(com.homeapp.data.cloud.CloudRuntime.enabled) "Send a direct enquiry to this listing?s owner. Calling is not connected." else "This is an offline test conversation between the sample customer and owner accounts.") },
+        text = { Text(if(com.homeapp.data.cloud.CloudRuntime.enabled) "Send a direct enquiry to this listing's owner. Calling is not connected." else "This is an offline test conversation between the sample customer and owner accounts.") },
         confirmButton = { TextButton(onClick = { showContact = false; viewModel.messageOwner(onOpenThread) }) { Text(if(com.homeapp.data.cloud.CloudRuntime.enabled) "Message owner" else "Test conversation") } },
         dismissButton = { TextButton(onClick = { showContact = false }) { Text("Close") } })
 
@@ -90,18 +103,20 @@ fun PropertyDetailScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(MaterialTheme.colorScheme.surface)
+                        .navigationBarsPadding()
                         .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(kSpaceSM)) {
                         OutlineButton(
                             text = "Contact",
-                            onClick = { showContact = true },
+                            onClick = { accountAction("contact a property owner") { showContact = true } },
                             icon = IconPhone,
                             modifier = Modifier.weight(1f),
                         )
                         CTAButton(
                             text = "Message owner",
-                            onClick = { viewModel.messageOwner(onOpenThread) },
+                            enabled = !isContacting,
+                            onClick = { accountAction("message a property owner") { viewModel.messageOwner(onOpenThread) } },
                             icon = IconChat,
                             modifier = Modifier.weight(1.4f),
                         )
@@ -116,7 +131,8 @@ fun PropertyDetailScreen(
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("Loading listing…", style = MaterialTheme.typography.bodyLarge)
+                if (isLoading) Text("Loading listing…", style = MaterialTheme.typography.bodyLarge)
+                else com.homeapp.core.widgets.EmptyState("Listing unavailable",subtitle="It may have been removed or is no longer published.",actionLabel="Back to properties",onAction=onBack)
             }
             return@Scaffold
         }
@@ -125,11 +141,11 @@ fun PropertyDetailScreen(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
             contentPadding = PaddingValues(bottom = kSpaceSM),
         ) {
-            item { HeroHeader(p, saved, viewModel::onToggleFavorite, onBack) }
+            item { HeroHeader(p, saved, { accountAction("save this home") { viewModel.onToggleFavorite() } }, onBack) }
             item { PriceBanner(p) }
             item { AmenitiesSection(p) }
             item { DescriptionSection(p) }
-            item { MapSection(p, mapContract) }
+            item { MapSection(p, mapContract,onMap) }
             item { LandlordCard(p) }
         }
     }
@@ -142,56 +158,13 @@ private fun HeroHeader(
     onToggleSave: () -> Unit,
     onBack: () -> Unit,
 ) {
-    Box {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)
-                .background(
-                    brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                        listOf(kTealLight, MaterialTheme.colorScheme.surface),
-                    ),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            AppStateIcon(
-                icon = property.assetIcon,
-                tint = property.assetStyle.colors.accent,
-                size = 104.dp,
-                modifier = Modifier.padding(top = kSpaceLG),
-            )
-            Row(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = kSpaceMD, bottom = kSpaceMD),
-                horizontalArrangement = Arrangement.spacedBy(kSpaceSM),
-            ) {
-                TagBadge(
-                    text = property.title.substringAfter(" in ", missingDelimiterValue = property.bedrooms),
-                )
-            }
+    Column {
+        AppTopBar("Property Details",onBack=onBack)
+        Row(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=6.dp),verticalAlignment=Alignment.CenterVertically) {
+            StitchPill("ZERO BROKERAGE · DIRECT OWNER",MaterialTheme.colorScheme.primary,MaterialTheme.colorScheme.primaryContainer,Modifier.weight(1f))
+            IconButton(onClick=onToggleSave) {Icon(IconBookmark,if(saved)"Remove saved listing" else "Save listing",tint=if(saved)MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface)}
         }
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .padding(start = kSpaceSM, top = kSpaceSM)
-                .background(MaterialTheme.colorScheme.surface, CircleShape),
-        ) {
-            Icon(imageVector = IconBack, contentDescription = "Back", tint = MaterialTheme.colorScheme.onSurface)
-        }
-        IconButton(
-            onClick = onToggleSave,
-            modifier = Modifier
-                .padding(end = kSpaceSM, top = kSpaceSM)
-                .align(Alignment.TopEnd)
-                .background(MaterialTheme.colorScheme.surface, CircleShape),
-        ) {
-            Icon(
-                imageVector = IconBookmark,
-                contentDescription = "Save",
-                tint = if (saved) kPrimaryRed else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        StitchPropertyVisual(Modifier.fillMaxWidth().padding(horizontal=16.dp).height(246.dp).clip(RoundedCornerShape(12.dp)))
     }
 }
 
@@ -203,7 +176,7 @@ private fun PriceBanner(property: Property) {
                 text = property.formatPrice(),
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.Bold,
-                color = kPrimaryRed,
+                color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.width(kSpaceSM))
             TagBadge(text = property.priceUnitLabel(), foreground = kTextSecondary, background = MaterialTheme.colorScheme.surfaceVariant)
@@ -262,36 +235,25 @@ private fun SectionTitle(title: String) {
 
 @Composable
 private fun AmenitiesSection(property: Property) {
-    Box(modifier = Modifier.padding(top = kSpaceMD)) {
-        Column {
-            SectionTitle("Highlights")
-            val amenities = property.amenities()
-            AppCard(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = kSpaceMD),
-        ) {
-            Column(Modifier.padding(kSpaceMD), verticalArrangement = Arrangement.spacedBy(kSpaceMD)) {
-                amenities.chunked(2).forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(kSpaceSM)) {
-                            row.forEach { (label, value) ->
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        text = value,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = kTextSecondary,
-                                    )
-                                }
-                            }
-                            if (row.size == 1) Spacer(Modifier.weight(1f))
+    Column(Modifier.padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        androidx.compose.material3.Surface(shape=RoundedCornerShape(14.dp),color=androidx.compose.ui.graphics.Color.White) {
+            Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                property.amenities().take(4).forEach { (label,value) ->
+                    androidx.compose.material3.Surface(modifier=Modifier.weight(1f),shape=RoundedCornerShape(10.dp),color=androidx.compose.ui.graphics.Color(0xFFF1F4F6)) {
+                        Column(Modifier.padding(horizontal=6.dp,vertical=12.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                            Icon(property.assetIcon,null,Modifier.size(20.dp),tint=MaterialTheme.colorScheme.primary)
+                            StitchText(value,11,weight=FontWeight.SemiBold,maxLines=3)
+                            StitchText(label,9,StitchMuted,maxLines=2)
                         }
                     }
                 }
             }
+        }
+        StitchText("Property Features",16,weight=FontWeight.Bold)
+        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            StitchPill(property.assetType.lowercase().replaceFirstChar{it.uppercase()},MaterialTheme.colorScheme.primary)
+            StitchPill(if(property.isRent())"For rent" else "For sale",MaterialTheme.colorScheme.primary)
+            StitchPill("Direct owner",MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -310,7 +272,7 @@ private fun DescriptionSection(property: Property) {
 }
 
 @Composable
-private fun MapSection(property: Property, mapContract: MapContract) {
+private fun MapSection(property: Property, mapContract: MapContract,onMap:()->Unit) {
     Column(modifier = Modifier.padding(top = kSpaceMD)) {
         SectionTitle("Location")
         AppCard(
@@ -327,6 +289,7 @@ private fun MapSection(property: Property, mapContract: MapContract) {
                 )
             }
         }
+        TextButton(onClick=onMap,modifier=Modifier.fillMaxWidth()){Text("Browse property map")}
     }
 }
 

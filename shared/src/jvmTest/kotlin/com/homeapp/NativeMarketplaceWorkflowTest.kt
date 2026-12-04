@@ -33,6 +33,7 @@ class NativeMarketplaceWorkflowTest {
             val owner=q.selectUserByEmail("owner@test.0brocker.app").executeAsOne();val customer=q.selectUserByEmail("customer@test.0brocker.app").executeAsOne()
             assertTrue(auth.signIn(customer.email!!,"HomeTest!2026").isSuccess)
             val thread=chat.openOwnerConversation(1,customer.id,owner.full_name);chat.sendMessage(thread,"Can I view tomorrow?")
+            assertEquals(1L, chat.observeConversations().first().single().propertyId)
             auth.signOut();auth.signIn(owner.email!!,"HomeTest!2026")
             assertEquals(thread,chat.observeConversations().first().single().id)
             assertFalse(chat.observeMessages(thread).first().single().isMine);chat.sendMessage(thread,"Yes, at 10 AM")
@@ -63,6 +64,26 @@ class NativeMarketplaceWorkflowTest {
             auth.signOut();auth.signIn("provider@test.0brocker.app","HomeTest!2026");repo.providerAction(id,"request_completion")
             auth.signOut();auth.signIn(customer.email,"HomeTest!2026");repo.recordCustomerResponse(id,customer.id,"COMPLETED_REPAIR")
             assertEquals(BookingStatus.COMPLETED,repo.observeBookingById(id).first()!!.status)
+        } finally {CloudRuntime.configure("","",false)}
+        Unit
+    }
+    @Test fun cancelledArrivedPreviewBookingCannotBeCompleted()=runBlocking {
+        CloudRuntime.configure("","",true)
+        try {
+            val db=db();val auth=AuthRepositoryImpl(db);val repo=MarketplaceRepositoryImpl(db);val q=db.homeAppDatabaseQueries
+            auth.signIn("customer@test.0brocker.app","HomeTest!2026")
+            val customer=q.selectUserByEmail("customer@test.0brocker.app").executeAsOne()
+            val p=repo.observeAllProviders().first().first {it.status==ProviderStatus.AVAILABLE}
+            val id=repo.createBooking(Booking(0,customer.id,p.id,serviceType=p.category,description="Diagnostic visit",requestKey="cancel-completion",locationText="Test address",lat=p.lat,lng=p.lng,baseCost=p.priceFrom,totalCost=p.priceFrom))
+            auth.signOut();auth.signIn("provider@test.0brocker.app","HomeTest!2026");repo.providerAction(id,"accept")
+            auth.signOut();auth.signIn(customer.email!!,"HomeTest!2026")
+            repo.recordCustomerResponse(id,customer.id,"ARRIVED")
+            repo.recordCustomerResponse(id,customer.id,"CANCELLED","CUSTOMER_CANCELLED")
+            for(action in listOf("COMPLETED_DIAGNOSTIC","COMPLETED_REPAIR")) {
+                assertFailsWith<IllegalArgumentException>{repo.recordCustomerResponse(id,customer.id,action)}
+            }
+            assertEquals(BookingStatus.REVIEW_REQUIRED,repo.observeBookingById(id).first()!!.status)
+            assertEquals(0L,q.customerFeedbackByBooking(id).executeAsOne().completion_epoch)
         } finally {CloudRuntime.configure("","",false)}
         Unit
     }

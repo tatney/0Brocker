@@ -1,5 +1,13 @@
-﻿package com.homeapp.features.services.map
+package com.homeapp.features.services.map
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import com.homeapp.core.icons.*
+import com.homeapp.core.widgets.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.homeapp.core.icons.IconArrowForward
 import com.homeapp.core.icons.IconBack
@@ -112,109 +121,96 @@ fun ServiceMapScreen(
     onNavigateMain: (String) -> Unit = { onBack() },
     viewModel: MapViewModel = viewModel { MapViewModel() },
 ) {
+    val accountAction = com.homeapp.core.widgets.LocalAccountAction.current
+    LaunchedEffect(initialCategory){if(initialCategory!=null)viewModel.onCategorySelect(initialCategory)}
+    val viewport=viewModel.viewport
     val uiState by viewModel.uiState.collectAsState()
-    val providers by viewModel.providers.collectAsState()
+    val eligible by viewModel.providers.collectAsState()
+    val all by remember{com.homeapp.data.AppContainer.marketplaceRepository.observeAllProviders()}.collectAsState(emptyList())
     val userLocation by viewModel.userLocation.collectAsState()
-    val locationNotice by UserLocation.status.collectAsState()
-    val sheetState = rememberModalBottomSheetState()
-    val scope = rememberCoroutineScope()
-
-    // Apply the deep-linked prefilter once, when the route delivers it.
-    LaunchedEffect(initialCategory) {
-        if (initialCategory != null) viewModel.onCategorySelect(initialCategory)
-    }
-
-    Column(modifier = modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
-    Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-        if (uiState.isMapView) {
-            ServiceMapCanvas(
-                providers = providers,
-                selectedProvider = uiState.selectedProvider,
-                onProviderMarkerClick = { viewModel.onProviderSelect(it) },
-                modifier = Modifier.fillMaxSize(),
-                // Was never passed before, so the location dot could not render.
-                userLocation = userLocation,
-            )
-        } else {
-            BrowseProviderList(
-                providers = providers,
-                selectedProvider = uiState.selectedProvider,
-                // Select only. Navigating here as well meant the browse row
-                // skipped the preview sheet and went straight to the profile,
-                // so the two views behaved differently for the same tap.
-                onProviderClick = { viewModel.onProviderSelect(it) },
-            )
-        }
-
-        ExploreHeader(
-            locationNotice = if (userLocation == null) "$locationNotice Map preview: Kampala; this is not your location." else locationNotice,
-            searchQuery = uiState.searchQuery,
-            onSearchQueryChange = viewModel::onSearchQueryChange,
-            selectedCategory = uiState.selectedCategory,
-            onCategorySelect = viewModel::onCategorySelect,
-            isMapView = uiState.isMapView,
-            onToggleView = viewModel::toggleView,
-            sort = uiState.sortBy, onSort = viewModel::onSortChange,
-            availableOnly = uiState.availableOnly, onAvailable = viewModel::onAvailableChange,
-            onBack = onBack,
-        )
-
-        // Result count, worded for the active filter.
-        Surface(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = kSpaceLG),
-            shape = RoundedCornerShape(50),
-            color = kSurface,
-            shadowElevation = 4.dp,
-        ) {
-            Text(
-                text = if (providers.isEmpty()) {
-                    if(com.homeapp.data.cloud.CloudRuntime.enabled) "No available verified provider covers this location." else "No eligible test provider at this location."
-                } else if (uiState.selectedCategory == ServiceCategory.ALL) {
-                    "${providers.size} providers nearby"
-                } else {
-                    "${providers.size} ${uiState.selectedCategory.label} providers"
-                },
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = kSpaceMD, vertical = kSpaceSM),
-            )
+    var ratingOnly by rememberSaveable{mutableStateOf(false)}
+    var notice by remember{mutableStateOf("")}
+    val previewMap=com.homeapp.data.cloud.CloudRuntime.preview&&userLocation==null
+    val source=if(previewMap)all.filter{it.lat.isFinite()&&it.lng.isFinite()&&it.lat in -90.0..90.0&&it.lng in -180.0..180.0&&it.lng!=0.0}else eligible
+    val hasSearch=uiState.searchQuery.isNotBlank()
+    val displayed=serviceMapResults(source,uiState.searchQuery,uiState.selectedCategory,ratingOnly,uiState.sortBy)
+    LaunchedEffect(displayed.map{it.id}){if(displayed.none{it.id==uiState.selectedProvider?.id})viewModel.onProviderSelect(displayed.firstOrNull())}
+    val selected=displayed.firstOrNull{it.id==uiState.selectedProvider?.id}
+    val mapCenter = remember(userLocation, source.isNotEmpty()) { userLocation ?: source.firstOrNull()?.let { GeoPoint(it.lat,it.lng) } ?: GeoPoint(0.3476,32.5825) }
+    var routeRequested by remember { mutableStateOf(false) }
+    var roadRoute by remember { mutableStateOf<com.homeapp.core.map.RoadRoute?>(null) }
+    var routeBusy by remember { mutableStateOf(false) }
+    var routeNotice by remember { mutableStateOf("") }
+    LaunchedEffect(selected?.id,userLocation) { routeRequested=false;roadRoute=null;routeNotice="" }
+    LaunchedEffect(routeRequested,selected?.id,userLocation) {
+        roadRoute=null;routeBusy=false
+        if(routeRequested && selected!=null && userLocation!=null) {
+            routeBusy=true
+            try { roadRoute=com.homeapp.core.map.ValhallaRouting.route(GeoPoint(selected.lat,selected.lng),userLocation!!) }
+            catch(cancelled:kotlinx.coroutines.CancellationException) { throw cancelled }
+            catch(error:Exception) {
+                // Log types only: never log the request URL, coordinates or credentials.
+                println("Road routing failure: "+generateSequence(error as Throwable?){it.cause}.take(3).joinToString(" / "){it::class.simpleName.orEmpty()})
+                routeNotice="Road route unavailable. Try again or use the provider list.";routeRequested=false
+            }
+            finally { routeBusy=false }
         }
     }
-
-    TextButton(onClick={scope.launch {val auth=com.homeapp.data.AppContainer.authRepository.observeSession().first();val id=(auth as? com.homeapp.data.model.AuthState.SignedIn)?.user?.id;if(id!=null) com.homeapp.data.AppContainer.workspaceRepository.selectRole(id,com.homeapp.features.marketplace.WorkspaceRole.CUSTOMER);onNavigateMain("WORKSPACES")}}){Text("Suggest a missing service")}
-    StorefrontBottomBar(listOf(
-        AppBottomBarItem("0Brocker", IconHome, false) { onNavigateMain("HOME") },
-        AppBottomBarItem("Property", IconHome, false) { onNavigateMain("PROPERTY") },
-        AppBottomBarItem("Services", IconWrench, true) { onNavigateMain("SERVICES") },
-        AppBottomBarItem("Payments", IconCreditCard, false) { onNavigateMain("PAYMENTS") },
-    ))
-    }
-
-    // Marker / row tap selects the provider and shows the preview sheet; the
-    // sheet's primary action is what navigates on to the profile.
-    uiState.selectedProvider?.let { provider ->
-        ModalBottomSheet(
-            onDismissRequest = { viewModel.onProviderSelect(null) },
-            sheetState = sheetState,
-            containerColor = kSurface,
-        ) {
-            ProviderPreviewSheet(
-                provider = provider,
-                onViewProfile = {
-                    viewModel.onProviderSelect(null)
-                    scope.launch { onProviderClick(provider.id) }
-                },
-                onRequestService = {
-                    viewModel.onProviderSelect(null)
-                    scope.launch { onRequestService(provider.id) }
-                },
-            )
+    val purple=Color(0xFF7321BC)
+    Column(modifier.fillMaxSize().background(StitchPage).navigationBarsPadding()) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            if(uiState.isMapView)DiscoveryMapCanvas(displayed.map{p->val distance=if(previewMap) "Sample" else p.formatDistance().removeSuffix(" away");DiscoveryPin(p.id,GeoPoint(p.lat,p.lng),if(previewMap)"Sample profile" else "$distance · ★ ${p.formatRating()}",serviceCategory=serviceCategoryOf(p.category),distanceLabel=distance,providerName=p.name)},selected?.id,{id->viewModel.onProviderSelect(displayed.firstOrNull{it.id==id})},purple,Modifier.fillMaxSize(),mapCenter,userLocation,initialZoom=16,headerInsetDp=150,roadRoute=roadRoute,viewport=viewport)
+            else Column(Modifier.fillMaxSize().padding(top=154.dp)){if(hasSearch)BrowseProviderList(displayed,selected,{onProviderClick(it.id)})else EmptyState("Search for a service",subtitle="Type plumber, electrician or another service to see available professionals.")}
+            Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    Surface(shape=RoundedCornerShape(16.dp),color=Color.White,shadowElevation=2.dp){IconButton(onClick=onBack){Icon(IconBack,"Back")}}
+                    Surface(Modifier.weight(1f),shape=RoundedCornerShape(16.dp),color=Color.White,shadowElevation=2.dp){Row(Modifier.heightIn(min=48.dp).padding(horizontal=10.dp),verticalAlignment=Alignment.CenterVertically){Icon(IconSearch,null,Modifier.size(18.dp),tint=purple);Spacer(Modifier.width(7.dp));androidx.compose.foundation.text.BasicTextField(uiState.searchQuery,viewModel::onSearchQueryChange,Modifier.weight(1f),singleLine=true,textStyle=androidx.compose.ui.text.TextStyle(fontFamily=com.homeapp.core.theme.JakartaFontFamily,fontSize=12.sp,color=StitchInk),decorationBox={field->Box{if(uiState.searchQuery.isBlank())StitchText("Search plumber, electrician…",12,StitchMuted,maxLines=1);field()}})}}
+                    Surface(shape=RoundedCornerShape(16.dp),color=Color.White,shadowElevation=2.dp){IconButton(onClick=viewModel::toggleView){Icon(if(uiState.isMapView)IconList else IconMap,if(uiState.isMapView)"List view" else "Map view")}}
+                }
+                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    var categoriesOpen by remember{mutableStateOf(false)}
+                    Box{FilterChip(selected=true,onClick={categoriesOpen=true},label={StitchText(uiState.selectedCategory.label+"  ⌄",12,purple,FontWeight.Bold)});DropdownMenu(categoriesOpen,{categoriesOpen=false}){ServiceCategory.entries.forEach{category->DropdownMenuItem(text={Text(category.label)},onClick={viewModel.onCategorySelect(category);categoriesOpen=false})}}}
+                    FilterChip(selected=ratingOnly,onClick={ratingOnly=!ratingOnly},label={StitchText("★ 4.5+",12,StitchInk)})
+                    Surface(shape=RoundedCornerShape(30.dp),color=Color(0xFFECFDF5)){StitchText("Available now",12,Color(0xFF047857),FontWeight.Bold,Modifier.padding(horizontal=12.dp,vertical=10.dp))}
+                    FilterChip(selected=uiState.sortBy==SortOption.LOWEST_PRICE,onClick={viewModel.onSortChange(if(uiState.sortBy==SortOption.LOWEST_PRICE)SortOption.NEAREST else SortOption.LOWEST_PRICE)},label={StitchText("Price  ⌄",12,StitchInk)})
+                }
+                if(previewMap)StitchPill("Sample directory · share location to request",purple,Color.White)
+                else if(userLocation==null)Surface(shape=RoundedCornerShape(12.dp),color=Color.White){TextButton(onClick={UserLocation.request()}){StitchText("Use my location to find eligible professionals",11,purple,FontWeight.Bold)}}
+            }
+            if(uiState.isMapView)Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                if(hasSearch) Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)){
+                    Surface(shape=RoundedCornerShape(30.dp),color=StitchInk,shadowElevation=3.dp,modifier=Modifier.weight(1f)){StitchText("${displayed.size} ${if(previewMap)"Sample Pros" else "Pros Nearby"}",12,Color.White,FontWeight.Bold,Modifier.padding(12.dp))}
+                    Surface(onClick={viewModel.onSearchQueryChange("");viewModel.onCategorySelect(ServiceCategory.ALL);viewModel.onSortChange(SortOption.NEAREST);ratingOnly=false;notice=""},shape=RoundedCornerShape(30.dp),color=Color.White,shadowElevation=3.dp,modifier=Modifier.weight(1f)){StitchText("Clear filters",12,purple,FontWeight.Bold,Modifier.padding(12.dp))}
+                }
+                if(notice.isNotBlank())StitchPill(notice,purple,Color.White)
+                if(selected!=null)Surface(shape=RoundedCornerShape(24.dp),color=Color.White,shadowElevation=5.dp,border=androidx.compose.foundation.BorderStroke(1.dp,Color(0xFFE2E8F0))) {
+                    Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(14.dp)){
+                        Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically){StitchIcon(selected.categoryIcon,purple,Color(0xFFF3E8FF),48);Column(Modifier.weight(1f)){StitchText(selected.name,17,weight=FontWeight.ExtraBold,maxLines=1);StitchText(selected.category,12,StitchMuted);StitchText("★ ${selected.formatRating()}  ·  ${if(previewMap)"Sample profile" else selected.formatDistance()}",11,Color(0xFFB77905),FontWeight.Bold)}}
+                        Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                roadRoute?.let { route -> StitchText("Drive estimate: "+kotlin.math.ceil(route.durationSeconds/60).toInt()+" min / "+(kotlin.math.round(route.distanceKm*10)/10)+" km",11,purple,FontWeight.Bold) }
+                                if(routeNotice.isNotBlank())StitchText(routeNotice,10,StitchMuted)
+                            }
+                            TextButton(enabled=!routeBusy,onClick={if(userLocation==null){UserLocation.request();routeNotice="Share location to calculate a road route"}else{routeNotice="";routeRequested=!routeRequested}}){StitchText(if(routeBusy)"Finding route..." else if(roadRoute!=null)"Hide route" else "Road route",11,purple,FontWeight.Bold)}
+                        }
+                        HorizontalDivider(color=Color(0xFFF1F5F9))
+                        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
+                            Column(Modifier.weight(1f)){StitchText("STANDARD VISIT",9,Color(0xFF94A3B8),FontWeight.Bold);StitchText(selected.formatPrice(),16,weight=FontWeight.ExtraBold)}
+                            TextButton(onClick={onProviderClick(selected.id)}){StitchText("Profile",12,purple,FontWeight.Bold)}
+                            Button(onClick={accountAction("request a service") {
+                                val current = eligible.firstOrNull { it.id == selected.id }
+                                if(current != null && com.homeapp.features.verification.VerificationPolicy.eligible(current,com.homeapp.core.time.currentTimeEpochSeconds())) onRequestService(current.id)
+                                else if(userLocation == null) { UserLocation.request(); notice="Share your location to check provider eligibility" }
+                                else notice="Provider availability is refreshing. Try again shortly or choose another professional."
+                            }},shape=RoundedCornerShape(16.dp),colors=ButtonDefaults.buttonColors(containerColor=purple)){StitchText(if(previewMap)"Check Nearby" else "Book Now  →",12,Color.White,FontWeight.Bold)}
+                        }
+                    }
+                }else Surface(shape=RoundedCornerShape(18.dp),color=Color.White){Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)){StitchText(if(!hasSearch) "What service do you need?" else if(userLocation==null && !previewMap) "Share your location" else "No available professionals nearby",15,weight=FontWeight.Bold);StitchText(if(!hasSearch) "Type a service such as plumber or electrician. Available matching professionals will appear here with their distance." else if(userLocation==null && !previewMap) "Location is needed to find nearby professionals and calculate distance." else "Try another service, adjust the filters or refresh your location.",12,StitchMuted);if(userLocation==null)TextButton(onClick={UserLocation.request()}){StitchText("Use my location",12,purple,FontWeight.Bold)}}}
+            }
         }
+        com.homeapp.features.shell.MainStorefrontBottomBar("SERVICES", onNavigateMain)
     }
 }
-
 /** Back button, Map/Browse toggle, search field and category filter. */
 @Composable
 private fun ExploreHeader(
@@ -297,9 +293,9 @@ private fun ToggleSegment(
 ) {
     Row(
         modifier = Modifier
-            .background(if (selected) kPrimaryRed else Color.Transparent, AppRadii.chip)
+            .background(if (selected) MaterialTheme.colorScheme.primary else Color.Transparent, AppRadii.chip)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -342,7 +338,7 @@ private fun BrowseProviderList(
         contentPadding = PaddingValues(
             start = AppSpacing.gutter,
             end = AppSpacing.gutter,
-            top = 275.dp,
+            top = 16.dp,
             bottom = kSpaceXL + kSpaceLG,
         ),
         verticalArrangement = Arrangement.spacedBy(AppSpacing.card),

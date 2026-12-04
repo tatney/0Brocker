@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.homeapp.core.widgets.WorkspaceOverview
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.homeapp.data.AppContainer
@@ -40,6 +41,7 @@ fun ProviderJobsSection() {
             if(booking.scheduledAt>0) Text("Scheduled: "+kotlin.time.Instant.fromEpochSeconds(booking.scheduledAt).toString())
             photos.forEach {coil3.compose.AsyncImage(model=it,contentDescription="Customer's service photo",modifier=Modifier.fillMaxWidth().height(160.dp))}
             if(booking.status==BookingStatus.SEARCHING) Button(enabled=!busy,onClick={action {AppContainer.marketplaceRepository.providerAction(booking.id,"accept")}}) {Text("Accept request")}
+            if(CloudRuntime.enabled && booking.status in listOf(BookingStatus.ASSIGNED,BookingStatus.EN_ROUTE)) com.homeapp.features.services.tracking.BookingLocationSharing(booking.id)
             if(booking.status in listOf(BookingStatus.ARRIVED,BookingStatus.QUOTED)) {
                 OutlinedTextField(labour,{labour=it.filter(Char::isDigit).take(10)},label={Text("Labour (UGX)")},modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(materials,{materials=it.filter(Char::isDigit).take(10)},label={Text("Materials (UGX)")},modifier=Modifier.fillMaxWidth())
@@ -58,7 +60,7 @@ fun ProviderJobsSection() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun CloudWorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostProperty: ()->Unit,onBookings: ()->Unit,onServices: ()->Unit,onPlans: ()->Unit,onChat: ()->Unit) {
+fun CloudWorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostProperty: ()->Unit,onBookings: ()->Unit,onServices: ()->Unit,onPlans: ()->Unit,onChat: ()->Unit,onPropertyClick:(Long)->Unit={}) {
     val auth by AppContainer.authRepository.observeSession().collectAsState(AuthState.SignedOut)
     val id=(auth as? AuthState.SignedIn)?.user?.id?:0L
     val local=AppContainer.workspaceRepository
@@ -78,6 +80,7 @@ fun CloudWorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostPropert
     var amount by rememberSaveable {mutableStateOf("")}
     var property by rememberSaveable {mutableStateOf("")}
     var unit by rememberSaveable {mutableStateOf("")}
+    var managementNote by rememberSaveable {mutableStateOf("")}
     fun action(block: suspend ()->Unit) {scope.launch {busy=true;try {block();refresh++;notice="Saved to your account."}catch(e:Exception){notice=e.message?:"Unable to save"}finally{busy=false}}}
     LaunchedEffect(id) {runCatching {SupabaseGateway.read("marketplace_preferences?select=workspace,owner_contact_consent").rows().firstOrNull()?.let {local.selectRole(id,WorkspaceRole.valueOf(it.string("workspace")));contactConsent=it.bool("owner_contact_consent")}}}
     LaunchedEffect(role) {kind="REMINDER";title="";detail=""}
@@ -86,8 +89,10 @@ fun CloudWorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostPropert
         if(role==WorkspaceRole.OWNER) {properties=SupabaseGateway.rpc("my_properties").rows();enquiries=SupabaseGateway.read("rental_management_enquiries?select=*&order=created_at.desc").rows()}
         if(role==WorkspaceRole.PROVIDER) profiles=SupabaseGateway.rpc("my_provider_profiles").rows()
     }.onFailure {notice=it.message?:"Unable to load workspace"}}
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        TextButton(onClick=onBack){Text("Back")};Text("My workspaces",style=MaterialTheme.typography.headlineMedium)
+    var showTools by rememberSaveable { mutableStateOf(false) }
+ if(!showTools) { StitchWorkspaceDashboard(onBack,onChat,onBookings,onPostProperty,onServices,onPlans,{showTools=true},onPropertyClick);return }
+ Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        TextButton(onClick={showTools=false}){Text("Back to activity")};WorkspaceOverview((auth as? AuthState.SignedIn)?.user?.fullName ?: "Guest", role.name.lowercase(), onBookings, onChat, onPostProperty)
         Text("One account. Free launch. Independent verification is required for providers and property publication.")
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) { WorkspaceRole.entries.forEach { r->FilterChip(selected=role==r,enabled=!busy,onClick={action {SupabaseGateway.write("marketplace_preferences",json("user_id" to SupabaseGateway.identity.value,"workspace" to r.name,"owner_contact_consent" to contactConsent));local.selectRole(id,r)}},label={Text(r.name.lowercase())}) } }
         if(role==WorkspaceRole.CUSTOMER) {
@@ -131,8 +136,8 @@ fun CloudWorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostPropert
                 Text("Company rental management enquiry",style=MaterialTheme.typography.titleLarge)
                 OutlinedTextField(property,{property=it.take(160)},label={Text("Title / property identifier")},modifier=Modifier.fillMaxWidth())
                 OutlinedTextField(unit,{unit=it.take(160)},label={Text("Exact unit")},modifier=Modifier.fillMaxWidth())
-                OutlinedTextField(detail,{detail=it.take(1000)},label={Text("Management needs and contact preference")},modifier=Modifier.fillMaxWidth())
-                Button(enabled=!busy&&property.isNotBlank()&&unit.isNotBlank(),onClick={action {SupabaseGateway.write("rental_management_enquiries",json("applicant_id" to SupabaseGateway.identity.value,"title_identifier" to property,"unit_number" to unit,"scope" to "Rent collection; inspections; approved repairs; administration","note" to detail));property="";unit=""}}){Text("Submit enquiry to operations")}
+                OutlinedTextField(managementNote,{managementNote=it.take(1000)},label={Text("Management needs and contact preference")},modifier=Modifier.fillMaxWidth())
+                Button(enabled=!busy&&property.isNotBlank()&&unit.isNotBlank(),onClick={action {SupabaseGateway.write("rental_management_enquiries",json("applicant_id" to SupabaseGateway.identity.value,"title_identifier" to property,"unit_number" to unit,"scope" to "Rent collection; inspections; approved repairs; administration","note" to managementNote));property="";unit="";managementNote=""}}){Text("Submit enquiry to operations")}
                 Text("A separate assessment and signed agreement are required. This does not activate rent collection.",style=MaterialTheme.typography.bodySmall)
                 enquiries.forEach {Text(it.string("title_identifier")+" - "+it.string("status"))}
             }

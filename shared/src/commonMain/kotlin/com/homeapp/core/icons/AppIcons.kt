@@ -123,93 +123,19 @@ val IconStar: ImageVector by lazy {
 }
 
 /** Outlined house. */
-val IconHome: ImageVector by lazy {
-    iconBuilder("App.IconHome").apply {
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(3f, 11f); lineTo(12f, 3f); lineTo(21f, 11f)
-                moveTo(5f, 11f); verticalLineTo(19f); quadTo(5f, 20f, 6f, 20f)
-                horizontalLineTo(18f); quadTo(19f, 20f, 19f, 19f); verticalLineTo(11f)
-                moveTo(10f, 20f); verticalLineTo(15f); quadTo(10f, 14f, 12f, 14f); quadTo(14f, 14f, 14f, 15f); verticalLineTo(20f)
-            }.nodes,
-            stroke = ink,
-        )
-    }.build()
-}
+val IconHome: ImageVector get() = scoutIcon("home-alt")
 
 /** Hexagon "tools" outline for home-services branding. */
-val IconTools: ImageVector by lazy {
-    iconBuilder("App.IconTools").apply {
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(12f, 3f)
-                lineTo(20.66f, 7.5f)
-                verticalLineTo(16.5f)
-                lineTo(12f, 21f)
-                lineTo(3.34f, 16.5f)
-                verticalLineTo(7.5f)
-                close()
-            }.nodes,
-            stroke = ink,
-            strokeWidth = 1.6f,
-        )
-    }.build()
-}
+val IconTools: ImageVector get() = scoutIcon("layer-group")
 
 /** Person silhouette (head + shoulders). */
-val IconPerson: ImageVector by lazy {
-    iconBuilder("App.IconPerson").apply {
-        addPath(circlePath(4f, 12f, 7.5f), fill = ink)
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(5f, 21f)
-                quadTo(5f, 14f, 12f, 14f)
-                quadTo(19f, 14f, 19f, 21f)
-                close()
-            }.nodes,
-            fill = ink,
-        )
-    }.build()
-}
+val IconPerson: ImageVector get() = scoutIcon("user")
 
 /** Chat speech bubble. */
-val IconChat: ImageVector by lazy {
-    iconBuilder("App.IconChat").apply {
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(6f, 4f)
-                horizontalLineTo(18f)
-                quadTo(21f, 4f, 21f, 7f)
-                verticalLineTo(14f)
-                quadTo(21f, 17f, 18f, 17f)
-                horizontalLineTo(10f)
-                lineTo(6.6f, 20.4f)
-                lineTo(7f, 17f)
-                horizontalLineTo(6f)
-                quadTo(3f, 17f, 3f, 14f)
-                verticalLineTo(7f)
-                quadTo(3f, 4f, 6f, 4f)
-                close()
-            }.nodes,
-            fill = ink,
-        )
-    }.build()
-}
+val IconChat: ImageVector get() = scoutIcon("comment-alt-lines")
 
 /** Calendar outline with header strip. */
-val IconCalendar: ImageVector by lazy {
-    iconBuilder("App.IconCalendar").apply {
-        addPath(roundedRectPath(3f, 6f, 21f, 20f, 3f), stroke = ink)
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(8f, 3f); verticalLineTo(7f)
-                moveTo(16f, 3f); verticalLineTo(7f)
-                moveTo(3f, 11f); horizontalLineTo(21f)
-            }.nodes,
-            stroke = ink,
-        )
-    }.build()
-}
+val IconCalendar: ImageVector get() = scoutIcon("calendar-alt")
 
 /** Left-right arrows for transactions. */
 val IconTransactions: ImageVector by lazy {
@@ -314,29 +240,7 @@ val IconCreditCard: ImageVector by lazy {
 }
 
 /** Wallet glyph for balance/wallet surfaces. */
-val IconWallet: ImageVector by lazy {
-    iconBuilder("App.IconWallet").apply {
-        addPath(roundedRectPath(2f, 5f, 22f, 19f, 3f), stroke = ink)
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(13.5f, 5f)
-                quadTo(12.5f, 12f, 13.5f, 19f)
-            }.nodes,
-            stroke = ink,
-        )
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(17f, 9f)
-                quadTo(18.6f, 9f, 18.6f, 10.4f)
-                quadTo(18.6f, 11.8f, 17f, 11.8f)
-                quadTo(15.4f, 11.8f, 15.4f, 10.4f)
-                quadTo(15.4f, 9f, 17f, 9f)
-                close()
-            }.nodes,
-            fill = ink,
-        )
-    }.build()
-}
+val IconWallet: ImageVector get() = scoutIcon("wallet")
 
 /** Crown glyph for premium plans / VIP badges. */
 val IconCrown: ImageVector by lazy {

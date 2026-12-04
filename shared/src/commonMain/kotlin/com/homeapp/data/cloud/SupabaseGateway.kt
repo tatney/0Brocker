@@ -62,15 +62,33 @@ object SupabaseGateway {
     }
     internal suspend fun accessToken(): String = token()
     suspend fun auth(path: String, payload: JsonObject): JsonElement = request("auth/v1/$path",HttpMethod.Post,payload,false)
+    internal suspend fun recoveryRequest(path: String, method: HttpMethod, payload: JsonObject, bearer: String?): JsonObject {
+        val response=client.request("${CloudRuntime.url}/auth/v1/$path") {
+            this.method=method; header("apikey",CloudRuntime.key)
+            if(bearer!=null) bearerAuth(bearer)
+            contentType(ContentType.Application.Json);setBody(payload.toString())
+        }
+        val body=response.bodyAsText()
+        check(response.status.value in 200..299) { if(response.status.value==429) "Please wait before requesting another code" else "Unable to verify this request. Check the email code or request a new one." }
+        return if(body.isBlank()) json() else Json.parseToJsonElement(body).jsonObject
+    }
     suspend fun logout() { request("auth/v1/logout",HttpMethod.Post) }
     suspend fun rpc(name: String,payload: JsonObject = json()): JsonElement = request("rest/v1/rpc/$name",HttpMethod.Post,payload)
+    suspend fun function(name: String,payload: JsonObject): JsonElement = request("functions/v1/$name",HttpMethod.Post,payload)
+    suspend fun catalog(name: String, payload: JsonObject = json()): JsonElement {
+        require(name == "property_catalog" || name == "provider_catalog") { "Only discovery catalogs support guest reads" }
+        return if (identity.value != null) rpc(name, payload)
+        else request("rest/v1/rpc/" + if (name == "property_catalog") "browse_properties" else "browse_providers", HttpMethod.Post, payload, false)
+    }
     suspend fun read(path: String): JsonElement = request("rest/v1/$path",HttpMethod.Get)
+    internal suspend fun serviceSearchCatalog(): JsonElement = request("rest/v1/rpc/service_search_catalog", HttpMethod.Post, json(), false)
     suspend fun write(path: String,payload: JsonElement,method: HttpMethod=HttpMethod.Post): JsonElement = request("rest/v1/$path",method,payload)
     private suspend fun request(path: String,method: HttpMethod,payload: JsonElement?=null,authenticated: Boolean=true): JsonElement {
         val bearer=if(authenticated) token() else null
         val response=client.request("${CloudRuntime.url}/$path") {
             this.method=method; header("apikey",CloudRuntime.key)
             if(bearer!=null) bearerAuth(bearer)
+            else if(CloudRuntime.key.startsWith("eyJ")) bearerAuth(CloudRuntime.key)
             contentType(ContentType.Application.Json); header("Prefer","return=representation,resolution=merge-duplicates")
             if(payload!=null) setBody(payload.toString())
         }
@@ -102,8 +120,8 @@ object ServicePhotoPicker {
     var pick: ((List<ServicePhoto>,String?) -> Unit) -> Unit = { callback -> callback(emptyList(),"Photo selection is supported in the Android app.") }
 }
 @OptIn(ExperimentalCoroutinesApi::class)
-internal fun <T> cloudFlow(empty: T, realtimeTables: Set<String> = emptySet(), block: suspend () -> T): Flow<T> = SupabaseGateway.identity.flatMapLatest { id ->
-    if(id==null) flowOf(empty) else flow {
+internal fun <T> cloudFlow(empty: T, realtimeTables: Set<String> = emptySet(), allowGuest: Boolean = false, block: suspend () -> T): Flow<T> = SupabaseGateway.identity.flatMapLatest { id ->
+    if(id==null && !allowGuest) flowOf(empty) else flow {
         val fallback = flow { emit(Unit); while(currentCoroutineContext().isActive) {delay(8000);emit(Unit)} }
         val triggers = if(realtimeTables.isEmpty()) fallback else merge(fallback,
             SupabaseRealtime.invalidations.filter {it=="*" || it in realtimeTables}.map {Unit})

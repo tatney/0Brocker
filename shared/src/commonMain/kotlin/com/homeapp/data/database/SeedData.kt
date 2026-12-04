@@ -15,6 +15,16 @@ internal object SeedData {
             q.insertUser(q.userMaxId().executeAsOne() + 1, "Alex Tester", "", email, "TEST", 0,
                 PasswordHasher.hash("HomeTest!2026", email))
         }
+        val testEmail = com.homeapp.data.PreviewTestAccount.EMAIL
+        val hash = PasswordHasher.hash(com.homeapp.data.PreviewTestAccount.PASSWORD, testEmail)
+        val testUser = q.selectUserByEmail(testEmail).executeAsOneOrNull()
+        if (testUser == null) {
+            val id = q.userMaxId().executeAsOne() + 1
+            q.insertUser(id, "Test User", "", testEmail, "TEST", 0, hash)
+            q.saveWorkspace(id, "CUSTOMER", 0, 0)
+        } else if (testUser.password_hash != hash) {
+            q.updateUserPassword(hash, testUser.id)
+        }
     }
 
     fun ensureRoleTestAccounts(db: HomeAppDatabase) {

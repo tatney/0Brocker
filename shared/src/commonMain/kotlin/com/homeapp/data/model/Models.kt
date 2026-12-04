@@ -61,6 +61,8 @@ data class Property(
     val ownerName: String = "",
     val ownerDeclared: Boolean = false,
     val ownershipValidUntil: Long = 0,
+    val mapLatitude: Double? = null,
+    val mapLongitude: Double? = null,
 ) {
     fun formatPrice(): String = formatUgx(priceUgx.toDouble())
     fun priceUnitLabel(): String = when (priceLabel) {
@@ -152,6 +154,7 @@ data class ChatConversation(
     val lastMessage: String,
     val lastMessageAtEpoch: Long,
     val unreadCount: Long,
+    val propertyId: Long? = null,
 )
 
 data class ChatMessage(
@@ -160,6 +163,7 @@ data class ChatMessage(
     val sender: String,
     val text: String,
     val createdAtEpoch: Long,
+    val readable: Boolean = true,
 ) {
     val isMine: Boolean get() = sender == "me"
 }

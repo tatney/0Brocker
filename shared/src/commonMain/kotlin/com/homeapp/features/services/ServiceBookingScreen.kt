@@ -87,6 +87,7 @@ fun ServiceBookingScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
             }
+            com.homeapp.core.widgets.BookingSteps(0)
             if (p != null) {
                 AppCard(modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(kSpaceMD), verticalAlignment = Alignment.CenterVertically) {
@@ -105,7 +106,7 @@ fun ServiceBookingScreen(
                             )
                             Text(p.category, style = MaterialTheme.typography.labelMedium, color = kTextSecondary)
                         }
-                        TagBadge(text = p.formatPrice(), foreground = kPrimaryRed)
+                        TagBadge(text = p.formatPrice(), foreground = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -124,7 +125,7 @@ fun ServiceBookingScreen(
                     Box(
                         modifier = Modifier
                             .clip(kRadiusMD)
-                            .background(if (selected) kPrimaryRed else kPrimaryRedLight)
+                            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer)
                             .clickable { viewModel.selectDate(date) }
                             .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                     ) {
@@ -132,7 +133,7 @@ fun ServiceBookingScreen(
                             text = date,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (selected) kSurface else kPrimaryRed,
+                            color = if (selected) kSurface else MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -152,7 +153,7 @@ fun ServiceBookingScreen(
                     Box(
                         modifier = Modifier
                             .clip(kRadiusMD)
-                            .background(if (selected) kPrimaryRed else kPrimaryRedLight)
+                            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer)
                             .clickable { viewModel.selectTime(time) }
                             .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                     ) {
@@ -160,7 +161,7 @@ fun ServiceBookingScreen(
                             text = time,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (selected) kSurface else kPrimaryRed,
+                            color = if (selected) kSurface else MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -182,15 +183,15 @@ fun ServiceBookingScreen(
                 placeholder = { Text("Flat / door, street, landmark", color = kTextSecondary) },
                 shape = kRadiusMD,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = kPrimaryRed,
-                    cursorColor = kPrimaryRed,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    cursorColor = MaterialTheme.colorScheme.primary,
                 ),
                 textStyle = MaterialTheme.typography.bodyLarge,
             )
 
             state.error?.let { msg ->
                 Spacer(Modifier.height(kSpaceSM))
-                Text(text = msg, color = kPrimaryRed, style = MaterialTheme.typography.labelMedium)
+                Text(text = msg, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
             }
 
             Spacer(Modifier.weight(1f))

@@ -7,6 +7,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.homeapp.core.widgets.WorkspaceOverview
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
@@ -15,8 +16,8 @@ import com.homeapp.data.model.AuthState
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun WorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostProperty: ()->Unit,onBookings: ()->Unit,onServices: ()->Unit,onWorkflow: ()->Unit,onPlans: ()->Unit={},onChat: ()->Unit={}) {
- if(com.homeapp.data.cloud.CloudRuntime.enabled) {CloudWorkspaceScreen(onBack,onVerification,onPostProperty,onBookings,onServices,onPlans,onChat);return}
+fun WorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostProperty: ()->Unit,onBookings: ()->Unit,onServices: ()->Unit,onWorkflow: ()->Unit,onPlans: ()->Unit={},onChat: ()->Unit={},onPropertyClick:(Long)->Unit={}) {
+ if(com.homeapp.data.cloud.CloudRuntime.enabled) {CloudWorkspaceScreen(onBack,onVerification,onPostProperty,onBookings,onServices,onPlans,onChat,onPropertyClick);return}
  val auth by AppContainer.authRepository.observeSession().collectAsState(AuthState.SignedOut)
  val userId=(auth as? AuthState.SignedIn)?.user?.id?:0L
  val repo=AppContainer.workspaceRepository
@@ -38,9 +39,11 @@ fun WorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostProperty: ()
  var managementNote by rememberSaveable { mutableStateOf("") }
  fun act(block: ()->Unit) { runCatching(block).onSuccess { notice="Saved on this device." }.onFailure { notice=it.message?:"Unable to save" } }
  val rose=MaterialTheme.colorScheme.primary
+ var showTools by rememberSaveable { mutableStateOf(false) }
+ if(!showTools) { StitchWorkspaceDashboard(onBack,onChat,onBookings,onPostProperty,onServices,onPlans,{showTools=true},onPropertyClick);return }
  Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-  TextButton(onClick=onBack) { Text("Back") }
-  Text("My workspaces",style=MaterialTheme.typography.headlineMedium)
+  TextButton(onClick={showTools=false}) { Text("Back to activity") }
+  WorkspaceOverview((auth as? AuthState.SignedIn)?.user?.fullName ?: "Guest", role.name.lowercase(), onBookings, onChat, onPostProperty)
   Text("One account. Customer, provider and owner tools.")
   FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) { WorkspaceRole.entries.forEach { r->FilterChip(selected=role==r,onClick={act {repo.selectRole(userId,r)}},label={Text(r.name.lowercase().replaceFirstChar {it.uppercase()})}) } }
   WorkspaceCard(colors=CardDefaults.cardColors(containerColor=Color(0xFFFFEAF0))) { Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {

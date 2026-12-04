@@ -404,7 +404,7 @@ private fun PackersMoversCard(onClick: () -> Unit) {
                     color = kTextSecondary,
                 )
             }
-            Text("→", fontSize = 20.sp, color = kPrimaryRed)
+            Text("→", fontSize = 20.sp, color = MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -469,7 +469,7 @@ private fun FilterRow(
             Surface(
                 modifier = Modifier.clickable { onClick(if (selected == chip.value) null else chip.value) },
                 shape = kRadiusLG,
-                color = if (chip.value == selected) kPrimaryRed else MaterialTheme.colorScheme.surface,
+                color = if (chip.value == selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                 border = if (chip.value == selected) null else BorderStroke(1.dp, kTextSecondary.copy(alpha = 0.3f)),
             ) {
                 Row(
@@ -497,35 +497,5 @@ private fun FilterRow(
 
 @Composable
 fun PropertyCard(property: Property, onClick: () -> Unit) {
-    AppCard(modifier = Modifier.fillMaxWidth(), onClick = onClick) {
-        Column(Modifier.padding(kSpaceMD), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                AppIconTile(icon = property.assetIcon, tint = property.assetStyle.colors.accent, size = 64.dp)
-                Spacer(Modifier.width(kSpaceMD))
-                Column(Modifier.weight(1f)) {
-                    Text(property.title, style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.height(kSpaceXS))
-                    Text("${property.location}, ${property.city}", style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Icon(IconChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(18.dp))
-            }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(kSpaceSM)) {
-                TagBadge(text = if (property.isRent()) "For rent" else "For sale", foreground = kPrimaryRed)
-                if (property.isVerified) TagBadge(text = "Sample checked", foreground = kAccentTeal)
-                Spacer(Modifier.weight(1f))
-                StarRating(rating = property.rating, showValue = true, starSize = 12.dp)
-            }
-            androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(kSpaceSM)) {
-                Text(property.formatPrice(), style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(property.priceUnitLabel(), style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-    }
+    StitchPropertyCard(property,onClick)
 }

@@ -21,7 +21,7 @@ class RequestServiceViewModel(savedStateHandle: SavedStateHandle) : ViewModel() 
 
     private val providerId: Long? = savedStateHandle.get<Long>("providerId")?.takeIf { it > 0 }
 
-    private val _uiState = MutableStateFlow(RequestUiState())
+    private val _uiState = MutableStateFlow(initialRequestState(savedStateHandle.get<Boolean>("scheduled") == true))
     val uiState: StateFlow<RequestUiState> = _uiState.asStateFlow()
 
     private val _provider = MutableStateFlow<ServiceProvider?>(null)
@@ -31,30 +31,29 @@ class RequestServiceViewModel(savedStateHandle: SavedStateHandle) : ViewModel() 
     private var createdBookingId: Long? = null
     private var uploadedPhotos = 0
 
-    fun pickPhotos() { com.homeapp.data.cloud.ServicePhotoPicker.pick { photos, error ->
-        _uiState.update { it.copy(photos = (it.photos + photos).take(5), error = error) }
+    fun pickPhotos() { if(!_uiState.value.canEditDraft) return; com.homeapp.data.cloud.ServicePhotoPicker.pick { photos, error ->
+        _uiState.update { it.editDraft { copy(photos = (this.photos + photos).take(5), error = error) } }
     } }
-    fun removePhoto(index: Int) { if (createdBookingId == null) _uiState.update { it.copy(photos = it.photos.filterIndexed { i, _ -> i != index }) } }
+    fun removePhoto(index: Int) = _uiState.update { it.editDraft { copy(photos = photos.filterIndexed { i, _ -> i != index }) } }
 
     init {
         val id = providerId
         if (id != null) {
             viewModelScope.launch {
-                val p = AppContainer.marketplaceRepository.observeProviderById(id).first()
-                _provider.value = p
+                AppContainer.marketplaceRepository.observeProviderById(id).collect { _provider.value = it }
 
             }
         }
     }
 
-    fun acceptFee(value: Boolean) = _uiState.update { it.copy(feeAccepted = value) }
+    fun acceptFee(value: Boolean) = _uiState.update { it.editDraft { copy(feeAccepted = value) } }
 
-    fun updateDescription(value: String) = _uiState.update { it.copy(description = value.take(2000)) }
-    fun updateSubType(value: String) = _uiState.update { it.copy(serviceSubType = value) }
-    fun updateLocation(value: String) = _uiState.update { it.copy(locationText = value.take(100)) }
-    fun updateUrgency(value: String) = _uiState.update { it.copy(urgency = value) }
-    fun updateScheduledDate(value: String) = _uiState.update { it.copy(scheduledDate = value) }
-    fun updateScheduledTime(value: String) = _uiState.update { it.copy(scheduledTime = value) }
+    fun updateDescription(value: String) = _uiState.update { it.editDraft { copy(description = value.take(2000)) } }
+    fun updateSubType(value: String) = _uiState.update { it.editDraft { copy(serviceSubType = value) } }
+    fun updateLocation(value: String) = _uiState.update { it.editDraft { copy(locationText = value.take(100)) } }
+    fun updateUrgency(value: String) = _uiState.update { it.editDraft { copy(urgency = value) } }
+    fun updateScheduledDate(value: String) = _uiState.update { it.editDraft { copy(scheduledDate = value) } }
+    fun updateScheduledTime(value: String) = _uiState.update { it.editDraft { copy(scheduledTime = value) } }
 
     fun submit(onCreated: (Long) -> Unit) {
         val state = _uiState.value
@@ -63,11 +62,12 @@ class RequestServiceViewModel(savedStateHandle: SavedStateHandle) : ViewModel() 
             _uiState.update { it.copy(error = "Describe the issue and provide a location") }
             return
         }
-        val scheduled = runCatching { bookingSchedule(state.urgency, state.scheduledDate, state.scheduledTime, currentTimeEpochSeconds()) }
+        val scheduled = runCatching { if (createdBookingId == null) bookingSchedule(state.urgency, state.scheduledDate, state.scheduledTime, currentTimeEpochSeconds()) else 0L }
             .getOrElse { _uiState.update { it.copy(error = "Enter a valid future date (YYYY-MM-DD) and time (HH:mm), Kampala time") }; return }
-        if (_provider.value == null) { _uiState.update { it.copy(error = "No eligible technician. Independent qualification is required.") }; return }
+        if (createdBookingId == null && _provider.value == null) { _uiState.update { it.copy(error = "No eligible technician. Independent qualification is required.") }; return }
         if (!state.feeAccepted) { _uiState.update { it.copy(error = "Acknowledge the diagnostic fee and repair exclusions") }; return }
-        val location = com.homeapp.features.services.map.UserLocation.point.value ?: run { _uiState.update { it.copy(error = "Share your location before requesting a technician") }; return }
+        val location = com.homeapp.features.services.map.UserLocation.point.value
+        if (createdBookingId == null && location == null) { _uiState.update { it.copy(error = "Share your location before requesting a technician") }; return }
         _uiState.update { it.copy(isBusy = true, error = null) }
         val provider = _provider.value
         viewModelScope.launch {
@@ -87,8 +87,8 @@ class RequestServiceViewModel(savedStateHandle: SavedStateHandle) : ViewModel() 
                     description = state.description,
                     status = BookingStatus.SEARCHING,
                     locationText = state.locationText,
-                    lat = location.lat,
-                    lng = location.lng,
+                    lat = requireNotNull(location).lat,
+                    lng = requireNotNull(location).lng,
                     baseCost = provider?.priceFrom ?: 0,
                     platformFee = 0,
                     totalCost = provider?.priceFrom ?: 0,
@@ -98,6 +98,7 @@ class RequestServiceViewModel(savedStateHandle: SavedStateHandle) : ViewModel() 
             )
             }.getOrElse { failure -> _uiState.update { it.copy(isBusy = false, error = failure.message ?: "Booking blocked") }; return@launch }
             createdBookingId = bookingId
+            _uiState.update {it.copy(requestSaved=true)}
             runCatching {
                 for (photo in state.photos.drop(uploadedPhotos)) {
                     AppContainer.marketplaceRepository.attachPhoto(bookingId, photo)

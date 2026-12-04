@@ -57,6 +57,7 @@ fun PaymentsHubScreen(
     onSendMoney: () -> Unit = {},
     onViewAll: () -> Unit = {},
     viewModel: PaymentsViewModel = viewModel { PaymentsViewModel() },
+    onBack: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     val account = state.account
@@ -67,6 +68,7 @@ fun PaymentsHubScreen(
         contentPadding = PaddingValues(horizontal = kSpaceMD, vertical = kSpaceSM),
         verticalArrangement = Arrangement.spacedBy(kSpaceMD),
     ) {
+        item { com.homeapp.core.widgets.AppTopBar("Payments & wallet",onBack=onBack) }
         item {
             AppCard {
                 Column(Modifier.padding(kSpaceLG)) {

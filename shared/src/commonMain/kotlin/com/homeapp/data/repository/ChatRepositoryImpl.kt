@@ -12,6 +12,7 @@ import com.homeapp.db.HomeAppDatabase
 import com.homeapp.db.Messages
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 internal class ChatRepositoryImpl(
@@ -49,7 +50,13 @@ internal class ChatRepositoryImpl(
         q.selectAllConversations().executeAsList().count {q.selectActiveSession().executeAsOneOrNull()?.user_id in listOf(it.local_user_id,it.local_owner_id)}.toLong()
 
     override suspend fun unreadTotal(): Long =
-        0L
+        observeConversations().first().sumOf {it.unreadCount}
+
+    override suspend fun markRead(conversationId: Long, throughMessageId: Long) {
+        val c=q.selectConversationById(conversationId).executeAsOneOrNull() ?: return
+        require(q.selectActiveSession().executeAsOneOrNull()?.user_id in listOf(c.local_user_id,c.local_owner_id)) {"Conversation access denied"}
+        q.markConversationRead(conversationId)
+    }
 
     override suspend fun sendMessage(conversationId: Long, text: String) {
         val conversation=q.selectConversationById(conversationId).executeAsOneOrNull()
@@ -69,6 +76,8 @@ internal class ChatRepositoryImpl(
         lastMessage = last_message,
         lastMessageAtEpoch = last_message_at_epoch,
         unreadCount = unread_count,
+        // Preview owner threads are created with this explicit listing suffix.
+        propertyId = if (avatar_emoji == "OWNER") name.substringAfterLast(" - listing #", "").toLongOrNull() else null,
     )
 
     private fun Messages.toDomain() = ChatMessage(

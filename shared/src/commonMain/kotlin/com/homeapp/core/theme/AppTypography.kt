@@ -9,6 +9,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.Font
+import homeapp.shared.generated.resources.PlusJakartaSans
 import homeapp.shared.generated.resources.DMSans
 import homeapp.shared.generated.resources.Poppins_Bold
 import homeapp.shared.generated.resources.Poppins_Medium
@@ -18,6 +19,15 @@ import homeapp.shared.generated.resources.Res
 
 // Google Fonts: 'Poppins' (headings) + 'DM Sans' (body), bundled via composeResources/font
 // Font(resource, ...) is @Composable in CMP 1.11, so the families are exposed via composable getters.
+val JakartaFontFamily: FontFamily
+    @Composable get() = FontFamily(
+        Font(Res.font.PlusJakartaSans, weight = FontWeight.Normal),
+        Font(Res.font.PlusJakartaSans, weight = FontWeight.Medium),
+        Font(Res.font.PlusJakartaSans, weight = FontWeight.SemiBold),
+        Font(Res.font.PlusJakartaSans, weight = FontWeight.Bold),
+        Font(Res.font.PlusJakartaSans, weight = FontWeight.ExtraBold),
+    )
+
 val PoppinsFontFamily: FontFamily
     @Composable get() = FontFamily(
         Font(resource = Res.font.Poppins_Regular, weight = FontWeight.Normal),
@@ -45,105 +55,105 @@ val DmSansFontFamily: FontFamily
 @Composable
 fun appTypography(): Typography = Typography(
     displayLarge = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.displayLarge,
         lineHeight = TypeScale.displayLargeLine,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-0.5).sp,
     ),
     displayMedium = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.displayMedium,
         lineHeight = TypeScale.displayMediumLine,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.3).sp,
     ),
     displaySmall = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.displaySmall,
         lineHeight = TypeScale.displaySmallLine,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.2).sp,
     ),
     headlineLarge = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.headlineLarge,
         lineHeight = TypeScale.headlineLargeLine,
         fontWeight = FontWeight.Bold,
         letterSpacing = (-0.5).sp,
     ),
     headlineMedium = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.headlineMedium,
         lineHeight = TypeScale.headlineMediumLine,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.4).sp,
     ),
     headlineSmall = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.headlineSmall,
         lineHeight = TypeScale.headlineSmallLine,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.3).sp,
     ),
     titleLarge = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.titleLarge,
         lineHeight = TypeScale.titleLargeLine,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = (-0.1).sp,
     ),
     titleMedium = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.titleMedium,
         lineHeight = TypeScale.titleMediumLine,
         fontWeight = FontWeight.Medium,
         letterSpacing = 0.sp,
     ),
     titleSmall = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.titleSmall,
         lineHeight = TypeScale.titleSmallLine,
         fontWeight = FontWeight.Medium,
         letterSpacing = 0.sp,
     ),
     bodyLarge = TextStyle(
-        fontFamily = DmSansFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.bodyLarge,
         lineHeight = TypeScale.bodyLargeLine,
         fontWeight = FontWeight.Normal,
         letterSpacing = 0.sp,
     ),
     bodyMedium = TextStyle(
-        fontFamily = DmSansFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.bodyMedium,
         lineHeight = TypeScale.bodyMediumLine,
         fontWeight = FontWeight.Normal,
         letterSpacing = 0.sp,
     ),
     bodySmall = TextStyle(
-        fontFamily = DmSansFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.bodySmall,
         lineHeight = TypeScale.bodySmallLine,
         fontWeight = FontWeight.Normal,
         letterSpacing = 0.sp,
     ),
     labelLarge = TextStyle(
-        fontFamily = PoppinsFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.labelLarge,
         lineHeight = TypeScale.labelLargeLine,
         fontWeight = FontWeight.SemiBold,
         letterSpacing = 0.1.sp,
     ),
     labelMedium = TextStyle(
-        fontFamily = DmSansFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.labelMedium,
         lineHeight = TypeScale.labelMediumLine,
         fontWeight = FontWeight.Medium,
         letterSpacing = 0.1.sp,
     ),
     labelSmall = TextStyle(
-        fontFamily = DmSansFontFamily,
+        fontFamily = JakartaFontFamily,
         fontSize = TypeScale.labelSmall,
         lineHeight = TypeScale.labelSmallLine,
         fontWeight = FontWeight.Normal,

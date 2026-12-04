@@ -12,4 +12,5 @@ interface ChatRepository {
     suspend fun conversationCount(): Long
     suspend fun unreadTotal(): Long
     suspend fun sendMessage(conversationId: Long, text: String)
+    suspend fun markRead(conversationId: Long, throughMessageId: Long) {}
 }

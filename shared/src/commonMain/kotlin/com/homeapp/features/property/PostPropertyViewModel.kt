@@ -21,11 +21,12 @@ enum class ListingTypeOption(
     val type: String,
     val icon: ImageVector,
     val monthly: Boolean,
+    val assetType: String = "HOUSE",
 ) {
     RENT("Rent", "RENT", IconClock, true),
     BUY("Buy", "BUY", IconShieldCheck, false),
     PG("Shared home", "RENT", IconBriefcase, true),
-    PLOT("Land", "BUY", IconTree, false),
+    PLOT("Land", "BUY", IconTree, false, "LAND"),
 }
 
 val bedroomOptions = listOf("1 RK", "1 BHK", "2 BHK", "3 BHK", "4+ BHK")
@@ -37,6 +38,8 @@ data class PostPropertyUiState(
     val listingType: ListingTypeOption = ListingTypeOption.RENT,
     val priceText: String = "",
     val bedrooms: String = "2 BHK",
+    val category: String = "RESIDENTIAL",
+    val mapPoint: com.homeapp.features.services.map.GeoPoint? = null,
     val ownerDeclared: Boolean = false,
     val companyRepresentative: Boolean = false,
     val companyIdentifier: String = "",
@@ -52,6 +55,20 @@ data class PostPropertyUiState(
             ownerDeclared && (!companyRepresentative || companyIdentifier.isNotBlank()) && titleNumber.isNotBlank() && unitNumber.isNotBlank() && jurisdiction.isNotBlank() && city.isNotBlank() && priceText.filter { it.isDigit() }.isNotEmpty() && !isBusy
 }
 
+internal fun PostPropertyUiState.publicationDraft(amount: Long) = kotlinx.serialization.json.JsonObject(mapOf(
+    "title" to kotlinx.serialization.json.JsonPrimitive(title),
+    "location" to kotlinx.serialization.json.JsonPrimitive(location),
+    "city" to kotlinx.serialization.json.JsonPrimitive(city),
+    "listing_type" to kotlinx.serialization.json.JsonPrimitive(listingType.type),
+    "asset_type" to kotlinx.serialization.json.JsonPrimitive(listingType.assetType),
+    "property_category" to kotlinx.serialization.json.JsonPrimitive(category),
+    "map_latitude" to (mapPoint?.lat?.let {kotlinx.serialization.json.JsonPrimitive(it)} ?: kotlinx.serialization.json.JsonNull),
+    "map_longitude" to (mapPoint?.lng?.let {kotlinx.serialization.json.JsonPrimitive(it)} ?: kotlinx.serialization.json.JsonNull),
+    "price_ugx" to kotlinx.serialization.json.JsonPrimitive(amount),
+    "company_id" to kotlinx.serialization.json.JsonPrimitive(companyIdentifier),
+    "bedrooms" to kotlinx.serialization.json.JsonPrimitive(if (listingType.assetType == "LAND") "Not applicable" else bedrooms),
+))
+
 class PostPropertyViewModel : ViewModel() {
 
     private val repo = AppContainer.propertyRepository
@@ -59,11 +76,19 @@ class PostPropertyViewModel : ViewModel() {
     private val _ui = MutableStateFlow(PostPropertyUiState())
     val ui: StateFlow<PostPropertyUiState> = _ui.asStateFlow()
 
+    private var initialTypeApplied=false
+    fun applyInitialListingType(type:String) { if(!initialTypeApplied){initialTypeApplied=true;onListingTypeChange(if(type=="BUY")ListingTypeOption.BUY else ListingTypeOption.RENT)} }
     fun onTitleChange(v: String) = _ui.update { it.copy(title = v.take(60), error = null) }
+    fun useCurrentMapPoint() {
+        val point=com.homeapp.features.services.map.UserLocation.point.value
+        _ui.update {it.copy(mapPoint=point,error=if(point==null) "Share your device location, then set the map pin while at the property" else null)}
+    }
+    fun removeMapPoint() = _ui.update {it.copy(mapPoint=null)}
     fun onLocationChange(v: String) = _ui.update { it.copy(location = v.take(60), error = null) }
     fun onCityChange(v: String) = _ui.update { it.copy(city = v.take(30), error = null) }
     fun onPriceChange(v: String) = _ui.update { it.copy(priceText = v.filter { it.isDigit() }.take(13), error = null) }
     fun onBedroomsChange(v: String) = _ui.update { it.copy(bedrooms = v) }
+    fun onCategoryChange(v: String) { require(v in listOf("RESIDENTIAL", "COMMERCIAL")); _ui.update { it.copy(category = v) } }
     fun onListingTypeChange(v: ListingTypeOption) = _ui.update { it.copy(listingType = v) }
 
     fun onCompanyRepresentative(value: Boolean) = _ui.update { it.copy(companyRepresentative = value, ownerDeclared = false) }
@@ -85,15 +110,7 @@ class PostPropertyViewModel : ViewModel() {
             val owner = (AppContainer.authRepository.observeSession().first() as? com.homeapp.data.model.AuthState.SignedIn)?.user
                 ?: run { _ui.update { it.copy(isBusy = false, error = "Sign in to post a listing") }; return@launch }
             val submitted = runCatching {
-                val payload = kotlinx.serialization.json.JsonObject(mapOf(
-                    "title" to kotlinx.serialization.json.JsonPrimitive(s.title),
-                    "location" to kotlinx.serialization.json.JsonPrimitive(s.location),
-                    "city" to kotlinx.serialization.json.JsonPrimitive(s.city),
-                    "listing_type" to kotlinx.serialization.json.JsonPrimitive(s.listingType.type),
-                    "price_ugx" to kotlinx.serialization.json.JsonPrimitive(amount),
-                    "company_id" to kotlinx.serialization.json.JsonPrimitive(s.companyIdentifier),
-                    "bedrooms" to kotlinx.serialization.json.JsonPrimitive(s.bedrooms),
-                )).toString()
+                val payload = s.publicationDraft(amount).toString()
                 if(com.homeapp.data.cloud.CloudRuntime.enabled) {
                     val draft=kotlinx.serialization.json.Json.parseToJsonElement(payload) as kotlinx.serialization.json.JsonObject
                     val details=com.homeapp.data.cloud.json("unit" to s.unitNumber,"relationship" to if(s.companyRepresentative) "owning_company_representative" else "individual_owner")

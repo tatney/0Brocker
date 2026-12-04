@@ -61,9 +61,7 @@ internal class MarketplaceRepositoryImpl(
 
     override suspend fun searchProviders(query: String): List<ServiceProvider> =
         queries.selectAllProviders().executeAsList().map { it.toDomain() }.filter { qualified(it) }.filter {
-            it.name.contains(query, ignoreCase = true) ||
-                it.category.contains(query, ignoreCase = true) ||
-                it.headline.contains(query, ignoreCase = true)
+            com.homeapp.features.services.map.serviceQueryMatches(it, query)
         }
 
     override fun observeAllBookings(): Flow<List<Booking>> =
@@ -181,7 +179,7 @@ internal class MarketplaceRepositoryImpl(
             var arrived=previous?.arrival_epoch?:0L; var completed=previous?.completion_epoch?:0L
             val status=when(response) {
                 "ARRIVED" -> { require(booking.status in listOf("ASSIGNED","EN_ROUTE") && arrived==0L); arrived=now; "ARRIVED" }
-                "COMPLETED_REPAIR","COMPLETED_DIAGNOSTIC" -> { require(arrived>0 && completed==0L && booking.status!="DISPUTED") { "Arrival confirmation required; disputes need review" }; if(response=="COMPLETED_REPAIR") require(queries.selectQuotesByBooking(bookingId).executeAsList().any {it.status=="ACCEPTED" && it.provider_id==booking.provider_id}) { "Accept the repair quote first" }; completed=now; "COMPLETED" }
+                "COMPLETED_REPAIR","COMPLETED_DIAGNOSTIC" -> { require(arrived>0 && completed==0L && com.homeapp.features.marketplace.MarketplacePolicy.canConfirmCompletion(booking.status)) { "Completion requires an active arrived booking; cancelled, disputed or review-pending bookings need reviewer resolution" }; if(response=="COMPLETED_REPAIR") require(queries.selectQuotesByBooking(bookingId).executeAsList().any {it.status=="ACCEPTED" && it.provider_id==booking.provider_id}) { "Accept the repair quote first" }; completed=now; "COMPLETED" }
                 "CANCELLED" -> { require(completed==0L && booking.status !in listOf("COMPLETED","REVIEWED","DISPUTED")); require(reason in com.homeapp.features.marketplace.MarketplacePolicy.cancellationReasons); if(arrived>0) "REVIEW_REQUIRED" else "CANCELLED" }
                 "PARTIAL","NOT_COMPLETED","DISPUTED" -> { require(reason.trim().length in 5..1000); "DISPUTED" }
                 else -> error("Unknown customer response")

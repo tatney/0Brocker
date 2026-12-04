@@ -51,8 +51,8 @@ fun BookingWorkflowScreen(onBack: ()->Unit) {
     OutlinedButton(onClick={act("arrival")},enabled=job.stage==JobStage.ACCEPTED) {Text("Confirm technician arrived")}
     Text("Only the customer confirms attendance. An arrival-code alternative is not connected. A location pin, payment or provider claim does not confirm attendance.",style=MaterialTheme.typography.bodySmall)
     OutlinedButton(onClick={act("accept_quote")},enabled=job.stage==JobStage.QUOTED) {Text("Accept repair quote")}
-    OutlinedButton(onClick={act("confirm_repair")},enabled=job.arrived&&job.quoteAccepted&&!job.customerConfirmed&&job.stage!=JobStage.DISPUTED) {Text("Confirm repair completed")}
-    OutlinedButton(onClick={act("confirm_diagnostic")},enabled=job.arrived&&!job.customerConfirmed&&job.stage!=JobStage.DISPUTED) {Text("Confirm agreed diagnostic visit completed")}
+    OutlinedButton(onClick={act("confirm_repair")},enabled=job.arrived&&job.quoteAccepted&&!job.customerConfirmed&&MarketplacePolicy.canConfirmCompletion(job.stage.name)) {Text("Confirm repair completed")}
+    OutlinedButton(onClick={act("confirm_diagnostic")},enabled=job.arrived&&!job.customerConfirmed&&MarketplacePolicy.canConfirmCompletion(job.stage.name)) {Text("Confirm agreed diagnostic visit completed")}
     OutlinedButton(onClick={act("review")},enabled=job.customerConfirmed&&!job.reviewSubmitted) {Text("Record one honest training review")}
    }
    if(actor!=WorkflowActor.REVIEWER) {

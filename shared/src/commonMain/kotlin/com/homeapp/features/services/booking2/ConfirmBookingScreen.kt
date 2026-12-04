@@ -77,6 +77,7 @@ fun ConfirmBookingScreen(
 
             Spacer(Modifier.height(kSpaceMD))
 
+            com.homeapp.core.widgets.BookingSteps(1)
             val booking = booking
             val baseCost = booking?.baseCost ?: 0
             val platformFee = booking?.platformFee ?: 0
@@ -86,7 +87,7 @@ fun ConfirmBookingScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(kPrimaryRedLight, kRadiusLG)
+                    .background(MaterialTheme.colorScheme.primaryContainer, kRadiusLG)
                     .padding(kSpaceMD),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,7 +128,7 @@ fun ConfirmBookingScreen(
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text("Total", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                Text(formatUgx(totalCost.toDouble()), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = kPrimaryRed)
+                Text(formatUgx(totalCost.toDouble()), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
             }
 
             Spacer(Modifier.height(kSpaceMD))
@@ -141,11 +142,11 @@ fun ConfirmBookingScreen(
                     Box(
                         modifier = Modifier
                             .clip(kRadiusMD)
-                            .background(if (selected) kPrimaryRed else kPrimaryRedLight)
+                            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer)
                             .clickable { viewModel.updatePayment(method) }
                             .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                     ) {
-                        Text(method, style = MaterialTheme.typography.labelMedium, color = if (selected) kSurface else kPrimaryRed)
+                        Text(method, style = MaterialTheme.typography.labelMedium, color = if (selected) kSurface else MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -153,7 +154,7 @@ fun ConfirmBookingScreen(
             Spacer(Modifier.height(kSpaceLG))
 
             Text("Testing only. This starting-price estimate is not a final quote. No money is charged; agree scope and materials directly with the provider.", style = MaterialTheme.typography.bodySmall, color = kTextSecondary)
-            state.error?.let {Text(it,color=kPrimaryRed)}
+            state.error?.let {Text(it,color=MaterialTheme.colorScheme.primary)}
             CTAButton(text = "Confirm Booking — ${formatUgx(totalCost.toDouble())}", onClick = { viewModel.confirm(onConfirm) }, enabled = booking != null && !state.isBusy)
             Spacer(Modifier.height(kSpaceMD))
         }

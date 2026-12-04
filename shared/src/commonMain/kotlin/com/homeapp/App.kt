@@ -16,6 +16,7 @@ fun App() {
             if(com.homeapp.data.cloud.CloudRuntime.preview) Text("OFFLINE TEST WORKSPACE - sample data",modifier=Modifier.fillMaxWidth().padding(8.dp),style=MaterialTheme.typography.labelMedium)
             cloudError?.let {Text(it,modifier=Modifier.fillMaxWidth().padding(8.dp),color=MaterialTheme.colorScheme.error)}
             Box(Modifier.weight(1f)) {AppNavHost()}
+            com.homeapp.features.chat.VoiceCallHost()
         }
     }
 }

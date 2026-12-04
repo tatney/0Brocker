@@ -53,8 +53,8 @@ import com.homeapp.data.model.ServiceProvider
 /** The recognisable glyph that stands for this category. */
 val ServiceCategory.icon: ImageVector
     get() = when (this) {
-        ServiceCategory.CHEF -> com.homeapp.core.icons.illustratedServiceIcon("CHEF")
-        ServiceCategory.WELDING -> com.homeapp.core.icons.illustratedServiceIcon("WELDING")
+        ServiceCategory.CHEF -> com.homeapp.core.icons.scoutIcon("restaurant")
+        ServiceCategory.WELDING -> com.homeapp.core.icons.scoutIcon("constructor")
         ServiceCategory.ALL -> IconTools
         ServiceCategory.CLEANING -> IconBroom
         ServiceCategory.PLUMBING -> IconWrench

@@ -15,6 +15,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import com.homeapp.core.widgets.*
+import com.homeapp.features.shell.BrandMark
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.IconButton
@@ -30,6 +41,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -57,11 +71,17 @@ import com.homeapp.core.widgets.CTAButton
  * [onDone].
  */
 @Composable
-fun AuthFlow(onDone: () -> Unit) {
+fun AuthFlow(onDone: () -> Unit, onBrowse: () -> Unit = {}) {
     val viewModel: AuthViewModel = viewModel { AuthViewModel() }
     val state = viewModel.uiState.collectAsState()
+    var privacy by remember {mutableStateOf(false)}
+    if(privacy){com.homeapp.features.privacy.PrivacyCentre {privacy=false};return}
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        topBar = { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(onClick={privacy=true}){Text("Privacy")}
+            TextButton(onClick = onBrowse, enabled = !state.value.isBusy) { Text("Continue browsing") }
+        } },
         bottomBar = {
             state.value.error?.let { message ->
                 AuthErrorBar(message = message, onDismiss = viewModel::dismissError)
@@ -72,6 +92,8 @@ fun AuthFlow(onDone: () -> Unit) {
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .imePadding()
+                .navigationBarsPadding()
                 .padding(horizontal = kSpaceMD),
         ) {
             when (state.value.step) {
@@ -80,6 +102,11 @@ fun AuthFlow(onDone: () -> Unit) {
                     @OptIn(ExperimentalComposeUiApi::class)
                     BackHandler(onBack = viewModel::backToSignIn)
                     SignUpStep(state.value, viewModel, onDone)
+                }
+                AuthStep.RECOVERY, AuthStep.CONFIRM_EMAIL -> {
+                    @OptIn(ExperimentalComposeUiApi::class)
+                    BackHandler(onBack=viewModel::backToSignIn)
+                    EmailCodeStep(state.value,viewModel)
                 }
                 AuthStep.ONBOARDING -> {
                     @OptIn(ExperimentalComposeUiApi::class)
@@ -121,20 +148,31 @@ private fun AuthField(
     visualTransformation: androidx.compose.ui.text.input.VisualTransformation =
         androidx.compose.ui.text.input.VisualTransformation.None,
     enabled: Boolean = true,
+    imeAction: ImeAction = ImeAction.Done,
+    onSubmit: (() -> Unit)? = null,
 ) {
+    var passwordVisible by remember { mutableStateOf(false) }
+    val password = keyboardType == KeyboardType.Password
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
         enabled = enabled,
         singleLine = true,
-        placeholder = { Text(placeholder, color = kTextSecondary) },
+        label = { Text(placeholder, color = kTextSecondary) },
+        trailingIcon = if (password) ({ TextButton(onClick = { passwordVisible = !passwordVisible }, enabled = enabled) { Text(if (passwordVisible) "Hide" else "Show") } }) else null,
         keyboardOptions = KeyboardOptions(
             keyboardType = keyboardType,
-            imeAction = ImeAction.Done,
+            imeAction = imeAction,
+        ),
+        keyboardActions = KeyboardActions(
+            onNext = { if (enabled) focus.moveFocus(FocusDirection.Down) },
+            onDone = { if (enabled) { keyboard?.hide(); onSubmit?.invoke() } },
         ),
         shape = kRadiusMD,
-        visualTransformation = visualTransformation,
+        visualTransformation = if (password && passwordVisible) androidx.compose.ui.text.input.VisualTransformation.None else visualTransformation,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = kPrimaryRed,
             focusedLeadingIconColor = kPrimaryRed,
@@ -152,35 +190,28 @@ private fun SignInStep(
     onDone: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(kSpaceLG),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        AuthTitle(
-            title = "Welcome to 0Brocker",
-            subtitle = "Sign in with your email and password.",
-        )
-        Spacer(Modifier.height(kSpaceSM))
-        Box(
-            modifier = Modifier
-                .size(56.dp)
-                .clip(kRadiusLG)
-                .background(kPrimaryRedLight),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = "0B",
-                fontFamily = PoppinsFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 24.sp,
-                color = kPrimaryRed,
-            )
+        Surface(shape = RoundedCornerShape(28.dp), color = kPrimaryRedLight, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.background(Brush.linearGradient(listOf(kPrimaryRedLight, Color(0xFFFFF9F2)))).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) { BrandMark(36); StitchText("0BROCKER", 18, weight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 10.dp)) }
+                StitchText("A place to call home.\nA simpler way to live.", 24, weight = FontWeight.ExtraBold)
+                StitchText("Properties · Home services · Payments", 11, StitchMuted)
+            }
         }
+        AuthEnvironmentNotice()
+        AuthTitle("Welcome back", "Sign in to pick up where you left off.")
+        state.notice?.let { Text(it,color=MaterialTheme.colorScheme.primary) }
+        Surface(shape = RoundedCornerShape(20.dp), color = Color.White, border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE7E9EF))) {
+          Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         AuthField(
             value = state.email,
             onValueChange = viewModel::onEmailChange,
             placeholder = "Email address",
             keyboardType = KeyboardType.Email,
             enabled = !state.isBusy,
+            imeAction = ImeAction.Next,
         )
         AuthField(
             value = state.password,
@@ -189,24 +220,52 @@ private fun SignInStep(
             keyboardType = KeyboardType.Password,
             visualTransformation = PasswordVisualTransformation(),
             enabled = !state.isBusy,
+            onSubmit = { viewModel.signIn(onDone) },
         )
-        Spacer(Modifier.height(kSpaceSM))
         CTAButton(
-            text = "Sign in",
+            text = if (state.isBusy) "Signing in…" else "Sign in",
             onClick = { viewModel.signIn(onDone) },
             enabled = state.email.isNotBlank() && state.password.length >= 6 && !state.isBusy,
         )
-        if(com.homeapp.data.cloud.CloudRuntime.preview) {
-            Text("Offline test workspace - sample data, no live approvals or money.")
-            for(role in listOf("Customer","Owner","Provider")) androidx.compose.material3.OutlinedButton(
-                onClick={viewModel.testAccount(role,onDone)},enabled=!state.isBusy,modifier=Modifier.fillMaxWidth()
-            ) {Text("Continue as test " + role.lowercase())}
-        } else if(!com.homeapp.data.cloud.CloudRuntime.enabled) DemoHintBanner()
+        if (state.isBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
+        if(com.homeapp.data.cloud.CloudRuntime.enabled) {
+            TextButton(onClick={viewModel.openRecovery()},enabled=!state.isBusy) {Text("Forgot password?")}
+            TextButton(onClick={viewModel.openRecovery(true)},enabled=!state.isBusy) {Text("Confirm email / resend code")}
+        }
+        StitchText("Your account keeps your saved homes, bookings and conversations together.", 11, StitchMuted)
+          }
+        }
         ToggleLink(
             prompt = "New here? ",
             action = "Create account",
             onClick = viewModel::toggleMode,
         )
+        if(com.homeapp.data.cloud.CloudRuntime.preview) {
+            Text("Offline test workspace - sample data, no live approvals or money.")
+            Text("Test login: ${com.homeapp.data.PreviewTestAccount.EMAIL}\nPassword: ${com.homeapp.data.PreviewTestAccount.PASSWORD}", style = MaterialTheme.typography.bodySmall)
+            for(role in listOf("Customer","Owner","Provider")) androidx.compose.material3.OutlinedButton(
+                onClick={viewModel.testAccount(role,onDone)},enabled=!state.isBusy,modifier=Modifier.fillMaxWidth()
+            ) {Text("Continue as test " + role.lowercase())}
+        }
+    }
+}
+
+@Composable
+private fun EmailCodeStep(state: AuthUiState, viewModel: AuthViewModel) {
+    val confirmation=state.step==AuthStep.CONFIRM_EMAIL
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        TextButton(onClick=viewModel::backToSignIn,enabled=!state.isBusy){Text("Back to sign in")}
+        AuthTitle(if(confirmation) "Confirm your email" else "Reset your password","Request an email, then paste its original verification link without opening it, or enter its code. Links and codes expire and can only be used once.")
+        AuthField(state.email,viewModel::onEmailChange,"Email address",KeyboardType.Email,enabled=!state.isBusy)
+        OutlinedButton(onClick=viewModel::sendEmailCode,enabled=!state.isBusy && state.email.contains('@')){Text("Send verification email")}
+        state.notice?.let {Text(it,style=MaterialTheme.typography.bodyMedium)}
+        AuthField(state.emailCode,viewModel::onEmailCodeChange,"Email code or verification link",KeyboardType.Text,enabled=!state.isBusy)
+        if(!confirmation) {
+            AuthField(state.password,viewModel::onPasswordChange,"New password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy)
+            AuthField(state.passwordConfirmation,viewModel::onPasswordConfirmationChange,"Confirm new password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy)
+        }
+        CTAButton(if(confirmation) "Confirm email" else "Change password",viewModel::finishEmailCode,enabled=!state.isBusy && state.emailCode.length>=6)
+        if(state.isBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
     }
 }
 
@@ -224,12 +283,14 @@ private fun SignUpStep(
             title = "Create your account",
             subtitle = "Choose a strong password to keep your account safe.",
         )
+        AuthEnvironmentNotice()
         AuthField(
             value = state.email,
             onValueChange = viewModel::onEmailChange,
             placeholder = "Email address",
             keyboardType = KeyboardType.Email,
             enabled = !state.isBusy,
+            imeAction = ImeAction.Next,
         )
         AuthField(
             value = state.password,
@@ -238,14 +299,14 @@ private fun SignUpStep(
             keyboardType = KeyboardType.Password,
             visualTransformation = PasswordVisualTransformation(),
             enabled = !state.isBusy,
+            onSubmit = { viewModel.signUp(onDone) },
         )
         Spacer(Modifier.height(kSpaceSM))
         CTAButton(
-            text = "Create account",
+            text = if (state.isBusy) "Creating account…" else "Create account",
             onClick = { viewModel.signUp(onDone) },
             enabled = state.email.isNotBlank() && state.password.length >= 6 && !state.isBusy,
         )
-        DemoHintBanner()
         ToggleLink(
             prompt = "Already have an account? ",
             action = "Sign in",
@@ -255,7 +316,9 @@ private fun SignUpStep(
 }
 
 @Composable
-private fun DemoHintBanner() {
+private fun AuthEnvironmentNotice() {
+    val preview = com.homeapp.data.cloud.CloudRuntime.preview
+    val live = com.homeapp.data.cloud.CloudRuntime.enabled
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -264,7 +327,11 @@ private fun DemoHintBanner() {
             .padding(kSpaceSM),
     ) {
         Text(
-            text = "V1 test account: tester@0brocker.app / HomeTest!2026",
+            text = when {
+                preview -> "PREVIEW · Offline sample data\nTest accounts stay on this device. Live account credentials do not sign in here."
+                live -> "LIVE ACCOUNT\nUse an account registered in this app. Preview and demo accounts are separate. If you just registered, confirm your email before signing in."
+                else -> "LOCAL WORKSPACE · Offline\nAccounts are stored on this device and are separate from live accounts."
+            },
             style = MaterialTheme.typography.labelMedium,
             fontWeight = FontWeight.SemiBold,
             color = kPrimaryRed,

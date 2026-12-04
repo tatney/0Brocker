@@ -1,5 +1,6 @@
 ﻿package com.homeapp.data.database
 
+import app.cash.sqldelight.db.SqlDriver
 import kotlin.concurrent.Volatile
 import com.homeapp.db.HomeAppDatabase
 
@@ -11,9 +12,8 @@ import com.homeapp.db.HomeAppDatabase
  * - **Android**: in `MainActivity.onCreate()` (after `setAndroidContext`)
  * - **Desktop/JVM**: in `main()` before `Window()`
  * - **iOS**: in `MainViewController` before `App()`
- *
- * JS/Wasm targets are not supported (no SQLite driver); the app renders
- * with hardcoded fallback data on those platforms.
+ * - **Web**: in `main()` after the browser SQLite driver is ready, passing the
+ *   already-open [SqlDriver] so the async WASM bootstrap can finish first.
  */
 object DatabaseProvider {
 
@@ -25,9 +25,8 @@ object DatabaseProvider {
                 "Call it from the platform entry point before App()."
         }
 
-    fun initialize() {
+    fun initialize(driver: SqlDriver = createPlatformDriver()) {
         if (_database != null) return
-        val driver = createPlatformDriver()
         val db = HomeAppDatabase(driver)
         if (db.homeAppDatabaseQueries.userCount().executeAsOne() == 0L) {
             SeedData.seed(db)

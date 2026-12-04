@@ -2,6 +2,8 @@ package com.homeapp.navigation
 
 object Routes {
     const val SPLASH = "splash"
+    const val WELCOME = "welcome"
+    const val PROPERTY_MAP = "property/map"
     const val AUTH = "auth"
     const val MAIN = "main"
     const val BOOKING_CONTROLS = "home-services/booking-controls/{bookingId}"
@@ -46,8 +48,8 @@ object Routes {
 
     const val PROVIDER_PROFILE = "home-services/provider/{providerId}"
     fun providerProfile(providerId: Long): String = "home-services/provider/$providerId"
-    const val REQUEST_SERVICE = "home-services/request/{providerId}"
-    fun requestService(providerId: Long): String = "home-services/request/$providerId"
+    const val REQUEST_SERVICE = "home-services/request/{providerId}?scheduled={scheduled}"
+    fun requestService(providerId: Long, scheduled: Boolean = false): String = "home-services/request/$providerId" + if(scheduled) "?scheduled=true" else ""
     const val REQUEST_SERVICE_SEARCH = "home-services/request-search/{query}"
     fun requestServiceSearch(query: String): String = "home-services/request-search/$query"
     const val SERVICE_TIMING = "home-services/timing/{providerId}"
@@ -72,5 +74,6 @@ object Routes {
      * Post a property. This screen existed but had no route, so it was only
      * reachable as a tab inside the old section switcher.
      */
-    const val POST_PROPERTY = "property/post"
+    const val POST_PROPERTY = "property/post?listingType={listingType}"
+    fun postProperty(type:String?=null):String = if(type==null) "property/post" else "property/post?listingType=$type"
 }

@@ -1,4 +1,5 @@
 package com.homeapp.features.property
+import androidx.compose.material3.TextButton
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -53,8 +55,10 @@ fun PostPropertyScreen(
     onBack: () -> Unit = {},
     onDone: () -> Unit = {},
     viewModel: PostPropertyViewModel = viewModel { PostPropertyViewModel() },
+    initialListingType:String="RENT",
 ) {
     val state by viewModel.ui.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(initialListingType){viewModel.applyInitialListingType(initialListingType)}
 
     if (state.isDone) {
         PostSuccess(onDone = onDone)
@@ -76,6 +80,17 @@ fun PostPropertyScreen(
                 .padding(horizontal = kSpaceMD),
         ) {
             Spacer(Modifier.height(kSpaceXS))
+                        androidx.compose.material3.Surface(shape=androidx.compose.foundation.shape.RoundedCornerShape(18.dp),color=androidx.compose.ui.graphics.Color(0xFFF2E5CF)) {
+                Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)){
+                        com.homeapp.core.widgets.StitchText("OWNER LISTING",10,androidx.compose.ui.graphics.Color(0xFF8A580B),FontWeight.Bold)
+                        com.homeapp.core.widgets.StitchText("Tell us about your property",18,weight=FontWeight.ExtraBold)
+                        com.homeapp.core.widgets.StitchText("Your listing starts here. Ownership checks apply before publication.",11,com.homeapp.core.widgets.StitchMuted)
+                    }
+                    com.homeapp.core.widgets.StitchSkyline(Modifier.width(82.dp).height(90.dp),warm=true)
+                }
+            }
+            Spacer(Modifier.height(kSpaceMD))
             Text(
                 text = "List directly as the owner. No brokers, agents or resale leads.",
                 style = MaterialTheme.typography.bodyMedium,
@@ -91,7 +106,7 @@ fun PostPropertyScreen(
                 Box(
                     modifier = Modifier
                         .clip(kRadiusMD)
-                        .background(if (selected) kPrimaryRed else kPrimaryRedLight)
+                        .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer)
                         .clickable { viewModel.onListingTypeChange(option) }
                         .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                 ) {
@@ -99,7 +114,7 @@ fun PostPropertyScreen(
                         Icon(
                             imageVector = option.icon,
                             contentDescription = null,
-                            tint = if (selected) kSurface else kPrimaryRed,
+                            tint = if (selected) kSurface else MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp),
                         )
                         Spacer(Modifier.width(kSpaceSM))
@@ -107,7 +122,7 @@ fun PostPropertyScreen(
                             text = option.label,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (selected) kSurface else kPrimaryRed,
+                            color = if (selected) kSurface else MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -144,6 +159,13 @@ fun PostPropertyScreen(
 
         Spacer(Modifier.height(kSpaceMD))
         FieldLabel("City")
+        Text("Optional map pin: stand at the property before setting it. Only an approximate pin will be public after verification.",style=MaterialTheme.typography.bodySmall)
+        TextButton(onClick={com.homeapp.features.services.map.UserLocation.request()},enabled=!state.isBusy){Text("Share device location")}
+        TextButton(onClick=viewModel::useCurrentMapPoint,enabled=!state.isBusy){Text("Use current location as property pin")}
+        if(state.mapPoint!=null) {
+            Text("Map pin set. Public coordinates are rounded to roughly 1 km.",style=MaterialTheme.typography.bodySmall)
+            TextButton(onClick=viewModel::removeMapPoint,enabled=!state.isBusy){Text("Remove map pin")}
+        }
         Spacer(Modifier.height(kSpaceSM))
         OutlinedTextField(
             value = state.city,
@@ -164,13 +186,20 @@ fun PostPropertyScreen(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             placeholder = { Text("e.g. 18500", color = kTextSecondary) },
-            prefix = { Text("UGX ", fontWeight = FontWeight.Bold, color = kPrimaryRed) },
+            prefix = { Text("UGX ", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary) },
             shape = kRadiusMD,
             colors = fieldColors(),
             textStyle = MaterialTheme.typography.bodyLarge,
         )
 
         Spacer(Modifier.height(kSpaceLG))
+        FieldLabel("Property category")
+        Row(horizontalArrangement = Arrangement.spacedBy(kSpaceSM)) {
+            listOf("RESIDENTIAL", "COMMERCIAL").forEach { category ->
+                FilterChip(selected = state.category == category, onClick = { viewModel.onCategoryChange(category) }, label = { Text(category.lowercase().replaceFirstChar { it.uppercase() }) })
+            }
+        }
+        if (state.listingType.assetType != "LAND") {
         FieldLabel("Configuration")
         Spacer(Modifier.height(kSpaceSM))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(kSpaceSM)) {
@@ -179,7 +208,7 @@ fun PostPropertyScreen(
                 Box(
                     modifier = Modifier
                         .clip(kRadiusMD)
-                        .background(if (selected) kPrimaryRed else kPrimaryRedLight)
+                        .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer)
                         .clickable { viewModel.onBedroomsChange(bedroom) }
                         .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                 ) {
@@ -187,12 +216,13 @@ fun PostPropertyScreen(
                         text = bedroom,
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.SemiBold,
-                        color = if (selected) kSurface else kPrimaryRed,
+                        color = if (selected) kSurface else MaterialTheme.colorScheme.primary,
                     )
                 }
             }
         }
 
+        }
         Spacer(Modifier.height(kSpaceMD))
         OutlinedTextField(value = state.titleNumber, onValueChange = viewModel::onTitleNumber,
             label = { Text("Official title / property identifier") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
@@ -218,7 +248,7 @@ fun PostPropertyScreen(
         Text("Owner declaration is not identity or title verification. Submissions remain pending and outside public discovery.", style = MaterialTheme.typography.bodySmall, color = kTextSecondary)
         state.error?.let { msg ->
             Spacer(Modifier.height(kSpaceSM))
-            Text(text = msg, color = kPrimaryRed, style = MaterialTheme.typography.labelMedium)
+            Text(text = msg, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
         }
 
         Spacer(Modifier.height(kSpaceLG))
@@ -244,8 +274,8 @@ private fun FieldLabel(text: String) {
 
 @Composable
 private fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedBorderColor = kPrimaryRed,
-    cursorColor = kPrimaryRed,
+    focusedBorderColor = MaterialTheme.colorScheme.primary,
+    cursorColor = MaterialTheme.colorScheme.primary,
 )
 
 @Composable

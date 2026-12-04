@@ -32,6 +32,7 @@ enum class SortOption(val label: String) {
 }
 
 class MapViewModel : ViewModel() {
+    internal val viewport=DiscoveryViewport()
 
     val userLocation = UserLocation.point
 
@@ -43,12 +44,14 @@ class MapViewModel : ViewModel() {
             AppContainer.marketplaceRepository.observeAllProviders(),
             _uiState,
             userLocation,
-        ) { allProviders, state, location ->
-            nearbyMatches(allProviders,location,state.selectedCategory,state.searchQuery,state.sortBy,com.homeapp.core.time.currentTimeEpochSeconds())
+            AppContainer.authRepository.observeSession(),
+            androidx.compose.runtime.snapshotFlow { ServiceSearchCatalogue.services },
+        ) { allProviders, state, location, auth, _ ->
+            nearbyMatches(allProviders,location,state.selectedCategory,state.searchQuery,state.sortBy,com.homeapp.core.time.currentTimeEpochSeconds(),publicCatalogue=auth !is com.homeapp.data.model.AuthState.SignedIn)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun onSearchQueryChange(query: String) {
-        _uiState.update { it.copy(searchQuery = query.take(50)) }
+        _uiState.update { it.copy(searchQuery = query.take(50),selectedCategory=if(query!=it.searchQuery) ServiceCategory.ALL else it.selectedCategory) }
     }
 
     fun onCategorySelect(category: ServiceCategory) {

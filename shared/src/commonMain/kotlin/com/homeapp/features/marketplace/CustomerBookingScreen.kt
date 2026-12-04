@@ -31,7 +31,7 @@ fun CustomerBookingScreen(bookingId: Long,onBack: ()->Unit,onReview: ()->Unit,on
  fun respond(action: String,why: String="") {scope.launch {runCatching {repo.recordCustomerResponse(bookingId,userId,action,why)}.onSuccess {notice=if(com.homeapp.data.cloud.CloudRuntime.enabled) "Response sent." else "Test response saved."}.onFailure {notice=it.message?:"Response blocked"}}}
  Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
   TextButton(onClick=onBack) {Text("Back")}
-  Text("Booking confirmation and feedback",style=MaterialTheme.typography.headlineMedium)
+  com.homeapp.core.widgets.DesignHero("Service activity", "Your booking", "Track progress, review agreed work and share feedback.")
   BookingRealtimeStatus()
   val b=booking
   if(b==null || b.customerId!=userId) {Text("This booking is unavailable to your account.");return@Column}
@@ -44,9 +44,10 @@ fun CustomerBookingScreen(bookingId: Long,onBack: ()->Unit,onReview: ()->Unit,on
   Text("Quotes and agreed scope",style=MaterialTheme.typography.titleLarge)
   if(quotes.isEmpty()) Text("No itemised repair quote yet. Do not treat a diagnostic price as an agreed repair price.")
   quotes.filter {it.providerId==b.providerId}.forEach {quote->Card {Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {Text("Labour UGX "+quote.labourCost+" | Materials UGX "+quote.materialsCost);Text("Total "+quote.formatTotal()+" | "+quote.status);Text("Duration: "+quote.estimatedDuration);if(quote.status=="PENDING") {OutlinedButton(onClick={scope.launch {runCatching {repo.respondQuote(quote.id,userId,true)}.onFailure {notice=it.message?:"Quote blocked"}}}) {Text("Accept this repair quote")};OutlinedButton(onClick={scope.launch {runCatching {repo.respondQuote(quote.id,userId,false)}.onFailure {notice=it.message?:"Quote blocked"}}}) {Text("Decline quote - no repair agreed")}}} } }
-  OutlinedButton(onClick={respond("COMPLETED_DIAGNOSTIC")}) {Text("Confirm agreed diagnostic visit completed")}
-  OutlinedButton(onClick={respond("COMPLETED_REPAIR")}) {Text("Confirm agreed repair completed")}
-  Text("Confirm only the service actually delivered. You can report incomplete work even if payment is withheld or the provider cancels.",style=MaterialTheme.typography.bodySmall)
+  val canComplete = MarketplacePolicy.canConfirmCompletion(b.status.name)
+  OutlinedButton(onClick={respond("COMPLETED_DIAGNOSTIC")},enabled=canComplete) {Text("Confirm agreed diagnostic visit completed")}
+  OutlinedButton(onClick={respond("COMPLETED_REPAIR")},enabled=canComplete && quotes.any {it.providerId==b.providerId && it.status=="ACCEPTED"}) {Text("Confirm agreed repair completed")}
+  Text("Confirm only the service actually delivered. Cancelled, disputed and review-pending bookings need reviewer resolution before any further completion action.",style=MaterialTheme.typography.bodySmall)
   FlowRow(horizontalArrangement=Arrangement.spacedBy(5.dp)) {MarketplacePolicy.cancellationReasons.forEach {r->FilterChip(selected=reason==r,onClick={reason=r},label={Text(r.lowercase().replace('_',' '))})}}
   OutlinedButton(onClick={respond("CANCELLED",reason)},enabled=b.status !in listOf(BookingStatus.COMPLETED,BookingStatus.REVIEWED)) {Text("Cancel with selected reason")}
   OutlinedTextField(problem,{problem=it.take(1000)},label={Text("Problem, partial completion or dispute")},modifier=Modifier.fillMaxWidth())

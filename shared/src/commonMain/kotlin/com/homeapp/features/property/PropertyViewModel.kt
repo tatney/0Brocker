@@ -22,6 +22,7 @@ data class PropertyFilter(
 )
 
 class PropertyViewModel : ViewModel() {
+    internal val viewport=com.homeapp.features.services.map.DiscoveryViewport()
 
     private val repo = AppContainer.propertyRepository
 

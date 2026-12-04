@@ -92,6 +92,7 @@ fun ChatThreadScreen(
                 }
             }
 
+            state.conversation?.let { ChatSecurityControls(it.id) }
             state.error?.let {Text(it,color=MaterialTheme.colorScheme.error,modifier=Modifier.padding(kSpaceSM))}
             LazyColumn(
                 state = listState,

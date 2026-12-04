@@ -10,6 +10,34 @@ import com.homeapp.data.database.AndroidDriverFactory
 import com.homeapp.data.database.DatabaseProvider
 
 class MainActivity : ComponentActivity() {
+    private var pendingExport: Pair<String,(String?)->Unit>? = null
+    private val exportPicker=registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) {uri->
+        val pending=pendingExport;pendingExport=null
+        if(pending!=null) {
+            if(uri==null) pending.second("Export cancelled; no file was saved.")
+            else photoScope.launch {
+                val failure=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){runCatching{
+                    contentResolver.openOutputStream(uri)?.use{it.write(pending.first.toByteArray(Charsets.UTF_8))}?:error("Cannot write the selected file")
+                }.exceptionOrNull()}
+                pending.second(if(failure==null)null else "Could not save the selected file.")
+            }
+        }
+    }
+    private suspend fun explainAccess(title:String, explanation:String, positive:String):Boolean = kotlinx.coroutines.suspendCancellableCoroutine { continuation->
+        val dialog=android.app.AlertDialog.Builder(this).setTitle(title).setMessage(explanation)
+            .setPositiveButton(positive){_,_->if(continuation.isActive)continuation.resumeWith(Result.success(true))}
+            .setNegativeButton("Not now"){_,_->if(continuation.isActive)continuation.resumeWith(Result.success(false))}
+            .setOnCancelListener{if(continuation.isActive)continuation.resumeWith(Result.success(false))}.create()
+        continuation.invokeOnCancellation{runOnUiThread{dialog.dismiss()}}
+        dialog.show()
+    }
+    private fun openPermissionSettings() {startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")))}
+    private var callRingtone: android.media.Ringtone? = null
+    override fun onStart() { super.onStart();com.homeapp.features.chat.VoiceCalls.foreground.value=true }
+    private var microphoneResult: kotlinx.coroutines.CancellableContinuation<Boolean>? = null
+    private val microphonePermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        microphoneResult?.let { if(it.isActive) it.resumeWith(Result.success(granted)) };microphoneResult=null
+    }
     private val photoScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
     private var photoCallback: ((List<com.homeapp.data.cloud.ServicePhoto>, String?) -> Unit)? = null
     private val photoPicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()) { uris ->
@@ -27,7 +55,8 @@ class MainActivity : ComponentActivity() {
                             buffer.toByteArray()
                         } ?: error("Cannot read photo")
                         require(bytes.isNotEmpty()) {"Photo is empty"}
-                        com.homeapp.data.cloud.ServicePhoto(uri.lastPathSegment?.takeLast(50)?:"Photo",mime,bytes)
+                        val (clean,cleanMime)=PhotoSanitizer.sanitize(bytes)
+                        com.homeapp.data.cloud.ServicePhoto(if(cleanMime=="image/png")"Photo.png" else "Photo.jpg",cleanMime,clean)
                     }
                 }
             }
@@ -35,14 +64,26 @@ class MainActivity : ComponentActivity() {
         }
     }
     private val locationListener = android.location.LocationListener { location ->
-        com.homeapp.features.services.map.UserLocation.update(location.latitude,location.longitude)
+        com.homeapp.features.services.map.UserLocation.update(location.latitude,location.longitude,location.time/1000)
     }
     private val locationPermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) readLocation() else com.homeapp.features.services.map.UserLocation.clear("Approximate location permission was not granted.")
     }
     private val requestLocationPermission: () -> Unit = {
-        com.homeapp.features.services.map.UserLocation.explain("Waiting for approximate location permission...")
-        locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+        photoScope.launch {
+            if(explainAccess("Share approximate location?","Location is optional. It is used for nearby matching and any location-sharing action you choose. Map and routing providers may receive the requested area or coordinates. Updates stop when you leave the app; browsing remains available without access.","Share location")) {
+                if(checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED)readLocation()
+                else {
+                    val prompts=getSharedPreferences("permission-prompts",MODE_PRIVATE)
+                    if(prompts.getBoolean("location",false) && !shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                        if(explainAccess("Location access is off","You can enable approximate location under this app's permissions in Android settings. Browsing does not require it.","Open settings"))openPermissionSettings()
+                    } else {
+                        prompts.edit().putBoolean("location",true).apply()
+                        locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                    }
+                }
+            } else com.homeapp.features.services.map.UserLocation.clear("Location was not shared. You can keep browsing.")
+        }
     }
     private fun readLocation() {
         val manager = getSystemService(LOCATION_SERVICE) as android.location.LocationManager
@@ -59,7 +100,18 @@ class MainActivity : ComponentActivity() {
             manager.requestLocationUpdates(android.location.LocationManager.NETWORK_PROVIDER,15000L,100f,locationListener,mainLooper)
         }.onFailure { com.homeapp.features.services.map.UserLocation.explain("No network location fix is available. Try again when device location is available.") }
     }
+    override fun onStop() {
+        com.homeapp.features.chat.VoiceCalls.foreground.value=false
+        callRingtone?.stop()
+        // Foreground-only calls in this first Android release: never keep a hidden microphone alive.
+        com.homeapp.features.chat.VoiceCalls.media?.disconnect()
+        (getSystemService(LOCATION_SERVICE) as android.location.LocationManager).removeUpdates(locationListener)
+        com.homeapp.features.services.map.UserLocation.clear("Location sharing paused. Share location again to resume.")
+        super.onStop()
+    }
     override fun onDestroy() {
+        microphoneResult?.cancel();microphoneResult=null
+        com.homeapp.features.chat.VoiceCalls.media?.disconnect()
         (getSystemService(LOCATION_SERVICE) as android.location.LocationManager).removeUpdates(locationListener)
         if (com.homeapp.features.services.map.UserLocation.request === requestLocationPermission) com.homeapp.features.services.map.UserLocation.request = { com.homeapp.features.services.map.UserLocation.explain("Location is unavailable until the Android screen is active.") }
         photoScope.cancel()
@@ -71,7 +123,39 @@ class MainActivity : ComponentActivity() {
 
         AndroidDriverFactory.setAndroidContext(this)
         val secureSession=SecureCloudSession(this)
+        com.homeapp.features.chat.SecureMessaging.crypto=androidChatCrypto(this)
+        com.homeapp.features.chat.VoiceCalls.media=AndroidVoiceMedia(this)
+        com.homeapp.features.chat.VoiceCalls.ringing = { ring ->
+            if(ring && callRingtone?.isPlaying!=true) {
+                callRingtone=android.media.RingtoneManager.getRingtone(this,android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE))
+                callRingtone?.play()
+            } else if(!ring) callRingtone?.stop()
+        }
+        com.homeapp.features.chat.VoiceCalls.requestMicrophone = {
+            if(!explainAccess("Allow microphone for this call?","Your microphone audio is sent through LiveKit to the other participant while the call is active. The app does not record or transcribe calls. Leaving the app stops the microphone. You can decline and continue using other features.","Continue"))false
+            else if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED)true
+            else {
+                val prompts=getSharedPreferences("permission-prompts",MODE_PRIVATE)
+                if(prompts.getBoolean("microphone",false) && !shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO)) {
+                    if(explainAccess("Microphone access is off","Enable microphone access under this app's permissions in Android settings to join a call. Other features remain available.","Open settings"))openPermissionSettings()
+                    false
+                } else kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
+                    microphoneResult?.cancel();microphoneResult=continuation
+                    continuation.invokeOnCancellation{if(microphoneResult===continuation)microphoneResult=null}
+                    prompts.edit().putBoolean("microphone",true).apply()
+                    microphonePermission.launch(android.Manifest.permission.RECORD_AUDIO)
+                }
+            }
+        }
+        com.homeapp.features.privacy.PrivacyRuntime.openPermissions=::openPermissionSettings
+        com.homeapp.features.privacy.PrivacyRuntime.saveExport={data,done->
+            if(pendingExport!=null)done("Finish the current file export first.")
+            else {pendingExport=data to done;exportPicker.launch("0Brocker-personal-data.json")}
+        }
         com.homeapp.data.cloud.CloudRuntime.configure(BuildConfig.SUPABASE_URL,BuildConfig.SUPABASE_KEY,BuildConfig.IS_PREVIEW)
+        com.homeapp.core.map.MapProviders.configure(com.homeapp.core.map.MapProviderConfig(
+            mapboxToken=BuildConfig.MAPBOX_PUBLIC_TOKEN,mapboxStyle=BuildConfig.MAPBOX_STYLE,valhallaBaseUrl=BuildConfig.VALHALLA_BASE_URL
+        ))
         com.homeapp.data.cloud.CloudRuntime.loadSession=secureSession::load
         com.homeapp.data.cloud.CloudRuntime.saveSession=secureSession::save
         com.homeapp.data.cloud.ServicePhotoPicker.pick = { callback -> photoCallback=callback;photoPicker.launch("image/*") }
@@ -87,6 +171,10 @@ class MainActivity : ComponentActivity() {
         DatabaseProvider.initialize()
 
         com.homeapp.features.services.map.UserLocation.request = requestLocationPermission
+        com.homeapp.features.services.map.UserLocation.stop = {
+            (getSystemService(LOCATION_SERVICE) as android.location.LocationManager).removeUpdates(locationListener)
+            com.homeapp.features.services.map.UserLocation.clear("Location sharing stopped on this device.")
+        }
 
         setContent {
             App()

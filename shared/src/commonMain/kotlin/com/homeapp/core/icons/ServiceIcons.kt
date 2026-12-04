@@ -18,34 +18,12 @@ import androidx.compose.ui.graphics.vector.PathBuilder
 // ─── Cleaning ───────────────────────────────────────────────────────────────
 
 /** Broom: handle, flared head, bristles. */
-val IconBroom: ImageVector by lazy {
-    iconBuilder("App.IconBroom").apply {
-        addPath(polyline(12f, 3f, 12f, 12.2f), stroke = ink, strokeWidth = 2.2f)
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(7.4f, 12.2f)
-                lineTo(16.6f, 12.2f)
-                lineTo(15f, 20.6f)
-                quadTo(12f, 21.9f, 9f, 20.6f)
-                close()
-            }.nodes,
-            fill = ink,
-        )
-        addPath(polyline(9.8f, 15f, 9.8f, 18.8f), stroke = ink, strokeWidth = 1.1f)
-        addPath(polyline(14.2f, 15f, 14.2f, 18.8f), stroke = ink, strokeWidth = 1.1f)
-    }.build()
-}
+val IconBroom: ImageVector get() = scoutIcon("brush-alt")
 
 // ─── Plumbing ───────────────────────────────────────────────────────────────
 
 /** Box-end wrench: shaft plus closed ring head. */
-val IconWrench: ImageVector by lazy {
-    iconBuilder("App.IconWrench").apply {
-        addPath(polyline(4.6f, 19.4f, 14.2f, 9.8f), stroke = ink, strokeWidth = 2.4f)
-        addPath(circlePath(4.2f, 17.4f, 6.6f), stroke = ink, strokeWidth = 2.2f)
-        addPath(circlePath(1.3f, 17.4f, 6.6f), fill = ink)
-    }.build()
-}
+val IconWrench: ImageVector get() = scoutIcon("wrench")
 
 /** Water droplet: bathroom, kitchen and water-line work. */
 val IconDroplet: ImageVector by lazy {
@@ -67,33 +45,12 @@ val IconDroplet: ImageVector by lazy {
 // ─── Electrical ─────────────────────────────────────────────────────────────
 
 /** Lightning bolt. */
-val IconBolt: ImageVector by lazy {
-    iconBuilder("App.IconBolt").apply {
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(13.8f, 2.2f)
-                lineTo(5.2f, 13.4f)
-                lineTo(10.9f, 13.4f)
-                lineTo(10.2f, 21.8f)
-                lineTo(18.8f, 10.6f)
-                lineTo(13.1f, 10.6f)
-                close()
-            }.nodes,
-            fill = ink,
-        )
-    }.build()
-}
+val IconBolt: ImageVector get() = scoutIcon("bolt")
 
 // ─── Painting ───────────────────────────────────────────────────────────────
 
 /** Paint roller: roller head, arm, grip. */
-val IconPaintRoller: ImageVector by lazy {
-    iconBuilder("App.IconPaintRoller").apply {
-        addPath(roundedRectPath(3f, 4f, 14f, 8.6f, 2.2f), fill = ink)
-        addPath(polyline(14f, 6.3f, 16.8f, 6.3f, 16.8f, 10f), stroke = ink, strokeWidth = 1.6f)
-        addPath(roundedRectPath(15.2f, 10f, 18.4f, 20.6f, 1.6f), fill = ink)
-    }.build()
-}
+val IconPaintRoller: ImageVector get() = scoutIcon("paint-tool")
 
 // ─── Repairs ────────────────────────────────────────────────────────────────
 
@@ -117,26 +74,7 @@ val IconHammer: ImageVector by lazy {
 // ─── Moving ─────────────────────────────────────────────────────────────────
 
 /** Box truck. */
-val IconTruck: ImageVector by lazy {
-    iconBuilder("App.IconTruck").apply {
-        addPath(roundedRectPath(1.6f, 6.4f, 13.4f, 17f, 1.6f), stroke = ink, strokeWidth = 1.6f)
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(13.4f, 9.6f)
-                lineTo(17.4f, 9.6f)
-                quadTo(19.4f, 9.8f, 20.2f, 11.6f)
-                lineTo(22.2f, 15.2f)
-                verticalLineTo(17f)
-                horizontalLineTo(13.4f)
-                close()
-            }.nodes,
-            stroke = ink,
-            strokeWidth = 1.6f,
-        )
-        addPath(circlePath(1.8f, 6.6f, 17.8f), fill = ink)
-        addPath(circlePath(1.8f, 17.6f, 17.8f), fill = ink)
-    }.build()
-}
+val IconTruck: ImageVector get() = scoutIcon("truck")
 
 /** Sealed parcel: used for packing / logistics surfaces. */
 val IconBox: ImageVector by lazy {
@@ -163,34 +101,7 @@ val IconBox: ImageVector by lazy {
 // ─── Carpentry ──────────────────────────────────────────────────────────────
 
 /** Hand saw. */
-val IconSaw: ImageVector by lazy {
-    iconBuilder("App.IconSaw").apply {
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(2.8f, 16.4f)
-                lineTo(14.6f, 5.4f)
-                lineTo(21.2f, 5.4f)
-                lineTo(21.2f, 11.6f)
-                lineTo(9.4f, 20.4f)
-                close()
-            }.nodes,
-            stroke = ink,
-            strokeWidth = 1.6f,
-        )
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(3.4f, 17.2f)
-                lineTo(6f, 19.8f)
-                lineTo(5.4f, 21.2f)
-                lineTo(3.4f, 19.2f)
-                lineTo(1.6f, 21f)
-                lineTo(0.6f, 20f)
-                close()
-            }.nodes,
-            fill = ink,
-        )
-    }.build()
-}
+val IconSaw: ImageVector get() = scoutIcon("drill")
 
 /** Workbench. */
 val IconWorkbench: ImageVector by lazy {
@@ -205,65 +116,17 @@ val IconWorkbench: ImageVector by lazy {
 // ─── AC ─────────────────────────────────────────────────────────────────────
 
 /** Six-armed snowflake. */
-val IconSnowflake: ImageVector by lazy {
-    iconBuilder("App.IconSnowflake").apply {
-        addPath(polyline(12f, 2.4f, 12f, 21.6f), stroke = ink, strokeWidth = 1.6f)
-        addPath(polyline(2.4f, 12f, 21.6f, 12f), stroke = ink, strokeWidth = 1.6f)
-        addPath(polyline(5.2f, 5.2f, 18.8f, 18.8f), stroke = ink, strokeWidth = 1.4f)
-        addPath(polyline(9f, 5.2f, 12f, 7.6f, 15f, 5.2f), stroke = ink, strokeWidth = 1.3f)
-        addPath(polyline(9f, 18.8f, 12f, 16.4f, 15f, 18.8f), stroke = ink, strokeWidth = 1.3f)
-        addPath(polyline(5.2f, 9f, 7.6f, 12f, 5.2f, 15f), stroke = ink, strokeWidth = 1.3f)
-        addPath(polyline(18.8f, 9f, 16.4f, 12f, 18.8f, 15f), stroke = ink, strokeWidth = 1.3f)
-    }.build()
-}
+val IconSnowflake: ImageVector get() = scoutIcon("snowflake")
 
 // ─── Pest control ───────────────────────────────────────────────────────────
 
 /** Beetle. */
-val IconBug: ImageVector by lazy {
-    iconBuilder("App.IconBug").apply {
-        addPath(roundedRectPath(7.6f, 6.6f, 16.4f, 19.6f, 4.4f), fill = ink)
-        addPath(circlePath(2.2f, 12f, 5.4f), fill = ink)
-        addPath(polyline(10.4f, 5f, 8.6f, 2.6f), stroke = ink, strokeWidth = 1.1f)
-        addPath(polyline(13.6f, 5f, 15.4f, 2.6f), stroke = ink, strokeWidth = 1.1f)
-        addPath(polyline(7.6f, 10f, 3.2f, 8f), stroke = ink, strokeWidth = 1.2f)
-        addPath(polyline(7.6f, 13.2f, 2.6f, 13.2f), stroke = ink, strokeWidth = 1.2f)
-        addPath(polyline(7.6f, 16.4f, 3.2f, 18.4f), stroke = ink, strokeWidth = 1.2f)
-        addPath(polyline(16.4f, 10f, 20.8f, 8f), stroke = ink, strokeWidth = 1.2f)
-        addPath(polyline(16.4f, 13.2f, 21.4f, 13.2f), stroke = ink, strokeWidth = 1.2f)
-        addPath(polyline(16.4f, 16.4f, 20.8f, 18.4f), stroke = ink, strokeWidth = 1.2f)
-    }.build()
-}
+val IconBug: ImageVector get() = scoutIcon("bug")
 
 // ─── Gardening ──────────────────────────────────────────────────────────────
 
 /** Leaf with stem and midrib. */
-val IconLeaf: ImageVector by lazy {
-    iconBuilder("App.IconLeaf").apply {
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(20.6f, 3.4f)
-                quadTo(6.4f, 3.8f, 5.4f, 13.6f)
-                quadTo(4.8f, 20.6f, 12f, 20.6f)
-                quadTo(19.4f, 20.6f, 20.4f, 12.4f)
-                quadTo(20.9f, 7.2f, 20.6f, 3.4f)
-                close()
-            }.nodes,
-            stroke = ink,
-            strokeWidth = 1.6f,
-        )
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(3.6f, 21.2f)
-                quadTo(10.5f, 15f, 20.2f, 4.6f)
-            }.nodes,
-            stroke = ink,
-            strokeWidth = 1.6f,
-        )
-        addPath(polyline(8.4f, 16.2f, 8.4f, 9.4f), stroke = ink, strokeWidth = 1.1f)
-        addPath(polyline(8.4f, 12.6f, 14.6f, 12.6f), stroke = ink, strokeWidth = 1.1f)
-    }.build()
-}
+val IconLeaf: ImageVector get() = scoutIcon("trees")
 
 /** Parked tree, for land and garden plots. */
 val IconTree: ImageVector by lazy {
@@ -293,16 +156,7 @@ val IconTree: ImageVector by lazy {
 // ─── Interior design ────────────────────────────────────────────────────────
 
 /** Two-seat sofa. */
-val IconSofa: ImageVector by lazy {
-    iconBuilder("App.IconSofa").apply {
-        addPath(roundedRectPath(4.2f, 7.4f, 19.8f, 17.6f, 2.4f), stroke = ink, strokeWidth = 1.6f)
-        addPath(roundedRectPath(1.8f, 11.4f, 5.4f, 17.8f, 1.8f), fill = ink)
-        addPath(roundedRectPath(18.6f, 11.4f, 22.2f, 17.8f, 1.8f), fill = ink)
-        addPath(polyline(5.4f, 13.4f, 18.6f, 13.4f), stroke = ink, strokeWidth = 1.4f)
-        addPath(polyline(6f, 17.8f, 6f, 20.4f), stroke = ink, strokeWidth = 1.4f)
-        addPath(polyline(18f, 17.8f, 18f, 20.4f), stroke = ink, strokeWidth = 1.4f)
-    }.build()
-}
+val IconSofa: ImageVector get() = scoutIcon("bed-double")
 
 /** Picture frame. */
 val IconFrame: ImageVector by lazy {
@@ -382,34 +236,12 @@ val IconCar: ImageVector by lazy {
 }
 
 /** Steering wheel. */
-val IconSteeringWheel: ImageVector by lazy {
-    iconBuilder("App.IconSteeringWheel").apply {
-        addPath(circlePath(9.4f, 12f, 12f), stroke = ink, strokeWidth = 1.7f)
-        addPath(circlePath(3.2f, 12f, 12f), stroke = ink, strokeWidth = 1.5f)
-        addPath(polyline(5.4f, 8.6f, 12f, 12f, 18.6f, 8.6f), stroke = ink, strokeWidth = 1.5f)
-        addPath(polyline(12f, 12f, 12f, 15.2f), stroke = ink, strokeWidth = 1.5f)
-    }.build()
-}
+val IconSteeringWheel: ImageVector get() = scoutIcon("car-wash")
 
 // ─── Appliance ──────────────────────────────────────────────────────────────
 
 /** Mains plug. */
-val IconPlug: ImageVector by lazy {
-    iconBuilder("App.IconPlug").apply {
-        addPath(roundedRectPath(6.4f, 7.4f, 17.6f, 14.4f, 2.6f), stroke = ink, strokeWidth = 1.6f)
-        addPath(polyline(9.6f, 7.4f, 9.6f, 3.2f), stroke = ink, strokeWidth = 1.7f)
-        addPath(polyline(14.4f, 7.4f, 14.4f, 3.2f), stroke = ink, strokeWidth = 1.7f)
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(12f, 14.4f)
-                verticalLineTo(18.2f)
-                quadTo(12f, 21.6f, 16.2f, 20.6f)
-            }.nodes,
-            stroke = ink,
-            strokeWidth = 1.6f,
-        )
-    }.build()
-}
+val IconPlug: ImageVector get() = scoutIcon("plug")
 
 /** Washing machine. */
 val IconWashingMachine: ImageVector by lazy {

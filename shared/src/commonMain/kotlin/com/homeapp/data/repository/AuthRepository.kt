@@ -26,6 +26,10 @@ interface AuthRepository {
      */
     suspend fun signUp(email: String, password: String): Result<Unit>
 
+    suspend fun sendEmailCode(email: String, confirmation: Boolean): Result<Unit> = Result.failure(IllegalStateException("Email recovery requires a live account"))
+    suspend fun confirmEmail(email: String, code: String): Result<Unit> = Result.failure(IllegalStateException("Email confirmation requires a live account"))
+    suspend fun resetPassword(email: String, code: String, password: String): Result<Unit> = Result.failure(IllegalStateException("Password recovery requires a live account"))
+
     /** Persists the finished onboarding details (name + avatar) for the session user. */
     suspend fun completeOnboarding(fullName: String, avatarEmoji: String)
 

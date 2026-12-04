@@ -55,6 +55,7 @@ kotlin {
 
     sourceSets {
         androidMain.dependencies {
+            implementation("com.google.crypto.tink:tink-android:1.21.0")
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
             implementation(libs.sqldelight.android.driver)
@@ -87,14 +88,17 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
-            implementation(libs.sqldelight.jdbc.driver)
             implementation(libs.kotlinx.coroutines.core)
+        }
+        jvmTest.dependencies {
+            implementation(libs.sqldelight.jdbc.driver)
         }
         iosMain.dependencies {
             implementation(libs.sqldelight.native.driver)
             implementation(libs.ktor.client.darwin)
         }
         jvmMain.dependencies {
+            implementation("com.google.crypto.tink:tink:1.21.0")
             implementation(libs.sqldelight.jdbc.driver)
             implementation(libs.ktor.client.okhttp)
         }
@@ -106,6 +110,8 @@ kotlin {
             implementation(libs.ktor.client.js)
         }
     }
+    sourceSets.androidMain { kotlin.srcDir("src/jvmAndAndroidMain/kotlin") }
+    sourceSets.jvmMain { kotlin.srcDir("src/jvmAndAndroidMain/kotlin") }
 }
 
 dependencies {

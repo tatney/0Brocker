@@ -22,6 +22,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material3.FilterChip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -75,6 +79,9 @@ fun MyBookingsScreen(
     viewModel: MyBookingsViewModel = viewModel { MyBookingsViewModel() },
 ) {
     val bookings by viewModel.bookings.collectAsState()
+    var filter by rememberSaveable { mutableStateOf("All") }
+    val closed = setOf("COMPLETED", "REVIEWED", "CANCELLED")
+    val visible = bookings.filter { filter == "All" || (filter == "Active" && it.status.name !in closed) || (filter == "Past" && it.status.name in closed) }
 
     androidx.compose.foundation.layout.Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
     LazyColumn(
@@ -91,25 +98,29 @@ fun MyBookingsScreen(
                 onBack = onBack,
             )
         }
-        item {com.homeapp.features.marketplace.BookingRealtimeStatus()}
-        if (bookings.isEmpty()) {
+        item {
+            Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                com.homeapp.core.widgets.DesignHero("My activity", "Your home services", "Track current requests and revisit past bookings.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf("All", "Active", "Past").forEach { label ->
+                    FilterChip(selected = filter == label, onClick = { filter = label }, label = { Text(label) })
+                } }
+                com.homeapp.features.marketplace.BookingRealtimeStatus()
+            }
+        }
+        if (visible.isEmpty()) {
             item {
                 EmptyState(
-                    title = "No bookings yet",
+                    title = if (bookings.isEmpty()) "No bookings yet" else "No ${filter.lowercase()} bookings",
                     subtitle = "Book a home service and it will show up here.",
                 )
             }
         } else {
-            items(bookings, key = { it.id }) { booking ->
+            items(visible, key = { it.id }) { booking ->
                 BookingRow(booking, { onBooking(booking.id) })
             }
         }
     }
-    com.homeapp.features.shell.StorefrontBottomBar(listOf(
-      com.homeapp.core.widgets.AppBottomBarItem("0Brocker",com.homeapp.core.icons.IconHome,false){onNavigateMain("HOME")},
-      com.homeapp.core.widgets.AppBottomBarItem("Property",com.homeapp.core.icons.IconHome,false){onNavigateMain("PROPERTY")},
-      com.homeapp.core.widgets.AppBottomBarItem("Services",com.homeapp.core.icons.IconWrench,false){onNavigateMain("SERVICES")},
-      com.homeapp.core.widgets.AppBottomBarItem("Payments",com.homeapp.core.icons.IconCreditCard,false){onNavigateMain("PAYMENTS")}))
+    com.homeapp.features.shell.MainStorefrontBottomBar("BOOKINGS", onNavigateMain)
     }
 }
 
