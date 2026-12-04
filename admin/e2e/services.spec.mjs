@@ -1,0 +1,31 @@
+import { test, expect } from '@playwright/test';
+
+test('admin creates, edits and deactivates a searchable service', async ({page}) => {
+ await page.goto('/#/services');
+ await expect(page.getByRole('heading', {name:'Services',exact:true})).toBeVisible();
+ await page.getByLabel('Service name').fill('Drain unblocking');
+ await page.getByLabel('Category', {exact:true}).selectOption('PLUMBING');
+ await expect(page.getByLabel('Service icon',{exact:true})).toHaveValue('');
+ await expect(page.getByRole('img',{name:'Service icon preview'})).toBeVisible();
+ await page.getByLabel('Service icon',{exact:true}).selectOption('water');
+ await page.getByLabel('Search keywords (comma separated)').fill('water, sink, pipe, blocked basin');
+ await page.getByRole('button',{name:'Create service',exact:true}).click();
+ await expect(page.getByRole('cell',{name:'Drain unblocking',exact:true})).toBeVisible();
+ await expect(page.getByRole('img',{name:'Drain unblocking icon'})).toBeVisible();
+ await page.reload();
+ await page.getByRole('button',{name:'Edit Drain unblocking',exact:true}).click();
+ await expect(page.getByLabel('Service icon',{exact:true})).toHaveValue('water');
+ await expect(page.getByLabel('Search keywords (comma separated)')).toHaveValue('water, sink, pipe, blocked basin');
+ await page.getByLabel('Service icon',{exact:true}).selectOption('bolt');
+ await page.getByRole('button',{name:'Save service',exact:true}).click();
+ await page.reload();
+ await page.getByRole('button',{name:'Edit Drain unblocking',exact:true}).click();
+ await expect(page.getByLabel('Service icon',{exact:true})).toHaveValue('bolt');
+ await page.getByLabel('Service icon',{exact:true}).selectOption('');
+ await page.getByLabel('Active',{exact:true}).uncheck();
+ await page.getByRole('button',{name:'Save service',exact:true}).click();
+ await expect(page.getByRole('cell',{name:'Inactive',exact:true})).toBeVisible();
+ await page.reload();
+ await page.getByRole('button',{name:'Edit Drain unblocking',exact:true}).click();
+ await expect(page.getByLabel('Service icon',{exact:true})).toHaveValue('');
+});

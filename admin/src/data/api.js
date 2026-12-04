@@ -3,12 +3,16 @@ import { isTestWorkspace } from '../lib/workspace.js';
 import { demoData } from './demo.js';
 import { BOOKING_STATUSES, NEXT_ACTION } from '../lib/metrics.js';
 const RESOURCES={
+  privacyRequests:{table:'data_subject_requests',order:'due_at',ascending:true},
   properties:{table:'properties',order:'rating',ascending:false},
   providers:{table:'service_providers',order:'rating',ascending:false},
   bookings:{table:'marketplace_bookings',order:'created_at',ascending:false},
   users:{table:'users',order:'created_at',ascending:false,fields:'id,full_name,phone,email,avatar_emoji,is_professional,created_at'},
   transactions:{table:'wallet_transactions',order:'created_at',ascending:false},
   reviews:{table:'reviews',order:'created_at',ascending:false},
+  enquiries:{table:'conversations',order:'last_message_at',ascending:false,fields:'id,name,property_id,last_message_at,unread_count'},
+  activity:{table:'workspace_records',order:'created_at',ascending:false,fields:'id,workspace,kind,title,amount_ugx,done,created_at'},
+  plans:{table:'marketplace_plan_interest',order:'created_at',ascending:false,fields:'user_id,plan,created_at'},
 };
 export const resourceNames=Object.keys(RESOURCES);
 const DEMO_KEY='0brocker-demo-patches-v1';

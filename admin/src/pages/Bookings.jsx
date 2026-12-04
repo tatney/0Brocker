@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BOOKING_STATUSES, NEXT_ACTION } from '../lib/metrics.js';
+import { bookingRowAction } from '../lib/bookingActions.js';
 import { Download, Filter, Radio } from 'lucide-react';
 import { filterRows, useResource } from '../data/useResource.js';
 import { subscribeToBookings, updateBookingStatus } from '../data/api.js';
@@ -85,7 +86,8 @@ export function Bookings() {
       header: '',
       align: 'right',
       render: (row) => {
-        const action = row.status === 'COMPLETED' && row.is_paid ? null : NEXT_ACTION[row.status];
+        const action = bookingRowAction(source, row);
+        if (action?.kind === 'review') return <a className="btn" href={action.href}>{action.label}</a>;
         if (!action) return <span className="muted">—</span>;
         return (
           <Button

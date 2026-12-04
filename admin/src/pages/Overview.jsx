@@ -1,5 +1,5 @@
 ﻿import { useMemo } from 'react';
-import { ArrowUpRight, Banknote, Home, ShieldCheck, Star, Users, Wrench, CircleCheck, Building2 } from 'lucide-react';
+import { CalendarDays, MessagesSquare, MapPinned, Layers, ArrowUpRight, Banknote, Home, ShieldCheck, Star, Users, Wrench, CircleCheck, Building2 } from 'lucide-react';
 import { useResource } from '../data/useResource.js';
 import { summarizeBookings, summarizeMoney } from '../lib/metrics.js';
 import { formatInteger, formatMinor, formatRelative, formatUgx, titleCase } from '../lib/format.js';
@@ -30,6 +30,9 @@ export function Overview({source,onNavigate}){
   {source==='demo'&&<Banner tone="warn"><strong>Demo workspace.</strong> Explore sample records and try management actions. Changes stay in this browser; no live marketplace is affected.</Banner>}
   {errors.length>0&&<Banner tone="danger"><strong>Some data could not be loaded.</strong> {errors.join(' ')}</Banner>}
   {loading?<Spinner label="Loading marketplace…"/>:<>
+  <section className="feature-links" aria-label="App features">
+   {[['enquiries','Inbox enquiries',MessagesSquare,'teal'],['activity','Leads & meetings',CalendarDays,'rose'],['plans','Tenant & owner plans',Layers,'gold'],['maps','Nearby service maps',MapPinned,'purple']].map(([id,label,Icon,tone])=><button key={id} className={'feature-link '+tone} onClick={()=>onNavigate(id)}><Icon size={20}/><span>{label}</span><ArrowUpRight size={15}/></button>)}
+  </section>
   <section className="stat-grid">
    <StatCard label="Open bookings" value={formatInteger(stats.open.length)} hint={`${stats.completed.length} completed · ${bookings.length} total`} icon={Wrench} tone="accent" onClick={()=>onNavigate('bookings')}/>
    <StatCard label="Property listings" value={formatInteger(properties.length)} hint={`${stats.verified} verified listings`} icon={Home} onClick={()=>onNavigate('properties')}/>

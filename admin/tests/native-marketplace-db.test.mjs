@@ -10,10 +10,13 @@ test('native cloud integration preserves roles, private photos, idempotency and 
  try {
   await pg.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key,email text);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;grant usage on schema auth to anon,authenticated,service_role;
   create schema storage;create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text,primary key(bucket_id,name));alter table storage.objects enable row level security;grant usage on schema storage to authenticated;grant select,insert on storage.objects to authenticated;`);
-  for(const f of ['20260101000000_initial_schema.sql','20261012000000_verification_workflow.sql','20261013000000_marketplace_workflows.sql','20261014000000_native_marketplace.sql','20261014001000_service_photo_storage.sql','20261015000000_booking_realtime.sql']){
+  for(const f of ['20260101000000_initial_schema.sql','20261012000000_verification_workflow.sql','20261013000000_marketplace_workflows.sql','20261014000000_native_marketplace.sql','20261014001000_service_photo_storage.sql','20261015000000_booking_realtime.sql','20261030000000_admin_feature_visibility.sql','20261102000000_guest_discovery.sql']){
    await pg.exec((await readFile(new URL(`../../supabase/migrations/${f}`,import.meta.url),'utf8')).replace('create extension if not exists "pgcrypto";',''));
    if(f.startsWith('202601')) await pg.exec('grant select,insert,update,delete on all tables in schema public to anon,authenticated;');
   }
+  await pg.exec(await readFile(new URL('../../supabase/migrations/20261127000000_guard_booking_completion.sql',import.meta.url),'utf8'));
+  await pg.exec(await readFile(new URL('../../supabase/migrations/20261128000000_property_publication_fields.sql',import.meta.url),'utf8'));
+  await pg.exec(await readFile(new URL('../../supabase/migrations/20261129000000_location_sharing.sql',import.meta.url),'utf8'));
   await pg.exec(await readFile(new URL('../../supabase/migrations/20261015000000_booking_realtime.sql',import.meta.url),'utf8'));
   assert.equal((await q("select count(*)::int n from pg_publication_tables where pubname='supabase_realtime'")).rows[0].n,6);
   for(const [i,id] of [customer,tech,owner,stranger].entries())await q('insert into auth.users values($1,$2)',[id,`role${i}@example.test`]);
@@ -30,13 +33,44 @@ test('native cloud integration preserves roles, private photos, idempotency and 
   await assert.rejects(q('select confirm_booking_photo($1)',[photo]),/Upload/);await q("insert into storage.objects(bucket_id,name) values('service-photos',$1)",[photo]);await q('select confirm_booking_photo($1)',[photo]);
   await user(stranger);assert.equal((await q('select * from booking_photos')).rows.length,0);assert.equal((await q('select * from storage.objects')).rows.length,0);await assert.rejects(q("insert into storage.objects(bucket_id,name) values('service-photos','fake')"),/row-level/);await assert.rejects(q('select set_provider_availability($1,false,0::real,0::real)',[provider]),/ownership/);
   await user(tech);assert.equal((await q('select * from storage.objects')).rows.length,1);await q("select marketplace_action($1,'accept','')",[booking]);await assert.rejects(q("select marketplace_action($1,'arrival','')",[booking]),/Customer/);
-  await user(customer);await q("select marketplace_action($1,'arrival','')",[booking]);await assert.rejects(q("select prepare_booking_photo($1,'image/jpeg',gen_random_uuid())",[booking]),/before arrival/);
-  await user(owner);await q('select ensure_my_profile()');const propertyApp=(await q("select submit_verification('property','TITLE-1','UG',$1) id",[JSON.stringify({unit:'1',relationship:'individual_owner',title:'Test house',location:'Test address',city:'Kampala',listing_type:'RENT',price_ugx:1000})])).rows[0].id;
+  await q('select share_booking_location($1,0.35,32.58)',[booking]);
+  await user(customer);assert.equal((await q('select booking_location($1) fix',[booking])).rows.length,1);
+  await assert.rejects(q('select share_booking_location($1,1,1)',[booking]),/technician/);
+  await user(stranger);assert.equal((await q('select booking_location($1) fix',[booking])).rows.length,0);
+  await assert.rejects(q('select * from booking_locations'),/permission denied/);
+  await user(tech);await assert.rejects(q("select share_booking_location($1,'NaN'::float8,1)",[booking]),/Valid location/);
+  await q('select stop_booking_location($1)',[booking]);assert.equal((await q('select booking_location($1)',[booking])).rows.length,0);
+  await q('select share_booking_location($1,0.35,32.58)',[booking]);
+  await pg.exec("reset role;update booking_locations set updated_at=now()-interval '3 minutes'");
+  await user(customer);assert.equal((await q('select booking_location($1)',[booking])).rows.length,0);
+  await user(tech);await q('select share_booking_location($1,0.35,32.58)',[booking]);
+  await user(customer);await q("select marketplace_action($1,'arrival','')",[booking]);
+  assert.equal((await q('select booking_location($1)',[booking])).rows.length,0);
+  await user(tech);await assert.rejects(q('select share_booking_location($1,0.35,32.58)',[booking]),/travelling/);
+  await user(customer);await assert.rejects(q("select prepare_booking_photo($1,'image/jpeg',gen_random_uuid())",[booking]),/before arrival/);
+  await user(owner);await q('select ensure_my_profile()');const propertyApp=(await q("select submit_verification('property','TITLE-1','UG',$1) id",[JSON.stringify({unit:'1',relationship:'individual_owner',title:'Test land',location:'Test address',city:'Kampala',listing_type:'BUY',asset_type:'LAND',property_category:'COMMERCIAL',bedrooms:'Not applicable',price_ugx:1000})])).rows[0].id;
   await pg.exec('reset role');await q("insert into verification_requirements values('UG','property','*',true)");for(const kind of ['identity','liveness','ownership']) await q("insert into verification_evidence(application_id,subject_id,kind,verified,source_reference,expires_at,details) values($1,$2,$3,true,'TEST-ONLY',now()+interval '1 year',$4)",[propertyApp,owner,kind,JSON.stringify({property_id:'TITLE-1',unit:'1',jurisdiction:'UG',owner_id:owner})]);
+  await pg.exec('reset role');await q(`update verification_applications set draft=draft||'{"map_latitude":0.34761,"map_longitude":32.58251}'::jsonb where id=$1`,[propertyApp]);
   await user(stranger,true);await q("select review_verification($1,'approve','Isolated ownership fixture')",[propertyApp]);await user(owner);const property=(await q('select publish_verified_property($1) id',[propertyApp])).rows[0].id;
+  await pg.exec("reset role;set role anon;select set_config('request.jwt.claim.sub','',false),set_config('request.jwt.claims','{}',false)");
+  const publicHomes=(await q('select browse_properties() listing')).rows;
+  assert.equal(publicHomes.length,1);assert.equal(publicHomes[0].listing.id,property);
+  assert.equal(publicHomes[0].listing.map_latitude,0.35);assert.equal(publicHomes[0].listing.map_longitude,32.58);
+  assert.equal(publicHomes[0].listing.asset_type,'LAND');assert.equal(publicHomes[0].listing.property_category,'COMMERCIAL');assert.equal(publicHomes[0].listing.bedrooms,'Not applicable');assert.equal(publicHomes[0].listing.listing_type,'BUY');
+  assert.equal('owner_id' in publicHomes[0].listing,false);assert.equal('verification_application_id' in publicHomes[0].listing,false);
+  const publicProviders=(await q('select browse_providers() provider')).rows;
+  assert.ok(publicProviders.length>0);assert.equal('technician_identity' in publicProviders[0].provider,false);
+  assert.equal('verification_application_id' in publicProviders[0].provider,false);
+  await assert.rejects(q('select my_properties()'),/permission denied/);
+  await assert.rejects(q('select open_property_conversation($1)',[property]),/permission denied/);
+  await assert.rejects(q('select * from workspace_records'),/permission denied/);
   await user(customer);const chat=(await q('select open_property_conversation($1) id',[property])).rows[0].id;assert.equal((await q('select open_property_conversation($1) id',[property])).rows[0].id,chat);await q("select send_conversation_message($1,'Can we view tomorrow?')",[chat]);
   await user(owner);assert.equal((await q('select * from messages')).rows.length,1);await q("select send_conversation_message($1,'Yes, at 10 AM')",[chat]);assert.equal((await q('select sender_id from messages order by id desc limit 1')).rows[0].sender_id,owner);await q("select edit_my_property($1,'Updated house',2000,'Updated address')",[property]);
   await user(stranger);assert.equal((await q('select * from messages')).rows.length,0);await assert.rejects(q("select send_conversation_message($1,'Unauthorized')",[chat]),/Participant/);await assert.rejects(q("select edit_my_property($1,'Fake',500,'Fake address')",[property]),/owner/);
   await user(owner);await q('select withdraw_my_property($1)',[property]);await user(customer);assert.equal((await q('select property_catalog()')).rows.length,0);assert.equal((await q('select * from messages')).rows.length,2);
+  await user(owner);await q("insert into workspace_records(user_id,workspace,kind,title) values($1,'OWNER','VIEWING','Owner viewing')",[owner]);
+  await user(customer);assert.equal((await q('select * from workspace_records')).rows.length,0);
+  await user(stranger,true);assert.equal((await q('select * from workspace_records')).rows.length,1);
+  assert.equal((await q("update workspace_records set title='Unauthorized admin edit' returning id")).rows.length,0);
  } finally { await pg.close(); }
 });

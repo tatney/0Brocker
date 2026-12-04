@@ -31,6 +31,8 @@ Deno.serve(async(req:Request)=>{
     const appResponse=await fetch(`${base}/rest/v1/verification_applications?id=eq.${encodeURIComponent(body.applicationId)}&select=id,kind,subject,jurisdiction,unit_number,credential_number,issuer,expires_on`,{headers:authHeaders,signal:AbortSignal.timeout(10000)});
     if(!appResponse.ok)return reply(403,{error:'Application access denied'});
     const apps=await appResponse.json();if(apps.length!==1)return reply(403,{error:'Application access denied'});
+    const permission=await fetch(base+'/rest/v1/rpc/verification_ai_consent',{method:'POST',headers:{...authHeaders,'Content-Type':'application/json'},body:JSON.stringify({p_application:body.applicationId}),signal:AbortSignal.timeout(10000)});
+    if(!permission.ok || await permission.json()!==true)return reply(403,{error:'The applicant has not enabled optional AI document processing. No text was sent to the AI provider.'});
     const key=Deno.env.get('OPENAI_API_KEY'),model=Deno.env.get('OPENAI_MODEL');
     if(!key||!model)return reply(503,{error:'Configure OPENAI_API_KEY and OPENAI_MODEL server secrets'});
     const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',signal:AbortSignal.timeout(30000),headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({

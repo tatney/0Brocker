@@ -16,3 +16,8 @@ export const supabase = isSupabaseConfigured
   : null;
 
 export const projectRef = url ? new URL(url).hostname.split('.')[0] : null;
+
+export function serviceIconAssetUrl(id) {
+  return url && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id || '')
+    ? `${url.replace(/\/$/,'')}/storage/v1/object/public/service-icons/${id}.png` : null;
+}

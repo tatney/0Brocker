@@ -3,6 +3,7 @@ import { AdminGate } from './components/AdminGate.jsx';
 import { useEffect, useState } from 'react';
 import {
   Activity,
+  MessagesSquare, CalendarDays, Layers, MapPinned, ShieldCheck, ClipboardList,
   Home,
   LayoutDashboard,
   MessageSquareQuote,
@@ -15,23 +16,32 @@ import { isSupabaseConfigured, projectRef } from './lib/supabase.js';
 import { Overview } from './pages/Overview.jsx';
 import { Bookings } from './pages/Bookings.jsx';
 import { Providers } from './pages/Providers.jsx';
+import { Services } from './pages/Services.jsx';
+import { PrivacyRequests } from './pages/PrivacyRequests.jsx';
 import { Properties } from './pages/Properties.jsx';
 import { People } from './pages/People.jsx';
 import { Money } from './pages/Money.jsx';
 import { Reviews } from './pages/Reviews.jsx';
 import { Verification } from './pages/Verification.jsx';
 import { Marketplace } from './pages/Marketplace.jsx';
+import { AppActivity, MapCoverage } from './pages/AppActivity.jsx';
 
 const NAV = [
+  { id: 'privacy', label: 'Privacy requests', icon: ShieldCheck, component: PrivacyRequests },
+  { id: 'services', label: 'Services', icon: Wrench, component: Services },
   { id: 'marketplace', label: 'Marketplace', icon: Wrench, component: Marketplace },
-  { id: 'verification', label: 'Verification', icon: Star, component: Verification },
+  { id: 'verification', label: 'Verification', icon: ShieldCheck, component: Verification },
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, component: Overview },
-  { id: 'bookings', label: 'Bookings', icon: Wrench, component: Bookings },
+  { id: 'bookings', label: 'Bookings', icon: ClipboardList, component: Bookings },
   { id: 'providers', label: 'Providers', icon: Star, component: Providers },
   { id: 'properties', label: 'Listings', icon: Home, component: Properties },
   { id: 'people', label: 'People', icon: Users, component: People },
   { id: 'money', label: 'Money', icon: Wallet, component: Money },
   { id: 'reviews', label: 'Reviews', icon: MessageSquareQuote, component: Reviews },
+  { id: 'enquiries', label: 'Enquiries', icon: MessagesSquare, component: props=><AppActivity {...props} resource="enquiries"/> },
+  { id: 'activity', label: 'Leads & activity', icon: CalendarDays, component: props=><AppActivity {...props} resource="activity"/> },
+  { id: 'plans', label: 'Plan interest', icon: Layers, component: props=><AppActivity {...props} resource="plans"/> },
+  { id: 'maps', label: 'Map coverage', icon: MapPinned, component: MapCoverage },
 ];
 
 function readHash() {
@@ -72,7 +82,7 @@ function Workspace() {
           </span>
         </div>
 
-        <nav className="nav">
+        <nav className="nav" aria-label="Admin sections">
           {NAV.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -96,6 +106,7 @@ function Workspace() {
       </aside>
 
       <main className="main">
+        <div className="workspace-breadcrumb"><button onClick={()=>navigate('overview')}>0Brocker Admin</button><span>/</span><span>{current.label}</span></div>
         <Page source={(isSupabaseConfigured && !isTestWorkspace()) ? 'live' : 'demo'} onNavigate={navigate} />
       </main>
     </div>

@@ -36,7 +36,7 @@ export function Properties() {
   );
 
   const columns = [
-    { key: 'title', header: 'Listing', render: (row) => <span className="cell-strong">{row.emoji} {row.title}</span> },
+    { key: 'title', header: 'Listing', render: (row) => <span className="cell-strong"><img className="table-service-icon" src={row.asset_type==='CAR'?'/icons/car-wash.svg':'/icons/estate.svg'} alt=""/> {row.title}</span> },
     { key: 'location', header: 'Location', render: (row) => <span className="muted">{row.location}, {row.city}</span> },
     { key: 'listing_type', header: 'Type', render: (row) => <StatusPill status={row.listing_type} /> },
     { key: 'asset', header: 'Asset', render: (row) => <span className="muted">{row.asset_type?.toLowerCase()}</span> },

@@ -1,5 +1,6 @@
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('/fonts/PlusJakartaSans.ttf') format('truetype'); font-weight: 200 800; font-display: swap; }
 :root {
-  --brand: #cb3549;
+  --brand: #e11d48;
   --brand-dark: #a92a3b;
   --brand-soft: #fdeef0;
   --ink: #16181d;
@@ -8,7 +9,7 @@
   --line: #e5e7ec;
   --line-soft: #f0f1f4;
   --surface: #ffffff;
-  --canvas: #f6f7f9;
+  --canvas: #f8f9fc;
   --accent: #1f7a6c;
   --info: #2b6cb0;
   --warn: #b7791f;
@@ -16,7 +17,7 @@
   --radius: 12px;
   --radius-sm: 8px;
   --shadow: 0 1px 2px rgba(16, 18, 24, 0.06), 0 4px 12px rgba(16, 18, 24, 0.04);
-  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 * {
@@ -761,3 +762,33 @@ code {
 }
 
 .auth-modes{display:flex;gap:8px;margin:20px 0}.test-workspace-banner{background:#fff2cf;color:#634300;padding:12px 20px;font-size:12px;font-weight:600;text-align:center}
+
+/* Shared visual identity with the mobile marketplace. */
+.sidebar { background: linear-gradient(175deg,#fff 10%,#fff3f6 100%); border-right:1px solid #eee5ea; }
+.brand-mark { background:linear-gradient(135deg,#f43f5e,#be123c);box-shadow:0 5px 14px #e11d4824; }
+.nav-item.is-active { color:#be123c;background:#ffe4ec;box-shadow:inset 3px 0 #e11d48; }
+.workspace-breadcrumb { display:flex;align-items:center;gap:10px;color:var(--ink-faint);font-size:12px;margin-bottom:22px; }
+.workspace-breadcrumb button { border:0;background:none;color:#004e58;font:inherit;cursor:pointer;padding:4px 0; }
+.feature-links { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 22px; }
+.feature-link { display:flex;align-items:center;gap:10px;padding:18px 16px;border:1px solid #e5e7eb;border-radius:16px;background:white;color:#0f172a;text-align:left;font:600 12px var(--font);cursor:pointer;transition:transform .15s,box-shadow .15s; }
+.feature-link:hover { transform:translateY(-2px);box-shadow:0 6px 16px #0f172a0c; }
+.feature-link span { flex:1; }
+.feature-link.teal { background:linear-gradient(120deg,#e5f5f4,#fff);color:#004e58; }
+.feature-link.rose { background:linear-gradient(120deg,#fff0f3,#fff);color:#be123c; }
+.feature-link.gold { background:linear-gradient(120deg,#fff8e3,#fff);color:#946200; }
+.feature-link.purple { background:linear-gradient(120deg,#f3eaff,#fff);color:#6d28d9; }
+.map-coverage-grid { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px; }
+.provider-map { width:100%;height:380px;border:1px solid var(--line);border-radius:14px; }
+.table-service-icon { width:22px;height:22px;vertical-align:middle;margin-right:6px;opacity:.75; }
+.nav { overflow:auto; }
+button:focus-visible,a:focus-visible { outline:3px solid #7c3aed;outline-offset:3px; }
+@media(max-width:1100px) { .feature-links { grid-template-columns:repeat(2,minmax(0,1fr)); } .map-coverage-grid { grid-template-columns:1fr; } }
+@media(max-width:600px) { .feature-links { gap:8px; } .feature-link { padding:14px 10px;font-size:11px; } .provider-map { height:300px; } }
+@media(prefers-reduced-motion:reduce) { .feature-link { transition:none; } .feature-link:hover { transform:none; } }
+.nav { min-height:0;overscroll-behavior:contain;scrollbar-width:thin; }
+.map-coverage-grid > .panel { min-width:0; }
+.provider-map-frame { position:relative;margin:16px; }
+.provider-map-loading { position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#edf6f2,#f8fafc);color:#475569;font-size:13px;pointer-events:none; }
+.provider-map { display:block; }
+.provider-map-link { display:inline-block;margin:0 18px 16px;color:#004e58;font-size:12px;font-weight:600;text-decoration:none; }
+.map-coverage-grid > .panel > p { margin:0;padding:0 18px 18px;font-size:12px;line-height:1.7; }

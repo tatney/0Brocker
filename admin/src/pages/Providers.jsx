@@ -18,7 +18,7 @@ import {
 const CATEGORIES = [
   'ALL', 'CLEANING', 'PLUMBING', 'ELECTRICAL', 'PAINTING', 'REPAIRS',
   'MOVING', 'CARPENTRY', 'AC_REPAIR', 'PEST_CONTROL', 'GARDENING',
-  'INTERIOR_DESIGN', 'BEAUTY', 'AUTOMOTIVE', 'APPLIANCE',
+  'INTERIOR_DESIGN', 'BEAUTY', 'AUTOMOTIVE', 'APPLIANCE', 'CHEF', 'WELDING',
 ];
 
 export function Providers() {
@@ -39,7 +39,7 @@ export function Providers() {
 
   const columns = [
     { key: 'moderation', header: 'Verification', align: 'right', render: (row) => <VerifyAction name="providers" row={row} onSaved={saved=>setRows(current=>current.map(r=>r.id===saved.id?saved:r))}/> },
-    { key: 'name', header: 'Provider', render: (row) => <span className="cell-strong">{row.emoji} {row.name}</span> },
+    { key: 'name', header: 'Provider', render: (row) => <span className="cell-strong"><img className="table-service-icon" src="/icons/wrench.svg" alt=""/> {row.name}</span> },
     { key: 'category', header: 'Category', render: (row) => <span className="muted">{row.category?.replace(/_/g, ' ').toLowerCase()}</span> },
     { key: 'headline', header: 'Headline', render: (row) => <span className="muted truncate">{row.headline}</span> },
     { key: 'experience', header: 'Exp.', align: 'right', render: (row) => `${formatInteger(row.experience_years)}y` },

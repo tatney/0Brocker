@@ -1,0 +1,19 @@
+name: Hosted health check
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  hosted-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Check public discovery and payload privacy
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: node scripts/production-health.mjs
