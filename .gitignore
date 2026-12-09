@@ -28,6 +28,20 @@ apk/
 .env.*
 !.env.example
 
+# Private signing and service-account credentials
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+id_rsa
+id_ed25519
+credentials.json
+service-account*.json
+service_account*.json
+*-firebase-adminsdk-*.json
+
 # Tooling
 .vercel/
 kotlin-js-store/
