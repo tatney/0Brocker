@@ -44,7 +44,7 @@ export function People() {
 
   const exportCsv = () =>
     downloadCsv(
-      '0brocker-users.csv',
+      'hive-users.csv',
       toCsv(visible, [
         { label: 'ID', value: (r) => r.id },
         { label: 'Full name', value: (r) => r.full_name },

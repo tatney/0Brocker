@@ -33,6 +33,9 @@ val bedroomOptions = listOf("1 RK", "1 BHK", "2 BHK", "3 BHK", "4+ BHK")
 
 data class PostPropertyUiState(
     val title: String = "",
+    val virtualTourUrl: String = "",
+    val tourMedia: List<TourMedia> = emptyList(),
+    val tourUploading: Boolean = false,
     val location: String = "",
     val city: String = "Kampala",
     val listingType: ListingTypeOption = ListingTypeOption.RENT,
@@ -52,11 +55,13 @@ data class PostPropertyUiState(
 ) {
     val canSubmit: Boolean
         get() = title.isNotBlank() && location.isNotBlank() &&
-            ownerDeclared && (!companyRepresentative || companyIdentifier.isNotBlank()) && titleNumber.isNotBlank() && unitNumber.isNotBlank() && jurisdiction.isNotBlank() && city.isNotBlank() && priceText.filter { it.isDigit() }.isNotEmpty() && !isBusy
+            ownerDeclared && (!companyRepresentative || companyIdentifier.isNotBlank()) && titleNumber.isNotBlank() && unitNumber.isNotBlank() && jurisdiction.isNotBlank() && city.isNotBlank() && priceText.filter { it.isDigit() }.isNotEmpty() && virtualTourError(virtualTourUrl) == null && !tourUploading && runCatching { validateTourMediaList(tourMedia) }.isSuccess && !isBusy
 }
 
 internal fun PostPropertyUiState.publicationDraft(amount: Long) = kotlinx.serialization.json.JsonObject(mapOf(
     "title" to kotlinx.serialization.json.JsonPrimitive(title),
+    "tour_media" to kotlinx.serialization.json.Json.parseToJsonElement(encodeTourMedia(tourMedia)),
+    "virtual_tour_url" to (virtualTourUrl.trim().takeIf { it.isNotEmpty() }?.let { kotlinx.serialization.json.JsonPrimitive(it) } ?: kotlinx.serialization.json.JsonNull),
     "location" to kotlinx.serialization.json.JsonPrimitive(location),
     "city" to kotlinx.serialization.json.JsonPrimitive(city),
     "listing_type" to kotlinx.serialization.json.JsonPrimitive(listingType.type),
@@ -78,6 +83,9 @@ class PostPropertyViewModel : ViewModel() {
 
     private var initialTypeApplied=false
     fun applyInitialListingType(type:String) { if(!initialTypeApplied){initialTypeApplied=true;onListingTypeChange(if(type=="BUY")ListingTypeOption.BUY else ListingTypeOption.RENT)} }
+    fun onTourUploadingChange(value: Boolean) = _ui.update { it.copy(tourUploading=value) }
+    fun onTourMediaChange(media: List<TourMedia>) = _ui.update { it.copy(tourMedia=media,error=null) }
+    fun onVirtualTourChange(v: String) = _ui.update { it.copy(virtualTourUrl = v, error = null) }
     fun onTitleChange(v: String) = _ui.update { it.copy(title = v.take(60), error = null) }
     fun useCurrentMapPoint() {
         val point=com.homeapp.features.services.map.UserLocation.point.value

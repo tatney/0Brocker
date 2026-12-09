@@ -38,7 +38,7 @@ internal fun StitchWorkspaceDashboard(onBack:()->Unit,onChat:()->Unit,onBookings
     val name=user?.fullName?:"Your account"
     val initials=name.split(" ").filter{it.isNotBlank()}.take(2).joinToString(""){it.take(1)}
     Column(Modifier.fillMaxSize().background(StitchPage)) {
-        StitchHeader(onBack,onChat,onPlans,"Activity","0BROCKER")
+        StitchHeader(onBack,onChat,onPlans,"Activity","HIVE")
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth().padding(top=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                 Surface(shape=CircleShape,color=Color(0xFF006874)){Box(Modifier.size(48.dp),contentAlignment=Alignment.Center){StitchText(initials.uppercase(),20,Color.White,FontWeight.Bold)}}

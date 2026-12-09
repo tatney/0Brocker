@@ -10,6 +10,8 @@ import com.homeapp.data.database.AndroidDriverFactory
 import com.homeapp.data.database.DatabaseProvider
 
 class MainActivity : ComponentActivity() {
+    private val arrivalHost = com.homeapp.arrival.ArrivalAndroidHost(this)
+    override fun onNewIntent(intent: android.content.Intent) {super.onNewIntent(intent);setIntent(intent);arrivalHost.acceptIntent(intent)}
     private var pendingExport: Pair<String,(String?)->Unit>? = null
     private val exportPicker=registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) {uri->
         val pending=pendingExport;pendingExport=null
@@ -39,6 +41,23 @@ class MainActivity : ComponentActivity() {
         microphoneResult?.let { if(it.isActive) it.resumeWith(Result.success(granted)) };microphoneResult=null
     }
     private val photoScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+    private var tourCallback: ((com.homeapp.features.property.TourFile?, String?) -> Unit)? = null
+    private var tourKind = "panorama"
+    private val tourPicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        val done=tourCallback;tourCallback=null
+        if(uri==null) done?.invoke(null,null) else photoScope.launch {
+            val result=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
+                val limit=if(tourKind=="model")30*1024*1024 else 10*1024*1024
+                val bytes=contentResolver.openInputStream(uri)?.use { input ->
+                    val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192)
+                    while(true) { val n=input.read(buffer);if(n<0)break;require(out.size()+n<=limit) {"File exceeds the upload size limit"};out.write(buffer,0,n) };out.toByteArray()
+                } ?: error("Cannot read file")
+                com.homeapp.features.property.validateTourFile(tourKind,bytes)
+                com.homeapp.features.property.TourFile("Selected tour file",bytes)
+            } }
+            done?.invoke(result.getOrNull(),result.exceptionOrNull()?.message)
+        }
+    }
     private var photoCallback: ((List<com.homeapp.data.cloud.ServicePhoto>, String?) -> Unit)? = null
     private val photoPicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()) { uris ->
         val callback = photoCallback; photoCallback = null
@@ -101,6 +120,7 @@ class MainActivity : ComponentActivity() {
         }.onFailure { com.homeapp.features.services.map.UserLocation.explain("No network location fix is available. Try again when device location is available.") }
     }
     override fun onStop() {
+        arrivalHost.stop()
         com.homeapp.features.chat.VoiceCalls.foreground.value=false
         callRingtone?.stop()
         // Foreground-only calls in this first Android release: never keep a hidden microphone alive.
@@ -150,7 +170,7 @@ class MainActivity : ComponentActivity() {
         com.homeapp.features.privacy.PrivacyRuntime.openPermissions=::openPermissionSettings
         com.homeapp.features.privacy.PrivacyRuntime.saveExport={data,done->
             if(pendingExport!=null)done("Finish the current file export first.")
-            else {pendingExport=data to done;exportPicker.launch("0Brocker-personal-data.json")}
+            else {pendingExport=data to done;exportPicker.launch("Hive-personal-data.json")}
         }
         com.homeapp.data.cloud.CloudRuntime.configure(BuildConfig.SUPABASE_URL,BuildConfig.SUPABASE_KEY,BuildConfig.IS_PREVIEW)
         com.homeapp.core.map.MapProviders.configure(com.homeapp.core.map.MapProviderConfig(
@@ -158,6 +178,11 @@ class MainActivity : ComponentActivity() {
         ))
         com.homeapp.data.cloud.CloudRuntime.loadSession=secureSession::load
         com.homeapp.data.cloud.CloudRuntime.saveSession=secureSession::save
+        com.homeapp.features.property.TourFilePicker.androidPick = { kind, done ->
+            if(tourCallback!=null) done(null,"Finish the current file selection first") else {
+                tourKind=kind;tourCallback=done;tourPicker.launch(if(kind=="model")arrayOf("*/*") else arrayOf("image/jpeg","image/png"))
+            }
+        }
         com.homeapp.data.cloud.ServicePhotoPicker.pick = { callback -> photoCallback=callback;photoPicker.launch("image/*") }
         com.homeapp.data.cloud.ServicePhotoPicker.saveLocal = { bookingId, photo ->
             val dir=java.io.File(filesDir,"request-photos/$bookingId").apply {mkdirs()}
@@ -169,6 +194,8 @@ class MainActivity : ComponentActivity() {
             com.homeapp.features.services.map.UserLocation.explain("Offline test location: Kampala. No live GPS travel.")
         }
         DatabaseProvider.initialize()
+        arrivalHost.configure()
+        arrivalHost.acceptIntent(intent)
 
         com.homeapp.features.services.map.UserLocation.request = requestLocationPermission
         com.homeapp.features.services.map.UserLocation.stop = {

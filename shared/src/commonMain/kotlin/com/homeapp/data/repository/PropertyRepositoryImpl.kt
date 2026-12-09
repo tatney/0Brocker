@@ -69,6 +69,26 @@ internal class PropertyRepositoryImpl(
     override suspend fun propertyCount(): Long =
         queries.propertyCount().executeAsOne()
 
+    override suspend fun savePropertyTour(id: Long, url: String?, media: String) {
+        require(url==null || com.homeapp.features.property.validVirtualTourUrl(url)) { "Invalid tour link" }
+        com.homeapp.features.property.validateTourMediaList(com.homeapp.features.property.decodeTourMedia(media))
+        val user=(com.homeapp.data.AppContainer.authRepository.observeSession().first() as? com.homeapp.data.model.AuthState.SignedIn)?.user
+        require(user!=null && queries.selectPropertyOwner(id).executeAsOneOrNull()?.owner_id==user.id) { "Only the listing owner can change its tour" }
+        queries.transaction { queries.updatePropertyVirtualTour(url,id);queries.updatePropertyTourMedia(media,id) }
+    }
+    override suspend fun updateTourMedia(id: Long, media: String) {
+        com.homeapp.features.property.validateTourMediaList(com.homeapp.features.property.decodeTourMedia(media))
+        val user=(com.homeapp.data.AppContainer.authRepository.observeSession().first() as? com.homeapp.data.model.AuthState.SignedIn)?.user
+        require(user != null && queries.selectPropertyOwner(id).executeAsOneOrNull()?.owner_id==user.id) { "Only the listing owner can change its tour" }
+        queries.updatePropertyTourMedia(media,id)
+    }
+    override suspend fun updateVirtualTour(id: Long, url: String?) {
+        require(url == null || com.homeapp.features.property.validVirtualTourUrl(url)) { "Invalid virtual tour link" }
+        val user = (com.homeapp.data.AppContainer.authRepository.observeSession().first() as? com.homeapp.data.model.AuthState.SignedIn)?.user
+        require(user != null && queries.selectPropertyOwner(id).executeAsOneOrNull()?.owner_id == user.id) { "Only the listing owner can change its tour" }
+        queries.updatePropertyVirtualTour(url, id)
+    }
+
     override suspend fun insert(property: Property) {
         require(property.ownershipValidUntil > currentTimeEpochSeconds()) { "Publish only through independently verified cloud ownership rules" }
         queries.insertProperty(
@@ -86,6 +106,8 @@ internal class PropertyRepositoryImpl(
             bedrooms = property.bedrooms,
             emoji = property.emoji,
         )
+        queries.updatePropertyVirtualTour(property.virtualTourUrl, property.id)
+        queries.updatePropertyTourMedia(property.tourMedia,property.id)
         queries.insertPropertyOwner(property.id, property.ownerId, property.ownerName, if (property.ownerDeclared) 1L else 0L)
     }
 
@@ -105,6 +127,8 @@ internal class PropertyRepositoryImpl(
         isVerified = is_verified == 1L,
         bedrooms = bedrooms,
         emoji = emoji,
+        tourMedia = tour_media,
+        virtualTourUrl = virtual_tour_url?.takeIf { com.homeapp.features.property.validVirtualTourUrl(it) },
         ownerId = owner?.owner_id ?: 0,
         ownerName = owner?.owner_name ?: "",
         ownerDeclared = owner?.owner_declared == 1L,

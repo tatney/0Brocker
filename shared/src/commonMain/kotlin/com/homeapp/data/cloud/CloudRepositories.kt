@@ -71,7 +71,7 @@ class CloudMarketplaceRepository: MarketplaceRepository {
     override suspend fun insertReview(review: Review) { SupabaseGateway.rpc("submit_booking_review",json("p_booking" to review.bookingId,"p_scores" to JsonArray(listOf(review.quality,review.professionalism,review.timeliness,review.communication,review.valueRating,review.overall).map(::JsonPrimitive)),"p_comment" to review.comment)) }
 }
 class CloudPropertyRepository: PropertyRepository {
-    private fun property(r: JsonObject) = Property(r.long("id"),r.string("title"),r.string("location"),r.string("city"),r.string("listing_type"),r.string("asset_type"),r.string("property_category"),r.long("price_ugx"),r.string("price_label"),r.double("rating"),true,r.string("bedrooms"),r.string("emoji"),1000000000000L+r.long("owner_id"),r.string("owner_name"),true,r.double("ownership_valid_until").toLong(),(r["map_latitude"] as? JsonPrimitive)?.doubleOrNull,(r["map_longitude"] as? JsonPrimitive)?.doubleOrNull)
+    private fun property(r: JsonObject) = Property(r.long("id"),r.string("title"),r.string("location"),r.string("city"),r.string("listing_type"),r.string("asset_type"),r.string("property_category"),r.long("price_ugx"),r.string("price_label"),r.double("rating"),true,r.string("bedrooms"),r.string("emoji"),1000000000000L+r.long("owner_id"),r.string("owner_name"),true,r.double("ownership_valid_until").toLong(),(r["map_latitude"] as? JsonPrimitive)?.doubleOrNull,(r["map_longitude"] as? JsonPrimitive)?.doubleOrNull,r.string("virtual_tour_url").takeIf { com.homeapp.features.property.validVirtualTourUrl(it) },r["tour_media"]?.toString() ?: "[]")
     override fun observeAll() = cloudFlow(emptyList<Property>(),allowGuest=true) {SupabaseGateway.catalog("property_catalog").rows().map(::property)}
     override fun search(query: String) = observeAll().map {it.filter {p->p.title.contains(query,true)||p.location.contains(query,true)||p.city.contains(query,true)}}
     override fun observeByType(type: String) = observeAll().map {it.filter {p->p.listingType==type}}
@@ -85,6 +85,16 @@ class CloudPropertyRepository: PropertyRepository {
     }
     override suspend fun favoritesCount() = SupabaseGateway.read("property_favorites?select=property_id").rows().size.toLong()
     override suspend fun propertyCount() = SupabaseGateway.rpc("property_catalog").rows().size.toLong()
+    override suspend fun savePropertyTour(id: Long, url: String?, media: String) {
+        SupabaseGateway.rpc("save_property_tour",json("p_id" to id,"p_url" to url,"p_media" to Json.parseToJsonElement(media)))
+    }
+    override suspend fun updateTourMedia(id: Long, media: String) {
+        SupabaseGateway.rpc("set_property_tour_media",json("p_id" to id,"p_media" to Json.parseToJsonElement(media)))
+    }
+    override suspend fun updateVirtualTour(id: Long, url: String?) {
+        require(url == null || com.homeapp.features.property.validVirtualTourUrl(url)) { "Invalid virtual tour link" }
+        SupabaseGateway.rpc("set_property_virtual_tour", json("p_id" to id, "p_url" to url))
+    }
     override suspend fun insert(property: Property) {error("Publish through approved owner verification")}
 }
 class CloudChatRepository: ChatRepository {

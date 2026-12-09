@@ -29,7 +29,7 @@ fun HomeDashboardScreen(
     onProperty: () -> Unit, onPostProperty: () -> Unit, onProjects: () -> Unit,
     onServices: () -> Unit, onCategory: (ServiceCategory) -> Unit, onMoving: () -> Unit,
     onPayments: () -> Unit, onChat: () -> Unit, onProfile: () -> Unit, onResident: () -> Unit,
-    onSaved: () -> Unit, onVerification: () -> Unit = {}, onWorkspace: () -> Unit = {},
+    onSaved: () -> Unit, onArrival: () -> Unit = {}, onVerification: () -> Unit = {}, onWorkspace: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(StitchPage)) {
         StitchHeader(LocalOpenStorefrontMenu.current, onChat, LocalOpenRewardsWallet.current)
@@ -43,6 +43,13 @@ fun HomeDashboardScreen(
                 }
                 StitchText(listOf("Direct owner properties. Zero brokerage.", "Everyday repairs to a fresh start.", "Your home expenses, together.")[page], 11, StitchMuted, FontWeight.SemiBold, Modifier.padding(top = 5.dp))
               }
+            }
+            Surface(onClick=onArrival,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp),color=Color(0xFF173D37)) {
+                Row(Modifier.padding(18.dp),verticalAlignment=Alignment.CenterVertically) {
+                    StitchIcon(IconLocationPin,Color(0xFF173D37),Color(0xFFF2B544),44)
+                    Column(Modifier.weight(1f).padding(start=12.dp)) {StitchText("Destinations",18,Color.White,FontWeight.Bold);StitchText("Guide visitors from a certain point to your precise location",11,Color(0xFFDFEDE4))}
+                    Icon(IconChevronRight,"Open Destinations",tint=Color.White)
+                }
             }
             Row(Modifier.fillMaxWidth().height(270.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 GradientTile(listOf(Color(0xFFE11D48),Color(0xFFCE1544),Color(0xFF9F1239)), Modifier.weight(1f).fillMaxHeight(), onProperty) {
@@ -99,7 +106,7 @@ fun HomeDashboardScreen(
             GradientTile(listOf(Color(0xFF0E494F),Color(0xFF155E67),Color(0xFF0A3D42)),Modifier.fillMaxWidth(),onPayments) {
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        StitchPill("0B PAY",Color(0xFF99F6E4))
+                        StitchPill("HIVE PAY",Color(0xFF99F6E4))
                         StitchText("Payments & Rewards",15,Color.White,FontWeight.ExtraBold,Modifier.padding(top=5.dp))
                         IconLine(IconCreditCard,"Wallet, payments & bills",Color(0xFFCCFBF1))
                         StitchText("Keep your activity in one place",10,Color(0xFFFDE68A),FontWeight.Bold,Modifier.padding(top=3.dp))
@@ -146,10 +153,5 @@ private fun LifestyleTile(eyebrow:String,title:String,detail:String,icon:ImageVe
 }
 @Composable
 internal fun BrandMark(size:Int=20) {
-    Canvas(Modifier.size(size.dp)) {
-        drawCircle(StitchRose);val w=this.size.width
-        drawLine(Color.White,Offset(w*.33f,w*.27f),Offset(w*.67f,w*.73f),w*.055f)
-        drawCircle(Color.White,w*.11f,Offset(w*.64f,w*.33f),style=Stroke(w*.04f))
-        drawCircle(Color.White,w*.11f,Offset(w*.36f,w*.67f),style=Stroke(w*.04f))
-    }
+    com.homeapp.core.widgets.HiveMark(Modifier.size(size.dp))
 }

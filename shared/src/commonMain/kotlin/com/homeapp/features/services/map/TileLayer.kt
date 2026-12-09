@@ -57,7 +57,7 @@ fun TileLayer(
     onTilesLoading: () -> Unit = {},
 ) {
     val context = LocalPlatformContext.current
-    val headers = remember { NetworkHeaders.Builder().set("User-Agent", "0Brocker/1.0 (property and home-service discovery)").build() }
+    val headers = remember { NetworkHeaders.Builder().set("User-Agent", "Hive/1.0 (property and home-service discovery)").build() }
     val density = LocalDensity.current
     val tiles = remember(camera) { camera.visibleTiles() }
     val tileDp = with(density) { TileMath.TILE_SIZE.toFloat().toDp() }

@@ -212,7 +212,7 @@ private fun ProviderCard(p: ServiceProvider, added: Boolean, onClick: () -> Unit
 
 @Composable
 private fun ServiceNavigation(cartSize: Int, onHome: () -> Unit, onServices: () -> Unit, onCart: () -> Unit, onOrders: () -> Unit) {
-    val tabs = listOf(Triple("0Brocker", IconHome, onHome), Triple("Services", IconWrench, onServices), Triple(if (cartSize == 0) "Cart" else "Cart ($cartSize)", IconShoppingCart, onCart), Triple("My Orders", IconClock, onOrders))
+    val tabs = listOf(Triple("Hive", IconHome, onHome), Triple("Services", IconWrench, onServices), Triple(if (cartSize == 0) "Cart" else "Cart ($cartSize)", IconShoppingCart, onCart), Triple("My Orders", IconClock, onOrders))
     com.homeapp.features.shell.StorefrontBottomBar(tabs.mapIndexed { index, (label, icon, action) ->
         com.homeapp.core.widgets.AppBottomBarItem(label, icon, index == 1, onClick = action)
     })

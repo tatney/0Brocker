@@ -17,7 +17,7 @@ test('current app features have navigable admin pages and return to overview',as
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
     if(nav==='Map coverage') await page.screenshot({path:'test-results/map-coverage-mobile.png',fullPage:true});
     await page.setViewportSize({width:1280,height:720});
-    await page.getByRole('button',{name:'0Brocker Admin',exact:true}).click();
+    await page.getByRole('button',{name:'Hive Admin',exact:true}).click();
     await expect(page.getByRole('heading',{level:1})).toHaveText('Overview');
   }
   expect(errors).toEqual([]);

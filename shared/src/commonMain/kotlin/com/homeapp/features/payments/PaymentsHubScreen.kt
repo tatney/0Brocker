@@ -116,7 +116,7 @@ fun PaymentsHubScreen(
                         )
                         Spacer(Modifier.width(kSpaceSM))
                         Text(
-                            text = account?.cardName ?: "0Brocker Platinum Card",
+                            text = account?.cardName ?: "Hive Platinum Card",
                             style = MaterialTheme.typography.titleMedium,
                             color = kSurface,
                             fontWeight = FontWeight.SemiBold,

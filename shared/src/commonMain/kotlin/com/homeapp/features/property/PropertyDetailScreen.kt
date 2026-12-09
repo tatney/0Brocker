@@ -143,6 +143,7 @@ fun PropertyDetailScreen(
         ) {
             item { HeroHeader(p, saved, { accountAction("save this home") { viewModel.onToggleFavorite() } }, onBack) }
             item { PriceBanner(p) }
+            if (p.assetType == "HOUSE" || p.virtualTourUrl != null || p.tourMedia != "[]") item { PropertyPreviewCard(p.virtualTourUrl,p.tourMedia) }
             item { AmenitiesSection(p) }
             item { DescriptionSection(p) }
             item { MapSection(p, mapContract,onMap) }

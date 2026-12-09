@@ -193,6 +193,9 @@ fun PostPropertyScreen(
         )
 
         Spacer(Modifier.height(kSpaceLG))
+        TourMediaField(state.tourMedia,viewModel::onTourMediaChange,!state.isBusy,viewModel::onTourUploadingChange)
+        VirtualTourField(state.virtualTourUrl, viewModel::onVirtualTourChange, !state.isBusy)
+        Spacer(Modifier.height(kSpaceLG))
         FieldLabel("Property category")
         Row(horizontalArrangement = Arrangement.spacedBy(kSpaceSM)) {
             listOf("RESIDENTIAL", "COMMERCIAL").forEach { category ->

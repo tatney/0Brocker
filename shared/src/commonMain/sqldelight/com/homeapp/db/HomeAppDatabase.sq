@@ -54,7 +54,9 @@ CREATE TABLE properties (
     rating REAL NOT NULL,
     is_verified INTEGER NOT NULL DEFAULT 1,
     bedrooms TEXT NOT NULL DEFAULT '—',
-    emoji TEXT NOT NULL DEFAULT '🏠'
+    emoji TEXT NOT NULL DEFAULT '🏠',
+    virtual_tour_url TEXT,
+    tour_media TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE service_professionals (
@@ -574,3 +576,41 @@ nextQuoteId:
 SELECT COALESCE(MAX(id),0)+1 FROM quotes;
 markSamplePropertyPublished:
 UPDATE verification_applications SET status = 'TEST_PUBLISHED' WHERE id = ? AND user_id = ?;
+
+
+updatePropertyVirtualTour:
+UPDATE properties SET virtual_tour_url = ? WHERE id = ?;
+
+updatePropertyTourMedia:
+UPDATE properties SET tour_media = ? WHERE id = ?;
+
+CREATE TABLE property_tour_local_assets (
+ id TEXT NOT NULL PRIMARY KEY,
+ data_url TEXT NOT NULL
+);
+
+insertLocalTourAsset:
+INSERT INTO property_tour_local_assets(id,data_url) VALUES (?,?);
+
+selectLocalTourAsset:
+SELECT data_url FROM property_tour_local_assets WHERE id = ?;
+
+CREATE TABLE arrival_routes (id TEXT NOT NULL PRIMARY KEY, owner_id INTEGER NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE arrival_invitations (code TEXT NOT NULL PRIMARY KEY, route_id TEXT NOT NULL REFERENCES arrival_routes(id) ON DELETE CASCADE, owner_id INTEGER NOT NULL, expires_at INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0);
+
+arrivalRoutesByOwner:
+SELECT * FROM arrival_routes WHERE owner_id = ? ORDER BY rowid DESC;
+arrivalRouteById:
+SELECT * FROM arrival_routes WHERE id = ?;
+saveArrivalRoute:
+INSERT OR IGNORE INTO arrival_routes(id,owner_id,payload) VALUES (?,?,?);
+updateArrivalRoute:
+UPDATE arrival_routes SET payload = ? WHERE id = ? AND owner_id = ?;
+deleteArrivalRoute:
+DELETE FROM arrival_routes WHERE id = ? AND owner_id = ?;
+insertArrivalInvitation:
+INSERT INTO arrival_invitations(code,route_id,owner_id,expires_at) VALUES (?,?,?,?);
+revokeArrivalInvitations:
+UPDATE arrival_invitations SET revoked=1 WHERE route_id = ? AND owner_id = ?;
+arrivalInvitationByCode:
+SELECT r.payload FROM arrival_invitations i JOIN arrival_routes r ON r.id=i.route_id WHERE i.code=? AND i.revoked=0 AND i.expires_at>?;

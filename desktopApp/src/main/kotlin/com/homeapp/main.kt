@@ -9,7 +9,7 @@ fun main() = application {
 
     Window(
         onCloseRequest = ::exitApplication,
-        title = "0Brocker",
+        title = "Hive",
     ) {
         App()
     }

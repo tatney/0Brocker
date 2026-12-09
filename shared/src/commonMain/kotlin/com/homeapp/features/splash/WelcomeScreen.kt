@@ -47,7 +47,7 @@ fun WelcomeScreen(onContinue: () -> Unit, onSkip: () -> Unit, onSignIn: () -> Un
     val scope = rememberCoroutineScope()
     val titles = listOf("Find a place. Make it yours.", "Your next chapter starts at home", "Festive delight, sparkling home", "A simpler way to manage home", "Your home life, together")
     val descriptions = listOf(
-        "Welcome to 0Brocker. Discover property, home services and more — start exploring, no account needed.",
+        "Welcome to Hive. Discover property, home services and more — start exploring, no account needed.",
         "Explore homes to rent or buy. Browse owner listings and find a place that feels like you.",
         "Discover cleaning, painting and appliance care for a home that feels like yours.",
         "Explore payments and rewards. Sign in when you are ready to use your personal wallet.",
@@ -128,16 +128,14 @@ private fun WelcomeMedallion(page: Int) {
             drawCircle(Brush.radialGradient(listOf(Color(0xFFFFE994), Color(0xFFF6CF63), Color(0xFFD99B29)), center, radius), radius, center)
             drawCircle(WelcomeCream, radius * .95f, center, style = Stroke(1.5.dp.toPx()))
             drawCircle(Color(0x88FFF3CB), radius * .91f, center, style = Stroke(.7.dp.toPx()))
-            val flame = Offset(center.x, center.y - radius - 16.dp.toPx())
-            drawOval(Color(0xFFB96308), Offset(flame.x - 25.dp.toPx(), flame.y + 8.dp.toPx()), Size(50.dp.toPx(), 12.dp.toPx()))
-            drawOval(Brush.verticalGradient(listOf(Color(0xFFFFF4B1), WelcomeGold)), Offset(flame.x - 8.dp.toPx(), flame.y - 22.dp.toPx()), Size(16.dp.toPx(), 34.dp.toPx()))
+
         }
         Column(Modifier.width(diameter * .80f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (page == 0) BrandMark(if (diameter < 180.dp) 36 else 48)
             else Icon(listOf(IconHome, IconHome, IconWrench, IconWallet, IconCalendar)[page], null, Modifier.size(if (diameter < 180.dp) 30.dp else 44.dp), tint = WelcomePlum)
-            Text(listOf("0BROCKER", "Your Next\nHome", "Home\nServices", "Payments\n& Rewards", "Your\nWorkspace")[page], fontFamily = FontFamily.Serif, fontSize = if (diameter < 180.dp) 22.sp else 28.sp, lineHeight = if (diameter < 180.dp) 24.sp else 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = WelcomePlum)
+            Text(listOf("HIVE", "Your Next\nHome", "Home\nServices", "Payments\n& Rewards", "Your\nWorkspace")[page], fontFamily = FontFamily.Serif, fontSize = if (diameter < 180.dp) 22.sp else 28.sp, lineHeight = if (diameter < 180.dp) 24.sp else 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = WelcomePlum)
             Surface(shape = RoundedCornerShape(3.dp), color = Color(0xFF810C2A), border = BorderStroke(.7.dp, WelcomeCream)) {
-                StitchText(if (page == 0) "HOME STARTS HERE" else "%  0BROCKER", 10, Color.White, FontWeight.Bold, Modifier.padding(horizontal = 18.dp, vertical = 7.dp))
+                StitchText(if (page == 0) "HOME STARTS HERE" else "HIVE", 10, Color.White, FontWeight.Bold, Modifier.padding(horizontal = 18.dp, vertical = 7.dp))
             }
         }
     }

@@ -86,7 +86,7 @@ val kStatusDangerLight = Color(0xFFFDEBEC)
 //
 // Every service category owns one recognisable hue, spread around the wheel so
 // adjacent categories never read as the same colour. Hues were chosen to sit
-// alongside the 0Brocker red primary without competing with it.
+// alongside the Hive red primary without competing with it.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**

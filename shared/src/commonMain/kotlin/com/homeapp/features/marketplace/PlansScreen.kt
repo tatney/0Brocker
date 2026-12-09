@@ -42,7 +42,7 @@ fun PlansScreen(onBack:()->Unit,initialPropertyType:String="Residential") {
             Row(Modifier.fillMaxWidth().height(76.dp).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically){
                 IconButton(onClick=onBack){Icon(IconBack,"Back",tint=Color.White)}
                 StitchText("%",23,Color.White,FontWeight.ExtraBold,Modifier.padding(horizontal=8.dp))
-                StitchText("0BROCKER Plans",18,Color.White,FontWeight.ExtraBold)
+                StitchText("HIVE Plans",18,Color.White,FontWeight.ExtraBold)
             }
         }
         Column(Modifier.weight(1f).verticalScroll(scroll).padding(16.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {

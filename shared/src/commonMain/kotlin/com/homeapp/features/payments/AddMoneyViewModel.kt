@@ -54,7 +54,7 @@ class AddMoneyViewModel : ViewModel() {
         val current = account.value ?: return
         _ui.update { it.copy(isBusy = true, error = null) }
         viewModelScope.launch {
-            runCatching {repo.recordPreviewTransfer(current.id,state.amountPaise,true,"Added to 0Bcash","Preview top-up")}
+            runCatching {repo.recordPreviewTransfer(current.id,state.amountPaise,true,"Added to Hive Cash","Preview top-up")}
               .onFailure {failure -> _ui.update{it.copy(isBusy=false,error=failure.message?:"Transfer failed")};return@launch}
             _ui.update { it.copy(isBusy = false, isDone = true) }
         }

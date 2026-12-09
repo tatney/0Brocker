@@ -14,5 +14,8 @@ interface PropertyRepository {
     suspend fun toggleFavorite(id: Long)
     suspend fun favoritesCount(): Long
     suspend fun propertyCount(): Long
+    suspend fun savePropertyTour(id: Long, url: String?, media: String)
+    suspend fun updateTourMedia(id: Long, media: String)
+    suspend fun updateVirtualTour(id: Long, url: String?)
     suspend fun insert(property: Property)
 }

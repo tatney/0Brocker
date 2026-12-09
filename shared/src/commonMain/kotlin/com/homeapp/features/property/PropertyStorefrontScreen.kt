@@ -316,7 +316,7 @@ private fun PropertyPaymentTile(title: String, subtitle: String, color: Color, a
 
 @Composable
 private fun PropertyNavigation(onHome: () -> Unit, onProperty: () -> Unit, onActivity: () -> Unit, onPlans: () -> Unit, onListings: () -> Unit) {
-    val tabs = listOf(Triple("0Brocker", IconHome, onHome), Triple("Property", IconHome, onProperty), Triple("My Activity", IconCalendar, onActivity), Triple("Plans", IconCrown, onPlans), Triple("My Listings", IconClock, onListings))
+    val tabs = listOf(Triple("Hive", IconHome, onHome), Triple("Property", IconHome, onProperty), Triple("My Activity", IconCalendar, onActivity), Triple("Plans", IconCrown, onPlans), Triple("My Listings", IconClock, onListings))
     com.homeapp.features.shell.StorefrontBottomBar(tabs.mapIndexed { index, (label, icon, action) ->
         com.homeapp.core.widgets.AppBottomBarItem(label, icon, index == 1, onClick = action)
     })

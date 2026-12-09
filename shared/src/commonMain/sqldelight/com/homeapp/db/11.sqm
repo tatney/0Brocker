@@ -1,0 +1,4 @@
+CREATE TABLE property_tour_local_assets (
+ id TEXT NOT NULL PRIMARY KEY,
+ data_url TEXT NOT NULL
+);

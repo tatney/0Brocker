@@ -61,7 +61,7 @@ export function Providers() {
 
   const exportCsv = () =>
     downloadCsv(
-      '0brocker-providers.csv',
+      'hive-providers.csv',
       toCsv(visible, [
         { label: 'ID', value: (r) => r.id },
         { label: 'Name', value: (r) => r.name },

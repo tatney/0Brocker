@@ -77,7 +77,7 @@ function Workspace() {
             </svg>
           </span>
           <span className="brand-text">
-            <strong>0Brocker</strong>
+            <strong>Hive</strong>
             <span>Admin workspace</span>
           </span>
         </div>
@@ -106,7 +106,7 @@ function Workspace() {
       </aside>
 
       <main className="main">
-        <div className="workspace-breadcrumb"><button onClick={()=>navigate('overview')}>0Brocker Admin</button><span>/</span><span>{current.label}</span></div>
+        <div className="workspace-breadcrumb"><button onClick={()=>navigate('overview')}>Hive Admin</button><span>/</span><span>{current.label}</span></div>
         <Page source={(isSupabaseConfigured && !isTestWorkspace()) ? 'live' : 'demo'} onNavigate={navigate} />
       </main>
     </div>

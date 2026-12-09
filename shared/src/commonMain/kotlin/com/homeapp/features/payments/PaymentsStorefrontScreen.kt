@@ -76,7 +76,7 @@ fun PaymentsStorefrontScreen(
                 Box(Modifier.fillMaxWidth().height(188.dp)) {
                     Box(Modifier.fillMaxWidth().height(140.dp).background(Brush.horizontalGradient(listOf(Color(0xFF1B2358), PayNavy))))
                     Column(Modifier.padding(horizontal = 30.dp, vertical = 18.dp)) {
-                        Text(if(walletMode) "0Bcash wallet" else "Payments for your home", color = Color.White, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+                        Text(if(walletMode) "Hive Cash wallet" else "Payments for your home", color = Color.White, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
                         Text(if(walletMode) "ADD, SEND AND TRACK YOUR TEST BALANCE" else "START NEW PAYMENT FOR Tuition Fee", Modifier.padding(top = 10.dp), color = Color(0xFF7BE8ED), fontSize = 12.sp, lineHeight = 17.sp)
                     }
                     Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(15.dp)) {
@@ -87,7 +87,7 @@ fun PaymentsStorefrontScreen(
                 }
             }
             item {
-                PaymentHeading(if(walletMode) "0Bcash" else "Your Wallet", "Add Money", onAddMoney)
+                PaymentHeading(if(walletMode) "Hive Cash" else "Your Wallet", "Add Money", onAddMoney)
                 Surface(Modifier.fillMaxWidth().padding(horizontal = 24.dp), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Color(0xFFE0E3F0)), color = Color.White) {
                     Column(Modifier.padding(18.dp)) {
                         Text("Available test balance", fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray)
@@ -124,7 +124,7 @@ fun PaymentsStorefrontScreen(
                 Row(Modifier.fillMaxWidth().background(PayPale).padding(vertical = 24.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Column(Modifier.width(98.dp).padding(start = 18.dp, top = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(IconCreditCard, null, Modifier.size(26.dp), tint = PayBlue)
-                        Text("Why pay\nwith 0Brocker?", Modifier.padding(top = 12.dp), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                        Text("Why pay\nwith Hive?", Modifier.padding(top = 12.dp), fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                     }
                     PaymentBenefit("Payments in one place", "Keep your wallet and payment activity together", IconBolt, onViewAll)
                     PaymentBenefit("Track your transactions", "Review your payment history any time", IconWallet, onViewAll)
@@ -163,9 +163,9 @@ fun PaymentsStorefrontScreen(
             item {
                 PaymentHeading("Frequently Asked Questions")
                 listOf(
-                    "How secure are payments on 0Brocker?" to "This test build uses a local sample wallet. It does not process live card or bank payments. Never enter real card credentials in a test payment flow.",
-                    "How to contact 0Brocker?" to "Use the Messages button in the header to open your chats, or Share feedback above.",
-                    "What are the benefits of using 0Brocker Pay?" to "Explore wallet transfers and view payment history in one place. The current wallet is for testing only.",
+                    "How secure are payments on Hive?" to "This test build uses a local sample wallet. It does not process live card or bank payments. Never enter real card credentials in a test payment flow.",
+                    "How to contact Hive?" to "Use the Messages button in the header to open your chats, or Share feedback above.",
+                    "What are the benefits of using Hive Pay?" to "Explore wallet transfers and view payment history in one place. The current wallet is for testing only.",
                     "What are the fees or charges?" to "No real service fee is charged by the sample wallet. Fees for future connected payment services are not configured yet.",
                     "How do I make my tuition fee payment?" to "Open Tuition Fee to explore the test wallet transfer. Payments to a school or bill provider are not connected yet.",
                     "How do I earn cashback or rewards?" to "Cashback and reward programmes are not available in this test build.",
@@ -224,7 +224,7 @@ private fun PaymentFaq(question: String, answer: String) {
 
 @Composable
 private fun PaymentNavigation(onHome: () -> Unit, onPayments: () -> Unit, onCash: () -> Unit, onHistory: () -> Unit, selected: Int = 1) {
-    val tabs = listOf(Triple("0Brocker", IconHome, onHome), Triple("Payments", IconCreditCard, onPayments), Triple("0Bcash", IconWallet, onCash), Triple("My Payments", IconClock, onHistory))
+    val tabs = listOf(Triple("Hive", IconHome, onHome), Triple("Payments", IconCreditCard, onPayments), Triple("Hive Cash", IconWallet, onCash), Triple("My Payments", IconClock, onHistory))
     com.homeapp.features.shell.StorefrontBottomBar(tabs.mapIndexed { index, (label, icon, action) ->
         com.homeapp.core.widgets.AppBottomBarItem(label, icon, index == selected, onClick = action)
     })

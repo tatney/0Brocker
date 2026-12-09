@@ -31,6 +31,8 @@ fun MyListingsScreen(onBack: () -> Unit, onPost: () -> Unit, onVerification: () 
     val userId = (auth as? AuthState.SignedIn)?.user?.id
     val listings by remember { AppContainer.propertyRepository.observeAll() }.collectAsState(emptyList())
     val owned = listings.filter { userId != null && it.ownerId == userId }
+    var editingTour by remember { mutableStateOf<com.homeapp.data.model.Property?>(null) }
+    editingTour?.let { EditPropertyTour(it) { editingTour = null } }
     val visible = owned
     LazyColumn(Modifier.fillMaxSize().background(Color(0xFFFFFDFC)),contentPadding=PaddingValues(bottom=20.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         item {
@@ -85,6 +87,6 @@ fun MyListingsScreen(onBack: () -> Unit, onPost: () -> Unit, onVerification: () 
                 }
             }
         }
-        items(visible,key={it.id}){property->Box(Modifier.padding(horizontal=16.dp)){PropertyCard(property){onProperty(property.id)}}}
+        items(visible,key={it.id}){property->Column(Modifier.padding(horizontal=16.dp)){PropertyCard(property){onProperty(property.id)}; TextButton(onClick = { editingTour = property }) { Text(if (property.virtualTourUrl.isNullOrBlank()) "Add virtual tour" else "Manage virtual tour") }}}
     }
 }

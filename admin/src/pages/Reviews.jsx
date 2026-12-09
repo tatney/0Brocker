@@ -72,7 +72,7 @@ export function Reviews() {
 
   const exportCsv = () =>
     downloadCsv(
-      '0brocker-reviews.csv',
+      'hive-reviews.csv',
       toCsv(visible, [
         { label: 'ID', value: (r) => r.id },
         { label: 'Provider', value: (r) => r.provider_id },

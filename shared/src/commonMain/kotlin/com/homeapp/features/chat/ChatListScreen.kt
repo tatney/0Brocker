@@ -45,7 +45,7 @@ fun ChatListScreen(onOpenThread:(Long)->Unit,onBack:()->Unit={},viewModel:ChatLi
         InboxCard(-1,"Sample Property Owner","Yes, the parking space is included. Let me know when you would like to visit.","Owner","Sample home · Direct owner enquiry","10:42 AM",1,true),
         InboxCard(-2,"Sample Home Care","Your cleaning request is being reviewed. Choose a suitable time in your booking.","Partner","Sample service conversation","Yesterday",0,true),
         InboxCard(-3,"Sample Home Owner","You: Is the security deposit negotiable?","Owner","Sample property enquiry","2d ago",0,true),
-        InboxCard(-4,"0BROCKER Support Preview","Welcome to the offline inbox preview. Explore messages and enquiries here.","Preview","Sample support thread","3d ago",0,true)
+        InboxCard(-4,"HIVE Support Preview","Welcome to the offline inbox preview. Explore messages and enquiries here.","Preview","Sample support thread","3d ago",0,true)
     )else emptyList()}
     val selectedSample=rows.firstOrNull{it.id==sampleThread}
     if(selectedSample!=null){androidx.compose.ui.backhandler.BackHandler{sampleThread=null};SampleInboxThread(selectedSample,{sampleThread=null},onBrowse);return}

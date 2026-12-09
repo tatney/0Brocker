@@ -57,11 +57,11 @@ fun StitchHeader(onMenu: () -> Unit, onChat: () -> Unit, onWallet: () -> Unit, t
       Column {
         Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onMenu,modifier=Modifier.semantics{contentDescription="Open menu"}) { Canvas(Modifier.size(20.dp)){repeat(3){index->val y=(4+index*6).dp.toPx();drawLine(StitchInk,Offset(0f,y),Offset(size.width,y),2.dp.toPx())}} }
-            Surface(shape = RoundedCornerShape(12.dp), color = StitchRose, shadowElevation = 3.dp) {
-                Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) { StitchText("%", 22, Color.White, FontWeight.ExtraBold) }
+            Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFF2B544), shadowElevation = 3.dp) {
+                HiveMark(Modifier.size(32.dp))
             }
             Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                StitchText(title ?: "0BROCKER", if (title == null) 17 else 16, weight = FontWeight.ExtraBold, maxLines = 1)
+                StitchText(title ?: "HIVE", if (title == null) 17 else 16, weight = FontWeight.ExtraBold, maxLines = 1)
                 StitchText(subtitle ?: "PROPERTY & LIVING", 9, StitchMuted, FontWeight.Bold, maxLines = 1)
             }
             IconButton(onClick = onChat) { Icon(IconChat, "Messages", Modifier.size(20.dp), tint = StitchMuted) }

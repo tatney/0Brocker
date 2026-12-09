@@ -195,7 +195,7 @@ private fun SendSuccess(onDone: () -> Unit) {
             )
             Spacer(Modifier.height(kSpaceSM))
             Text(
-                text = "The amount has been debited from your 0Brocker wallet.",
+                text = "The amount has been debited from your Hive wallet.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = kTextSecondary,
             )

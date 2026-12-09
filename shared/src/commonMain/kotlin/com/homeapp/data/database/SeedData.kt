@@ -196,7 +196,7 @@ internal object SeedData {
         // ─── Wallet ───
         q.insertAccount(
             id = 1, user_id = 1, balance_paise = 12_47_50_50, currency = "UGX",
-            card_last4 = "4521", card_type = "VISA", card_name = "0Brocker Platinum Card",
+            card_last4 = "4521", card_type = "VISA", card_name = "Hive Platinum Card",
         )
 
         val nowEpoch = 1_752_678_000L
@@ -208,7 +208,7 @@ internal object SeedData {
             amount_paise = 18_50_00, is_credit = 0, created_at_epoch = nowEpoch - day)
         q.insertTransaction(id = 3, account_id = 1, title = "AC Repair", meta = "Service Booking",
             amount_paise = 1_25_00, is_credit = 0, created_at_epoch = nowEpoch - 2 * day)
-        q.insertTransaction(id = 4, account_id = 1, title = "Cashback", meta = "0Brocker Rewards",
+        q.insertTransaction(id = 4, account_id = 1, title = "Cashback", meta = "Hive Rewards",
             amount_paise = 2_50_00, is_credit = 1, created_at_epoch = nowEpoch - 3 * day)
 
         // ─── Chat ───

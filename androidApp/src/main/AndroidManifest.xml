@@ -8,8 +8,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <!-- This release supports foreground voice calls only. Remove unused SDK capabilities. -->
-    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
+    <!-- Camera and precise foreground location are optional and requested by Hive Arrival. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" tools:node="remove" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" tools:node="remove" />
 
@@ -22,15 +25,20 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <meta-data android:name="com.google.ar.core" android:value="optional" />
+        <meta-data android:name="${arcoreCredentialName}" android:value="${arcoreKey}" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.arrival-files" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/arrival_file_paths" /></provider>
+        <activity android:name=".arrival.ArrivalArActivity" android:exported="false" android:screenOrientation="portrait" />
         <service android:name="io.livekit.android.room.track.screencapture.ScreenCaptureService" tools:node="remove" />
         <activity
             android:exported="true"
-            android:name=".MainActivity">
+            android:name=".MainActivity" android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="${arrivalScheme}" android:host="arrival"/></intent-filter>
         </activity>
     </application>
 

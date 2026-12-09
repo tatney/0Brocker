@@ -47,7 +47,7 @@ export function Properties() {
 
   const exportCsv = () =>
     downloadCsv(
-      '0brocker-properties.csv',
+      'hive-properties.csv',
       toCsv(visible, [
         { label: 'ID', value: (r) => r.id },
         { label: 'Title', value: (r) => r.title },

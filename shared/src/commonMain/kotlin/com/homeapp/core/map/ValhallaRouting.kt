@@ -23,7 +23,7 @@ object ValhallaRouting {
             put("costing","auto");put("format","osrm");put("shape_format","geojson");put("units","kilometers")
         }
         val response=client.get("$endpoint/route") {
-            parameter("json",request.toString());header("X-Client-Id","0brocker-mobile");header("User-Agent","0Brocker/1.0")
+            parameter("json",request.toString());header("X-Client-Id","0brocker-mobile");header("User-Agent","Hive/1.0")
         }
         if(response.status.value !in 200..299) println("Valhalla HTTP status: ${response.status.value}")
         require(response.status.value in 200..299) { "Road route unavailable. Try again later." }

@@ -195,7 +195,7 @@ private fun SignInStep(
     ) {
         Surface(shape = RoundedCornerShape(28.dp), color = kPrimaryRedLight, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.background(Brush.linearGradient(listOf(kPrimaryRedLight, Color(0xFFFFF9F2)))).padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) { BrandMark(36); StitchText("0BROCKER", 18, weight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 10.dp)) }
+                Row(verticalAlignment = Alignment.CenterVertically) { BrandMark(36); StitchText("HIVE", 18, weight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 10.dp)) }
                 StitchText("A place to call home.\nA simpler way to live.", 24, weight = FontWeight.ExtraBold)
                 StitchText("Properties · Home services · Payments", 11, StitchMuted)
             }
@@ -375,7 +375,7 @@ private fun OnboardingStep(
     ) {
         AuthTitle(
             title = "Almost there",
-            subtitle = "Tell us a little about yourself so we can personalise 0Brocker.",
+            subtitle = "Tell us a little about yourself so we can personalise Hive.",
         )
         Text("Choose your starting workspace. You can switch later.")
         Row(horizontalArrangement=Arrangement.spacedBy(6.dp)) {

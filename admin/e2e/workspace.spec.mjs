@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 
 test('renders the overview with summary stats and no console errors', async ({ page }) => {
   await expect(page.locator('h1')).toHaveText('Overview');
-  await expect(page.locator('.brand-text strong')).toHaveText('0Brocker');
+  await expect(page.locator('.brand-text strong')).toHaveText('Hive');
   await expect(page.locator('.stat-card')).toHaveCount(6);
   expect(page.errors).toEqual([]);
 });

@@ -25,7 +25,7 @@ export function AdminGate({children}) {
     } else {const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw Error('Sign-in failed. Check your email and password.');}
   }catch(e){setError(e.message||'Unable to reach sign-in service.');}finally{setPassword('');setBusy(false);}}
   return <main className="auth-screen"><section className="auth-card">
-    <div className="brand-mark"><Home size={22}/></div><div className="auth-eyebrow">0BROCKER WORKSPACE</div>
+    <div className="brand-mark"><Home size={22}/></div><div className="auth-eyebrow">HIVE WORKSPACE</div>
     <h1>{user?'Administrator access required':'Welcome back.'}</h1>
     <p>{user?'This account does not have an administrator role.':'Sign in to manage your marketplace.'}</p>
     {user?<button className="btn btn-primary" onClick={logout}>Use another account</button>:<>

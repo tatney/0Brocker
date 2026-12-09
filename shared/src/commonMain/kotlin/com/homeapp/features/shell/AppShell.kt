@@ -44,7 +44,8 @@ import com.homeapp.features.services.ServicesHubScreen
 
 // Main storefront tabs; messages and profile are reached from the header.
 private enum class ShellTab(val label: String, val icon: ImageVector) {
-    HOME("0Brocker", IconHome),
+    HOME("Hive", IconHome),
+    ARRIVAL("Destinations", IconHome),
     PROPERTY("Property", IconHome),
     SERVICES("Services", IconWrench),
     PAYMENTS("Payments", IconCreditCard),
@@ -88,7 +89,8 @@ fun AppShell(
 ) {
     var tabName by rememberSaveable { mutableStateOf(ShellTab.HOME.name) }
     fun selectTab(destination: ShellTab) {
-        val public = destination in setOf(ShellTab.HOME, ShellTab.PROPERTY, ShellTab.SERVICES, ShellTab.PLANS)
+        if(destination!=ShellTab.ARRIVAL)com.homeapp.features.arrival.ArrivalRuntime.incomingInvite.value=null
+        val public = destination in setOf(ShellTab.HOME, ShellTab.PROPERTY, ShellTab.SERVICES, ShellTab.PLANS, ShellTab.ARRIVAL)
         if (!signedIn && !public) onRequestSignIn(destination.name) else tabName = destination.name
     }
     LaunchedEffect(requestedTab, signedIn) {
@@ -97,6 +99,8 @@ fun AppShell(
             onTabRequestConsumed()
         }
     }
+    val arrivalInvite by com.homeapp.features.arrival.ArrivalRuntime.incomingInvite.collectAsState()
+    LaunchedEffect(arrivalInvite) {if(arrivalInvite!=null)tabName=ShellTab.ARRIVAL.name}
     val tab = ShellTab.entries.firstOrNull { it.name == tabName } ?: ShellTab.HOME
 
     // Back from any tab returns to Home rather than exiting the app.
@@ -111,6 +115,7 @@ fun AppShell(
     if (planInfo != null) AlertDialog(onDismissRequest = { planInfo = null }, title = { Text(planInfo!!) }, text = { Text("Contact our team to discuss available plans for your property.") }, confirmButton = { TextButton(onClick = { planInfo = null; selectTab(ShellTab.CHAT) }) { Text("Contact team") } }, dismissButton = { TextButton(onClick = { planInfo = null }) { Text("Close") } })
     if(menuOpen) StorefrontDrawer(onDismiss = { menuOpen = false }, onProfile = { selectTab(ShellTab.PROFILE) }, onPost = onPostProperty, onCategory = onCategoryClick, onDestination = { key ->
         when(key) {
+            "arrival" -> selectTab(ShellTab.ARRIVAL)
             "property" -> selectTab(ShellTab.PROPERTY)
             "propertyMap" -> onPropertyMap()
             "activity" -> selectTab(ShellTab.ACTIVITY)
@@ -161,6 +166,7 @@ fun AppShell(
             ) {
                 when (tab) {
                     ShellTab.HOME -> HomeDashboardScreen(
+                        onArrival = { selectTab(ShellTab.ARRIVAL) },
                         onProperty = { selectTab(ShellTab.PROPERTY) },
                         onPostProperty = onPostProperty,
                         onProjects = { selectTab(ShellTab.PROPERTY) },
@@ -175,6 +181,8 @@ fun AppShell(
                         onWorkspace = { selectTab(ShellTab.WORKSPACES) },
                         onVerification = { selectTab(ShellTab.VERIFICATION) },
                     )
+
+                    ShellTab.ARRIVAL -> com.homeapp.features.arrival.ArrivalScreen { selectTab(ShellTab.HOME) }
 
                     ShellTab.PROPERTY -> PropertyHubScreen(
                         onHome = { selectTab(ShellTab.HOME) },

@@ -103,7 +103,7 @@ export function Bookings() {
 
   const exportCsv = () =>
     downloadCsv(
-      '0brocker-bookings.csv',
+      'hive-bookings.csv',
       toCsv(visible, [
         { label: 'ID', value: (r) => r.id },
         { label: 'Service', value: (r) => r.service_type },

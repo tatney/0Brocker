@@ -1,5 +1,6 @@
 ﻿package com.homeapp.data.cloud
 
+import io.ktor.client.plugins.timeout
 import io.ktor.client.HttpClient
 import io.ktor.client.request.*
 import io.ktor.client.statement.bodyAsText
@@ -80,6 +81,7 @@ object SupabaseGateway {
         return if (identity.value != null) rpc(name, payload)
         else request("rest/v1/rpc/" + if (name == "property_catalog") "browse_properties" else "browse_providers", HttpMethod.Post, payload, false)
     }
+    suspend fun arrivalInvitation(code: String): JsonElement = request("rest/v1/rpc/open_arrival_invitation",HttpMethod.Post,json("p_code" to code),false)
     suspend fun read(path: String): JsonElement = request("rest/v1/$path",HttpMethod.Get)
     internal suspend fun serviceSearchCatalog(): JsonElement = request("rest/v1/rpc/service_search_catalog", HttpMethod.Post, json(), false)
     suspend fun write(path: String,payload: JsonElement,method: HttpMethod=HttpMethod.Post): JsonElement = request("rest/v1/$path",method,payload)
@@ -99,6 +101,18 @@ object SupabaseGateway {
         }
         error.value=null
         return if(body.isBlank()) JsonNull else Json.parseToJsonElement(body)
+    }
+    suspend fun uploadTourAsset(path: String, mime: String, bytes: ByteArray) {
+        val response=client.post("${CloudRuntime.url}/storage/v1/object/property-tours/$path") {
+            timeout { requestTimeoutMillis=180000 }
+            header("apikey",CloudRuntime.key);bearerAuth(token());contentType(ContentType.parse(mime));setBody(bytes)
+        }
+        check(response.status.value in 200..299) { "Tour upload failed. Check your connection and retry." }
+    }
+    suspend fun tourAssetUrl(path: String): String {
+        require(Regex("[a-f0-9-]+/[a-f0-9-]+[.](jpg|png|glb)").matches(path)) { "Invalid tour asset path" }
+        val response=request("storage/v1/object/sign/property-tours/"+path,HttpMethod.Post,json("expiresIn" to 3600),identity.value!=null).jsonObject
+        return CloudRuntime.url+"/storage/v1"+response.string("signedURL",response.string("signedUrl"))
     }
     suspend fun uploadPhoto(bookingId: Long, photo: ServicePhoto): String {
         require(photo.bytes.size in 1..5*1024*1024 && photo.mime in listOf("image/jpeg","image/png","image/webp")) { "Choose JPEG, PNG or WebP up to 5 MB" }

@@ -63,6 +63,8 @@ data class Property(
     val ownershipValidUntil: Long = 0,
     val mapLatitude: Double? = null,
     val mapLongitude: Double? = null,
+    val virtualTourUrl: String? = null,
+    val tourMedia: String = "[]",
 ) {
     fun formatPrice(): String = formatUgx(priceUgx.toDouble())
     fun priceUnitLabel(): String = when (priceLabel) {

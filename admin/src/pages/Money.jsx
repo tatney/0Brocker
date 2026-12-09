@@ -56,7 +56,7 @@ export function Money() {
 
   const exportCsv = () =>
     downloadCsv(
-      '0brocker-transactions.csv',
+      'hive-transactions.csv',
       toCsv(rows, [
         { label: 'ID', value: (r) => r.id },
         { label: 'Title', value: (r) => r.title },

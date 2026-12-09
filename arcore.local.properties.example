@@ -1,0 +1,6 @@
+# Copy to arcore.local.properties (ignored by Git).
+# Recommended: register the Android package and signing SHA-1 in Google Cloud.
+ARCORE_AUTH_MODE=keyless
+# Optional fallback for api_key mode; never share a key in chat or source control.
+ARCORE_API_KEY=
+ENABLE_ARRIVAL_OUTDOOR_AR=false

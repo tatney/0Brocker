@@ -67,7 +67,7 @@ fun PropertyMapScreen(onBack:()->Unit,onProperty:(Long)->Unit,viewModel:Property
                 if(results.isEmpty())item{EmptyState("No matching properties",subtitle="Try another area or clear the filters.")}
                 items(results,key={it.id}){property->PropertyCard(property){onProperty(property.id)}}
             }else{
-                DiscoveryMapCanvas(pins,selected,{selected=it},Color(0xFFEF3340),Modifier.fillMaxSize(),center,viewport=viewport)
+                DiscoveryMapCanvas(pins,selected,{selected=it},Color(0xFFEF3340),Modifier.fillMaxSize(),pins.firstOrNull { it.id == selected }?.point ?: pins.firstOrNull()?.point ?: center,viewport=viewport)
                 if(CloudRuntime.preview)StitchPill("Illustrative sample locations",Color(0xFF475569),Color.White,Modifier.align(Alignment.TopCenter).padding(top=10.dp))
                 else Surface(Modifier.align(Alignment.TopCenter).padding(16.dp),shape=RoundedCornerShape(14.dp),color=Color.White){StitchText(if(pins.isEmpty()) "No map pins shared for these listings. All results are available in List view." else "Approximate owner-shared locations. ${results.size-pins.size} listings have no map pin; use List to see all results.",12,StitchMuted,modifier=Modifier.padding(14.dp))}
                 Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){

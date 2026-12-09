@@ -189,7 +189,7 @@ private fun AddMoneySuccess(onDone: () -> Unit) {
             )
             Spacer(Modifier.height(kSpaceSM))
             Text(
-                text = "Your 0Brocker wallet balance has been updated.",
+                text = "Your Hive wallet balance has been updated.",
                 style = MaterialTheme.typography.bodyLarge,
                 color = kTextSecondary,
             )

@@ -51,6 +51,12 @@ import kotlinx.coroutines.launch
 @Composable
 fun AppNavHost() {
     val navController = rememberNavController()
+    val arrivalInvite by com.homeapp.features.arrival.ArrivalRuntime.incomingInvite.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(arrivalInvite) {
+        if(arrivalInvite!=null && navController.currentDestination!=null && navController.currentDestination?.route!=Routes.SPLASH) {
+            navController.navigate(Routes.MAIN) {launchSingleTop=true}
+        }
+    }
     var requestedMainTab by rememberSaveable { mutableStateOf<String?>(null) }
     val auth by AppContainer.authRepository.observeSession().collectAsState(AuthState.SignedOut)
     val signedIn = (auth as? AuthState.SignedIn)?.isOnboarded == true
@@ -99,7 +105,7 @@ fun AppNavHost() {
         composable(Routes.SPLASH) {
             SplashScreen(
                 onFinished = { signedIn ->
-                    val destination = if (signedIn) Routes.MAIN else Routes.WELCOME
+                    val destination = if (signedIn || com.homeapp.features.arrival.ArrivalRuntime.incomingInvite.value!=null) Routes.MAIN else Routes.WELCOME
                     navController.navigate(destination) {
                         popUpTo(Routes.SPLASH) { inclusive = true }
                     }
