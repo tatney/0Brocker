@@ -2,6 +2,10 @@
 
 Last reconciled: 4 December 2026. This is the consolidated checklist of known outstanding work from the current implementation and feature notes. It is not a new exhaustive code or production audit. Older feature documents preserve historical evidence; this file distinguishes local work from production rollout. No credentials belong in this log.
 
+## Update: 10 December 2026
+
+Hive account and destination branding is committed and pushed (`09f51e8`). Tour and Destinations backend migrations are deployed and hosted permission checks passed. The invitation webpage is live. See [rollout evidence and remaining field tests](HIVE-DESTINATIONS-ROLLOUT.md). The 4 December checklist below remains historical context; this update does not complete its unrelated chat, privacy, payment, notification or iOS work.
+
 ## Current changes
 
 | Work | Current state | Remaining work |

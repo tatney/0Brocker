@@ -52,6 +52,6 @@ Install the pilot, create an outdoor destination with foreground GPS points and 
 
 The current implementation displays a nearby waypoint beacon, not automatic street routing. It hides beacons until Earth tracking is available, reported horizontal accuracy is at most 8 metres, heading uncertainty is at most 15 degrees and the selected waypoint is within 80 metres. Beacon height is approximate. These thresholds are pilot checks, not a guarantee of gate-level precision. Retain map and written directions when tracking fails; avoid presenting uncertain positioning as precise arrival.
 
-Local preview invitations remain same-device only until the independent sharing backend is deployed. Outdoor AR authorization does not deploy that backend.
+The independent sharing backend was deployed on 10 December 2026; see [rollout evidence](HIVE-DESTINATIONS-ROLLOUT.md). Offline Preview invitations remain same-device only. Cross-device invitations require live-configured clients. Outdoor AR authorization remains a separate setup.
 
 References: [Android authorization](https://developers.google.com/ar/develop/authorization?platform=android), [Geospatial requirements](https://developers.google.com/ar/develop/java/geospatial/enable), [VPS and GPS availability](https://developers.google.com/ar/develop/java/geospatial/check-vps-availability).

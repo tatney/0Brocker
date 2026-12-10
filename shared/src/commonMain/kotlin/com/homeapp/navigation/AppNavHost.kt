@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.*
 import com.homeapp.core.widgets.LocalAccountAction
@@ -60,14 +61,17 @@ fun AppNavHost() {
     var requestedMainTab by rememberSaveable { mutableStateOf<String?>(null) }
     val auth by AppContainer.authRepository.observeSession().collectAsState(AuthState.SignedOut)
     val signedIn = (auth as? AuthState.SignedIn)?.isOnboarded == true
+    // Navigation destinations may retain the account-action callback across sign-in.
+    // Read its current state instead of the value captured when the callback was provided.
+    val currentSignedIn = rememberUpdatedState(signedIn)
     var authReason by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingRoute by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingTab by rememberSaveable { mutableStateOf<String?>(null) }
     fun accountAction(reason: String, action: () -> Unit) {
-        if (signedIn) action() else authReason = reason
+        if (currentSignedIn.value) action() else authReason = reason
     }
     fun navigateAccount(destination: String, reason: String) {
-        if (!signedIn) pendingRoute = destination
+        if (!currentSignedIn.value) pendingRoute = destination
         accountAction(reason) { navController.navigate(destination) }
     }
     fun browseHome() {

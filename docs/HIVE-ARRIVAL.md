@@ -1,6 +1,6 @@
 # Hive Arrival � Android AR pilot
 
-Hive Arrival is available from the Home screen and menu. It is independent of property listings: any signed-in user can create a destination. Visitors can follow an invitation without an account.
+Destinations is available from the Home screen and menu. It is independent of property listings: any signed-in user can create a destination. Visitors can follow an invitation without an account.
 
 ## Included
 
@@ -23,10 +23,10 @@ AR recording/viewing, location capture and marker export currently require Andro
 
 Private route payloads are never added to the property catalogue. Hosted routes and invitation rows are owner-scoped by RLS; only a valid, high-entropy invitation token permits an anonymous route read. Tokens are stored as hashes on the backend. Revocation/expiry stops future reads; it cannot erase directions already read or copied by a visitor. Preview tokens are stored locally and work only on the same device.
 
-## Rollout still required
+## Rollout status and remaining work
 
-- Apply supabase/migrations/20261210000000_hive_arrival.sql to the intended staging backend, then validate with two accounts/devices before production.
-- Deploy admin/public/arrival.html, arrival.js, arrival.css and arrival-config.json to the configured HTTPS host. Current invitation URLs use the existing 0brocker-admin.vercel.app host; no Hive domain was purchased or configured. The landing page is prepared locally, not deployed by this task.
+- The destination migration was deployed on 10 December 2026 after isolated database tests and a rollback-only hosted compatibility rehearsal. Hosted role-isolation and invitation expiry/revocation checks passed. See [rollout evidence](HIVE-DESTINATIONS-ROLLOUT.md). A two-device field test remains pending.
+- Deploy admin/public/arrival.html, arrival.js, arrival.css and arrival-config.json to the configured HTTPS host. Current invitation URLs use the existing 0brocker-admin.vercel.app host; no Hive domain was purchased or configured. The landing page and matching plum/gold CSS are deployed; mobile link checks passed.
 - Once the live Android app is published, set androidStoreUrl in arrival-config.json. The private-testing page intentionally does not point at a nonexistent Play listing. There is no automatic deferred-install handoff: reopen the original link or paste the code after installation.
 - Add verified HTTPS App Links/signing association for public launch. The current Android package-bound intent links avoid generic custom-scheme app selection on the landing page.
 - Print/test a marker and physically walk a recorded route with a second device, including floor/lighting changes, tracking loss, reopening, expiry and revocation. Bench and shader tests are not field-navigation validation.
@@ -45,7 +45,7 @@ Device evidence: the Samsung SM-A805F passed all three ArrivalArSmokeTest cases:
 
 The visible feature is now called **Destinations**, with the description **Guide visitors from a certain point to your precise location**. Existing route identifiers and invitation URLs remain compatible. The page separates saved places from invitation entry; expiry selection appears only when sharing. Creation uses grouped steps and a persistent Save action.
 
-Outdoor map routes currently have no fixed kilometre cap, with up to 40 recorded GPS points. A recipient can open a destination from any distance; this does not mean the app supplies automatic long-distance road navigation. Indoor AR has a true 100 m radius from its starting marker, up to 40 points; the client, recorder and pending backend migration enforce the same radius. This is a pilot range limit, not a guaranteed accuracy figure. Longer indoor routes would need additional reference markers/relocalization, which is not implemented.
+Outdoor map routes currently have no fixed kilometre cap, with up to 40 recorded GPS points. A recipient can open a destination from any distance; this does not mean the app supplies automatic long-distance road navigation. Indoor AR has a true 100 m radius from its starting marker, up to 40 points; the client, recorder and deployed backend enforce the same radius. This is a pilot range limit, not a guaranteed accuracy figure. Longer indoor routes would need additional reference markers/relocalization, which is not implemented.
 
 Current data use is destination storage, rendering the host-recorded path, AR alignment and invitation authorization. There is no background visitor tracking or new aggregate-analytics collection. Reusing a place for bookings or collecting aggregated product metrics are future product options, not implemented behavior.
 

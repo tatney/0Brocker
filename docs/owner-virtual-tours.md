@@ -4,7 +4,7 @@ Owners can now attach hosted tours, upload panoramic room photos, or upload a se
 
 ## Direct uploads
 
-- Up to eight equirectangular JPEG/PNG room panoramas: exactly 2:1, 1024–8192 pixels wide, at most 10 MB per image. These are captured panoramas, not ordinary listing photos automatically converted to 3D.
+- Up to eight equirectangular JPEG/PNG room panoramas: exactly 2:1, 1024ï¿½8192 pixels wide, at most 10 MB per image. These are captured panoramas, not ordinary listing photos automatically converted to 3D.
 - Alternatively, one GLB 2.0 model up to 30 MB, with embedded textures/buffers. Required compression extensions and external model resources are unsupported. Models must be optimized for mobile; the viewer enforces a 3-million-vertex limit and device texture limits.
 - Android and web support file selection and uploaded-tour viewing. Desktop/iOS retain hosted-link support and show an availability notice for direct uploads/viewing.
 - Room labels and order are editable. Owners can preview files, remove them from the tour, or replace them by removing and selecting another file. Save is disabled during selection/upload and with invalid labels.
@@ -28,7 +28,7 @@ Supported HTTPS hosts: my.matterport.com, kuula.co, tours.cloudpano.com. Owners 
 
 ## Rollout and maintenance
 
-Apply **20261209000000_property_virtual_tours.sql**, then **20261209001000_property_tour_uploads.sql** before releasing the live client. These migrations are tested locally but have not been applied to production by this implementation task. The second migration creates the private bucket and policies. Local migrations 9–11 preserve existing listings and add media metadata and the local cache.
+Apply **20261209000000_property_virtual_tours.sql**, then **20261209001000_property_tour_uploads.sql** before releasing the live client. Both migrations were deployed on 10 December 2026. Isolated regression tests, hosted compatibility rehearsal, role-isolation checks and public API checks passed; see [rollout evidence](HIVE-DESTINATIONS-ROLLOUT.md). Actual owner upload/viewing on a published live listing remains an acceptance check. The second migration creates the private bucket and policies. Local migrations 9ï¿½11 preserve existing listings and add media metadata and the local cache.
 
 Edit webApp/src/webMain/resources/property-tour.html, then run **node scripts/sync-uploaded-tour.mjs**. This regenerates content-security hashes and the Android document. The Three.js modules are pinned to 0.180.0 and require internet access. The original illustrative demo remains separate.
 
