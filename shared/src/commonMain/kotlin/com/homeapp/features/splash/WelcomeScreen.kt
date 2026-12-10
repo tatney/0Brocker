@@ -35,9 +35,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val WelcomeGold = Color(0xFFFFC526)
-private val WelcomeCream = Color(0xFFFFECA6)
-private val WelcomePlum = Color(0xFF380642)
+private val WelcomeGold = com.homeapp.core.theme.HiveBrand.Gold
+private val WelcomeCream = com.homeapp.core.theme.HiveBrand.Cream
+private val WelcomePlum = com.homeapp.core.theme.HiveBrand.Plum
 
 /** Branded introduction, inspired by the supplied purple-and-gold artwork. */
 @OptIn(ExperimentalComposeUiApi::class)

@@ -1,4 +1,4 @@
-﻿package com.homeapp.features.shell
+package com.homeapp.features.shell
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.homeapp.core.theme.HiveBrand
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -44,10 +45,10 @@ fun HomeDashboardScreen(
                 StitchText(listOf("Direct owner properties. Zero brokerage.", "Everyday repairs to a fresh start.", "Your home expenses, together.")[page], 11, StitchMuted, FontWeight.SemiBold, Modifier.padding(top = 5.dp))
               }
             }
-            Surface(onClick=onArrival,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp),color=Color(0xFF173D37)) {
+            Surface(onClick=onArrival,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp),color=HiveBrand.Plum) {
                 Row(Modifier.padding(18.dp),verticalAlignment=Alignment.CenterVertically) {
-                    StitchIcon(IconLocationPin,Color(0xFF173D37),Color(0xFFF2B544),44)
-                    Column(Modifier.weight(1f).padding(start=12.dp)) {StitchText("Destinations",18,Color.White,FontWeight.Bold);StitchText("Guide visitors from a certain point to your precise location",11,Color(0xFFDFEDE4))}
+                    StitchIcon(IconLocationPin,HiveBrand.Plum,HiveBrand.Gold,44)
+                    Column(Modifier.weight(1f).padding(start=12.dp)) {StitchText("Destinations",18,Color.White,FontWeight.Bold);StitchText("Guide visitors from a certain point to your precise location",11,HiveBrand.OnPlum)}
                     Icon(IconChevronRight,"Open Destinations",tint=Color.White)
                 }
             }

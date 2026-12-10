@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import com.homeapp.core.theme.HiveBrand
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import kotlin.math.cos
@@ -15,7 +16,7 @@ import kotlin.math.sin
 fun HiveMark(modifier: Modifier = Modifier) {
  Canvas(modifier) {
   val w=size.minDimension
-  drawCircle(Color(0xFFF2B544),w/2,Offset(size.width/2,size.height/2))
+  drawCircle(HiveBrand.Gold,w/2,Offset(size.width/2,size.height/2))
   for ((x,y) in listOf(.37f to .39f,.63f to .39f,.5f to .615f)) {
    val hex=Path()
    repeat(6) { i ->
@@ -23,7 +24,7 @@ fun HiveMark(modifier: Modifier = Modifier) {
     val px=w*x+w*.15f*cos(angle).toFloat();val py=w*y+w*.15f*sin(angle).toFloat()
     if(i==0)hex.moveTo(px,py)else hex.lineTo(px,py)
    }
-   hex.close();drawPath(hex,Color(0xFF173D37),style=Stroke(w*.045f))
+   hex.close();drawPath(hex,HiveBrand.Plum,style=Stroke(w*.045f))
   }
  }
 }

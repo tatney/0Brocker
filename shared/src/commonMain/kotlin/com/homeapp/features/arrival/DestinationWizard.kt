@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.graphics.Color
+import com.homeapp.core.theme.HiveBrand
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.homeapp.core.icons.*
@@ -64,11 +65,11 @@ internal fun ArrivalEditor(initial: ArrivalRoute, onBack: () -> Unit, onSave: (A
   AppTopBar(if(initial.title.isBlank())"Create destination" else "Edit destination",onBack=::previous)
   Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(16.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-    Text("STEP ${step+1} OF 4",Modifier.weight(1f),style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.Bold,color=DestinationGreen)
+    Text("STEP ${step+1} OF 4",Modifier.weight(1f),style=MaterialTheme.typography.labelMedium,fontWeight=FontWeight.Bold,color=DestinationAccent)
     TextButton(enabled=idle,onClick=::leave) {Text("Exit setup")}
    }
-   LinearProgressIndicator(progress={(step+1)/4f},modifier=Modifier.fillMaxWidth(),color=DestinationGreen,trackColor=Color(0xFFE1E8E1))
-   Text(setupTitles[step],style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,color=DestinationGreen)
+   LinearProgressIndicator(progress={(step+1)/4f},modifier=Modifier.fillMaxWidth(),color=DestinationAccent,trackColor=HiveBrand.Border)
+   Text(setupTitles[step],style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold,color=DestinationAccent)
    Text(when(step) {
     0->"Tell visitors which place they are coming to."
     1->"Walk the approach once and save the points your visitor should follow."
@@ -88,36 +89,36 @@ internal fun ArrivalEditor(initial: ArrivalRoute, onBack: () -> Unit, onSave: (A
     1 -> {
      SetupTip(if(route.waypoints.isEmpty())"Start where visitors can recognise the place" else "Walk to the next useful point",if(route.waypoints.isEmpty())"Stand at a clear, safe reference point. Name it, then tap Save this point." else "Save a point at each turn or entrance. Make your last point the place where your visitor should arrive. Stand still while saving.")
      DestinationCard {
-      Text("${route.waypoints.size} of 40 points saved",fontWeight=FontWeight.Bold,color=DestinationGreen)
+      Text("${route.waypoints.size} of 40 points saved",fontWeight=FontWeight.Bold,color=DestinationAccent)
       OutlinedTextField(label,{label=it.take(100)},label={Text("Point name")},placeholder={Text(if(route.waypoints.isEmpty())"e.g. Beside the blue sign" else "e.g. Turn left beside the shop")},modifier=Modifier.fillMaxWidth(),enabled=idle,singleLine=true,shape=RoundedCornerShape(14.dp))
-      Button(enabled=idle && label.isNotBlank() && route.waypoints.size<40,onClick=::capture,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=DestinationGreen)) {
+      Button(enabled=idle && label.isNotBlank() && route.waypoints.size<40,onClick=::capture,modifier=Modifier.fillMaxWidth().heightIn(min=50.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=DestinationAccent)) {
        Icon(IconLocationPin,null,Modifier.size(18.dp));Spacer(Modifier.width(8.dp));Text(if(busy)"Finding your location..." else "Save this point")
       }
       route.waypoints.forEachIndexed {index,point->
        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.size(32.dp).background(Color(0xFFE7EDE5),CircleShape),contentAlignment=Alignment.Center){Text("${index+1}",color=DestinationGreen)}
-        Column(Modifier.weight(1f)) {Text(point.label,color=DestinationGreen);Text(if(index==0)"Starting point" else "Point ${index+1}",style=MaterialTheme.typography.bodySmall,color=DestinationMuted)}
+        Box(Modifier.size(32.dp).background(HiveBrand.Soft,CircleShape),contentAlignment=Alignment.Center){Text("${index+1}",color=DestinationAccent)}
+        Column(Modifier.weight(1f)) {Text(point.label,color=DestinationAccent);Text(if(index==0)"Starting point" else "Point ${index+1}",style=MaterialTheme.typography.bodySmall,color=DestinationMuted)}
         TextButton(enabled=idle,onClick={route=route.copy(waypoints=route.waypoints.filterIndexed {i,_->i!=index})}){Text("Remove ${index+1}")}
        }
       }
      }
      Text("Keep points in walking order. GPS can vary: use clear names and landmarks to help visitors. There is no fixed outdoor distance cap.",style=MaterialTheme.typography.bodySmall,color=DestinationMuted)
-     if(route.waypoints.isEmpty())Text("Creating an indoor-only destination? Choose Skip outdoor approach below.",style=MaterialTheme.typography.bodyMedium,color=DestinationGreen)
+     if(route.waypoints.isEmpty())Text("Creating an indoor-only destination? Choose Skip outdoor approach below.",style=MaterialTheme.typography.bodyMedium,color=DestinationAccent)
     }
     2 -> {
      SetupTip("Optional: guide visitors inside","Indoor AR needs a printed starting marker and a supported Android phone. You can skip this and add it later.")
      DestinationCard {
-      Text("1. Export and place your marker",style=MaterialTheme.typography.titleMedium,color=DestinationGreen,fontWeight=FontWeight.Bold)
+      Text("1. Export and place your marker",style=MaterialTheme.typography.titleMedium,color=DestinationAccent,fontWeight=FontWeight.Bold)
       Text("Export this destination's marker. Print the complete square exactly 20 cm wide and fix it at the start of the indoor route. Keep it in the same place for your visitors.",color=DestinationMuted)
       OutlinedButton(enabled=idle,onClick={ArrivalRuntime.shareMarker(route){error=it}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(14.dp)){Text("Export starting marker")}
      }
      DestinationCard {
-      Text("2. Scan, aim and name each point",style=MaterialTheme.typography.titleMedium,color=DestinationGreen,fontWeight=FontWeight.Bold)
+      Text("2. Scan, aim and name each point",style=MaterialTheme.typography.titleMedium,color=DestinationAccent,fontWeight=FontWeight.Bold)
       Text("Open the recorder and scan your marker. Aim the + at a textured floor until a surface is found. Tap Add point, give it a clear name, then walk to the next turn. Finish with Save route in the camera screen.",color=DestinationMuted)
       Text("Example point names: Turn toward the stairs; Continue along the corridor; Door 6 on your right.",style=MaterialTheme.typography.bodySmall,color=DestinationMuted)
       OutlinedButton(enabled=idle,onClick={busy=true;error=null;ArrivalRuntime.openAr(route,true){updated,failure->busy=false;if(updated!=null)route=updated;error=failure}},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(14.dp)){Text(if(route.indoor.isEmpty())"Record indoor route" else "Replace indoor route")}
       if(route.indoor.isNotEmpty()) {
-       Text("${route.indoor.size} indoor points saved",fontWeight=FontWeight.Bold,color=DestinationGreen)
+       Text("${route.indoor.size} indoor points saved",fontWeight=FontWeight.Bold,color=DestinationAccent)
        TextButton(enabled=idle,onClick={route=route.copy(indoor=emptyList())}){Text("Remove indoor route")}
       }
      }
@@ -125,7 +126,7 @@ internal fun ArrivalEditor(initial: ArrivalRoute, onBack: () -> Unit, onSave: (A
     }
     3 -> {
      DestinationCard {
-      Text(route.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,color=DestinationGreen)
+      Text(route.title,style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,color=DestinationAccent)
       Text("${route.waypoints.size} outdoor points · ${route.indoor.size} indoor points",color=DestinationMuted)
       if(route.instructions.isNotBlank())Text(route.instructions,color=DestinationMuted)
       TextButton(enabled=idle,onClick={step=0}){Text("Edit place details")}
@@ -136,7 +137,7 @@ internal fun ArrivalEditor(initial: ArrivalRoute, onBack: () -> Unit, onSave: (A
       }
      }
      DestinationCard {
-      Text(if(checked)"Route checked by you" else "Test your route before sharing",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,color=DestinationGreen)
+      Text(if(checked)"Route checked by you" else "Test your route before sharing",style=MaterialTheme.typography.titleMedium,fontWeight=FontWeight.Bold,color=DestinationAccent)
       Text("Return to your starting point and follow the directions as a visitor. Check the order, names and final arrival point. For indoor AR, scan the fixed marker; for outdoor AR, wait for positioning before using the beacons.",color=DestinationMuted)
       OutlinedButton(enabled=idle && valid,onClick={testing=true;error=null},modifier=Modifier.fillMaxWidth().heightIn(min=50.dp),shape=RoundedCornerShape(14.dp)){Text(if(checked)"Test route again" else "Test route as a visitor")}
       if(checked)Text("You confirmed the walkthrough. Changing the route will require another check before sharing.",style=MaterialTheme.typography.bodySmall,color=DestinationMuted)
@@ -153,7 +154,7 @@ internal fun ArrivalEditor(initial: ArrivalRoute, onBack: () -> Unit, onSave: (A
     if(step<3)Text("Next: ${setupTitles[step+1]}",style=MaterialTheme.typography.bodySmall,color=DestinationMuted)
     Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {
      if(step>0)OutlinedButton(enabled=idle,onClick=::previous,modifier=Modifier.heightIn(min=50.dp),shape=RoundedCornerShape(14.dp)){Text("Back")}
-     Button(enabled=idle && (step<3 || valid),onClick={if(step==3)onSave(route,checked) else next()},modifier=Modifier.weight(1f).heightIn(min=50.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=DestinationGreen)) {
+     Button(enabled=idle && (step<3 || valid),onClick={if(step==3)onSave(route,checked) else next()},modifier=Modifier.weight(1f).heightIn(min=50.dp),shape=RoundedCornerShape(14.dp),colors=ButtonDefaults.buttonColors(containerColor=DestinationAccent)) {
       Text(when { saving->"Saving destination..."; step==3->if(checked)"Save destination" else "Save and test later"; step==1 && route.waypoints.isEmpty()->"Skip outdoor approach"; step==2 && route.indoor.isEmpty()->"Skip indoor AR"; else->"Continue" })
      }
     }
@@ -165,9 +166,9 @@ internal fun ArrivalEditor(initial: ArrivalRoute, onBack: () -> Unit, onSave: (A
 
 @Composable
 private fun SetupTip(title:String,body:String) {
- Surface(shape=RoundedCornerShape(16.dp),color=Color(0xFFEAF1E9)) {
+ Surface(shape=RoundedCornerShape(16.dp),color=HiveBrand.Soft) {
   Column(Modifier.fillMaxWidth().padding(16.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-   Text(title,fontWeight=FontWeight.Bold,color=DestinationGreen,style=MaterialTheme.typography.titleSmall)
+   Text(title,fontWeight=FontWeight.Bold,color=DestinationAccent,style=MaterialTheme.typography.titleSmall)
    Text(body,color=DestinationMuted,style=MaterialTheme.typography.bodyMedium)
   }
  }

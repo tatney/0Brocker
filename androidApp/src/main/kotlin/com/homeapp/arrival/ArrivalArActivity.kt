@@ -33,16 +33,16 @@ class ArrivalArActivity:ComponentActivity() {
   if(!recording && route.indoor.isEmpty() && !BuildConfig.ENABLE_ARRIVAL_OUTDOOR_AR){fail("Outdoor AR positioning is not configured in this build. Use map directions, or record an indoor route with a starting marker.");return}
   val root=android.widget.FrameLayout(this);root.setBackgroundColor(Color.BLACK)
   root.setOnApplyWindowInsetsListener {v,insets->v.setPadding(insets.systemWindowInsetLeft,insets.systemWindowInsetTop,insets.systemWindowInsetRight,insets.systemWindowInsetBottom);insets}
-  status=TextView(this).apply {setTextColor(Color.WHITE);textSize=15f;text="Preparing AR camera...";setPadding(24,18,24,18);setBackgroundColor(0xDD173D37.toInt())}
+  status=TextView(this).apply {setTextColor(Color.WHITE);textSize=15f;text="Preparing AR camera...";setPadding(24,18,24,18);setBackgroundColor(0xDD380642.toInt())}
   renderer=ArrivalArRenderer(route,recording){message->runOnUiThread{if(!isFinishing)status.text=message}}
   surface=GLSurfaceView(this).apply {setEGLContextClientVersion(2);preserveEGLContextOnPause=true;setRenderer(renderer)}
   root.addView(surface,android.widget.FrameLayout.LayoutParams(-1,-1))
   if(recording)root.addView(TextView(this).apply{text="+";textSize=32f;setTextColor(Color.WHITE);gravity=Gravity.CENTER;contentDescription="Aim this crosshair at the floor"},android.widget.FrameLayout.LayoutParams(96,96,Gravity.CENTER))
-  val top=LinearLayout(this).apply {orientation=LinearLayout.VERTICAL;setPadding(12,12,12,12);setBackgroundColor(0xDD173D37.toInt())}
+  val top=LinearLayout(this).apply {orientation=LinearLayout.VERTICAL;setPadding(12,12,12,12);setBackgroundColor(0xDD380642.toInt())}
   top.addView(Button(this).apply {text="Back to directions";setOnClickListener{finish()}})
   top.addView(TextView(this).apply {text=route.title+if(recording)" · Record indoor route" else " · AR guidance";textSize=19f;setTextColor(Color.WHITE);setPadding(12,6,12,12)})
   root.addView(top,android.widget.FrameLayout.LayoutParams(-1,-2,Gravity.TOP))
-  val bottom=LinearLayout(this).apply {orientation=LinearLayout.VERTICAL;setPadding(12,12,12,24);setBackgroundColor(0xDD173D37.toInt())};bottom.addView(status)
+  val bottom=LinearLayout(this).apply {orientation=LinearLayout.VERTICAL;setPadding(12,12,12,24);setBackgroundColor(0xDD380642.toInt())};bottom.addView(status)
   val actions=LinearLayout(this)
   fun action(label:String,click:()->Unit) {actions.addView(Button(this).apply{text=label;setOnClickListener{click()}},LinearLayout.LayoutParams(0,-2,1f))}
   if(recording) {

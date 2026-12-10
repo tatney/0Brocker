@@ -1,0 +1,148 @@
+package com.homeapp.features.auth
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.homeapp.core.theme.HiveBrand
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.homeapp.core.icons.*
+import com.homeapp.core.widgets.HiveMark
+import com.homeapp.data.cloud.CloudRuntime
+
+internal val AuthAccent=HiveBrand.Plum
+internal val AuthMuted=HiveBrand.Muted
+internal val AuthCanvas=HiveBrand.Page
+
+@Composable
+private fun AuthHero(signUp:Boolean) {
+ Surface(shape=RoundedCornerShape(26.dp),color=AuthAccent,modifier=Modifier.fillMaxWidth()) {
+  Column(Modifier.padding(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+   Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+    HiveMark(Modifier.size(40.dp))
+    Column {Text("Hive",style=MaterialTheme.typography.titleLarge,color=Color.White,fontWeight=FontWeight.Bold);Text("HOME STARTS HERE",style=MaterialTheme.typography.labelSmall,color=HiveBrand.Cream,fontWeight=FontWeight.SemiBold)}
+   }
+   Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+    Text(if(signUp)"Your next chapter starts here." else "Welcome back.",style=MaterialTheme.typography.headlineSmall,color=Color.White,fontWeight=FontWeight.Bold)
+    Text(if(signUp)"Find a home, book a service, and make your places easier to find." else "Your saved homes, services and places, all together.",style=MaterialTheme.typography.bodyMedium,color=HiveBrand.OnPlum)
+   }
+  }
+ }
+}
+
+@Composable
+private fun AuthFormCard(content:@Composable ColumnScope.()->Unit) {
+ Surface(shape=RoundedCornerShape(24.dp),color=Color.White,border=BorderStroke(1.dp,HiveBrand.Border)) {
+  Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp),content=content)
+ }
+}
+
+@Composable
+private fun AuthFeedback(state:AuthUiState,viewModel:AuthViewModel) {
+ state.notice?.let {Text(it,color=AuthAccent,style=MaterialTheme.typography.bodySmall,modifier=Modifier.semantics {liveRegion=LiveRegionMode.Polite})}
+ state.error?.let {message->
+  Surface(color=MaterialTheme.colorScheme.errorContainer,shape=RoundedCornerShape(12.dp),modifier=Modifier.semantics {liveRegion=LiveRegionMode.Polite}) {
+   Column(Modifier.fillMaxWidth().padding(12.dp)) {
+    Text(message,color=MaterialTheme.colorScheme.onErrorContainer,style=MaterialTheme.typography.bodyMedium)
+    TextButton(onClick=viewModel::dismissError,enabled=!state.isBusy,contentPadding=PaddingValues(horizontal=0.dp)){Text("Dismiss",color=MaterialTheme.colorScheme.onErrorContainer)}
+   }
+  }
+ }
+}
+
+@Composable
+private fun AuthSubmit(text:String,busy:Boolean,enabled:Boolean,onClick:()->Unit) {
+ Button(onClick=onClick,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),shape=RoundedCornerShape(15.dp),colors=ButtonDefaults.buttonColors(containerColor=HiveBrand.Gold,contentColor=HiveBrand.Plum,disabledContainerColor=HiveBrand.Disabled,disabledContentColor=HiveBrand.Muted)) {
+  if(busy){CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp,color=AuthAccent);Spacer(Modifier.width(10.dp))}
+  Text(text,fontWeight=FontWeight.Bold)
+  if(!busy){Spacer(Modifier.width(10.dp));Icon(IconArrowForward,null,Modifier.size(18.dp))}
+ }
+}
+
+@Composable
+internal fun SignInStep(state:AuthUiState,viewModel:AuthViewModel,onDone:()->Unit,onPrivacy:()->Unit) {
+ var testAccounts by remember {mutableStateOf(false)}
+ val keyboardOpen=WindowInsets.ime.getBottom(LocalDensity.current)>0
+ Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top=12.dp,bottom=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+  if(!keyboardOpen)AuthHero(false)
+  AuthFormCard {
+   Text("Sign in",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,color=AuthAccent)
+   AuthField(state.email,viewModel::onEmailChange,"Email address",KeyboardType.Email,enabled=!state.isBusy,imeAction=ImeAction.Next)
+   AuthField(state.password,viewModel::onPasswordChange,"Password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy,onSubmit={if(!state.isBusy)viewModel.signIn(onDone)})
+   if(CloudRuntime.enabled)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.End) {TextButton(onClick={viewModel.openRecovery()},enabled=!state.isBusy){Text("Forgot password?",color=AuthAccent)}}
+   AuthFeedback(state,viewModel)
+   AuthSubmit(if(state.isBusy)"Signing in..." else "Sign in",state.isBusy,state.email.contains('@') && state.password.length>=6 && !state.isBusy){viewModel.signIn(onDone)}
+   if(CloudRuntime.enabled)TextButton(onClick={viewModel.openRecovery(true)},enabled=!state.isBusy,modifier=Modifier.align(Alignment.CenterHorizontally)){Text("Confirm email or resend code",color=AuthAccent)}
+  }
+  ToggleLink("New to Hive?","Create account",viewModel::toggleMode,!state.isBusy)
+  AuthEnvironmentNotice()
+  TextButton(onClick=onPrivacy,enabled=!state.isBusy,modifier=Modifier.align(Alignment.CenterHorizontally)){Icon(IconShieldCheck,null,Modifier.size(16.dp),tint=AuthMuted);Spacer(Modifier.width(6.dp));Text("Privacy & your data",color=AuthMuted,style=MaterialTheme.typography.labelMedium)}
+  if(CloudRuntime.preview) {
+   TextButton(onClick={testAccounts=!testAccounts},enabled=!state.isBusy,modifier=Modifier.align(Alignment.CenterHorizontally)){Text(if(testAccounts)"Hide test accounts" else "Testing this build?",color=AuthAccent)}
+   if(testAccounts)AuthFormCard {
+    Text("Test accounts",style=MaterialTheme.typography.titleSmall,fontWeight=FontWeight.Bold,color=AuthAccent)
+    Text("Sample data only. No live approvals or payments.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+    Text("Email: ${com.homeapp.data.PreviewTestAccount.EMAIL}\nPassword: ${com.homeapp.data.PreviewTestAccount.PASSWORD}",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+    for(role in listOf("Customer","Owner","Provider"))OutlinedButton(onClick={viewModel.testAccount(role,onDone)},enabled=!state.isBusy,modifier=Modifier.fillMaxWidth().heightIn(min=48.dp),shape=RoundedCornerShape(12.dp)){Text("Continue as test ${role.lowercase()}",color=AuthAccent)}
+   }
+  }
+ }
+}
+
+@Composable
+internal fun SignUpStep(state:AuthUiState,viewModel:AuthViewModel,onDone:()->Unit,onPrivacy:()->Unit) {
+ val keyboardOpen=WindowInsets.ime.getBottom(LocalDensity.current)>0
+ Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top=12.dp,bottom=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+  if(!keyboardOpen)AuthHero(true)
+  AuthFormCard {
+   Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+    Text("Create your account",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,color=AuthAccent)
+    Text("Start with your email and a password.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+   }
+   AuthField(state.email,viewModel::onEmailChange,"Email address",KeyboardType.Email,enabled=!state.isBusy,imeAction=ImeAction.Next)
+   AuthField(state.password,viewModel::onPasswordChange,"Create a password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy,onSubmit={if(!state.isBusy)viewModel.signUp(onDone)})
+   Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
+    Icon(IconCheck,null,Modifier.size(16.dp),tint=if(state.password.length>=6)AuthAccent else AuthMuted)
+    Text("Use at least 6 characters. A longer, unique password is better.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+   }
+   AuthFeedback(state,viewModel)
+   AuthSubmit(if(state.isBusy)"Creating account..." else "Create account",state.isBusy,state.email.contains('@') && state.password.length>=6 && !state.isBusy){viewModel.signUp(onDone)}
+   if(CloudRuntime.enabled)Text("We may send you an email to confirm your address before you sign in.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+  }
+  ToggleLink("Already part of Hive?","Sign in",viewModel::toggleMode,!state.isBusy)
+  AuthEnvironmentNotice()
+  TextButton(onClick=onPrivacy,enabled=!state.isBusy,modifier=Modifier.align(Alignment.CenterHorizontally)){Icon(IconShieldCheck,null,Modifier.size(16.dp),tint=AuthMuted);Spacer(Modifier.width(6.dp));Text("Privacy & your data",color=AuthMuted,style=MaterialTheme.typography.labelMedium)}
+ }
+}
+
+@Composable
+private fun ToggleLink(prompt:String,action:String,onClick:()->Unit,enabled:Boolean) {
+ Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
+  Text(prompt,style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+  TextButton(onClick=onClick,enabled=enabled){Text(action,fontWeight=FontWeight.Bold,color=AuthAccent)}
+ }
+}
+
+@Composable
+private fun AuthEnvironmentNotice() {
+ Surface(shape=RoundedCornerShape(14.dp),color=HiveBrand.Soft,modifier=Modifier.fillMaxWidth()) {
+  Row(Modifier.padding(13.dp),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
+   Icon(IconShieldCheck,null,Modifier.size(18.dp),tint=AuthMuted)
+   Text(when {CloudRuntime.preview->"Offline test build. Accounts stay on this device; live account logins are separate.";CloudRuntime.enabled->"Use your Hive account. If you just registered, confirm your email before signing in.";else->"Offline workspace. Accounts are saved on this device."},style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+  }
+ }
+}

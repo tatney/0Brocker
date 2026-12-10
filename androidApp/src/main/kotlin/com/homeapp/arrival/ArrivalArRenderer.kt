@@ -40,7 +40,7 @@ class ArrivalArRenderer(private val route:ArrivalRoute,private val recording:Boo
  }
  override fun onSurfaceChanged(gl:GL10?,w:Int,h:Int){width=w;height=h;GLES20.glViewport(0,0,w,h)}
  override fun onDrawFrame(gl:GL10?) {
-  GLES20.glClearColor(.05f,.1f,.09f,1f);GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
+  GLES20.glClearColor(.12f,.02f,.16f,1f);GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT or GLES20.GL_DEPTH_BUFFER_BIT)
   val active=session ?: return
   try {
    active.setDisplayGeometry(displayRotation,width,height);active.setCameraTextureName(cameraTexture)
@@ -109,10 +109,10 @@ class ArrivalArRenderer(private val route:ArrivalRoute,private val recording:Boo
  private fun drawPath(points:List<FloatArray>,selected:Int) {
   if(points.isEmpty())return
   GLES20.glEnable(GLES20.GL_DEPTH_TEST);GLES20.glUseProgram(routeProgram);GLES20.glUniformMatrix4fv(GLES20.glGetUniformLocation(routeProgram,"mvp"),1,false,vp,0)
-  if(points.size>1)draw(points.flatMap {listOf(it[0],it[1]+.025f,it[2])}.toFloatArray(),GLES20.GL_LINE_STRIP,floatArrayOf(.2f,.85f,.7f,1f))
+  if(points.size>1)draw(points.flatMap {listOf(it[0],it[1]+.025f,it[2])}.toFloatArray(),GLES20.GL_LINE_STRIP,floatArrayOf(1f,.773f,.149f,1f))
   points.forEachIndexed {i,p->
    val next=points.getOrNull(i+1);var dx=if(next==null)0f else next[0]-p[0];var dz=if(next==null)-1f else next[2]-p[2];val length=hypot(dx,dz).coerceAtLeast(.01f);dx/=length;dz/=length;val sideX=-dz;val sideZ=dx;val y=p[1]+.04f
-   draw(floatArrayOf(p[0]+dx*.32f,y,p[2]+dz*.32f,p[0]-dx*.2f+sideX*.2f,y,p[2]-dz*.2f+sideZ*.2f,p[0]-dx*.2f-sideX*.2f,y,p[2]-dz*.2f-sideZ*.2f),GLES20.GL_TRIANGLES,if(i==selected)floatArrayOf(1f,.72f,.15f,1f)else floatArrayOf(.1f,.7f,.5f,1f))
+   draw(floatArrayOf(p[0]+dx*.32f,y,p[2]+dz*.32f,p[0]-dx*.2f+sideX*.2f,y,p[2]-dz*.2f+sideZ*.2f,p[0]-dx*.2f-sideX*.2f,y,p[2]-dz*.2f-sideZ*.2f),GLES20.GL_TRIANGLES,if(i==selected)floatArrayOf(1f,.773f,.149f,1f)else floatArrayOf(.86f,.68f,.95f,1f))
   }
  }
  private fun draw(vertices:FloatArray,mode:Int,color:FloatArray) {

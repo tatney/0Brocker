@@ -70,7 +70,7 @@ android {
         // Keyless sessions must not contain Google's API_KEY metadata.
         manifestPlaceholders["arcoreCredentialName"] = if (arcoreKeyless) "com.homeapp.ar.AUTHORIZATION" else "com.google.android.ar.API_KEY"
         buildConfigField("boolean", "ENABLE_ARRIVAL_OUTDOOR_AR", (arcoreSetting("ENABLE_ARRIVAL_OUTDOOR_AR")=="true" && (arcoreKeyless || arcoreSetting("ARCORE_API_KEY").isNotBlank())).toString())
-        manifestPlaceholders["appLabel"] = when { isPreviewApp -> "Hive Preview"; isLiveQaApp -> "Hive Live QA"; else -> "Hive" }
+        manifestPlaceholders["appLabel"] = if (isLiveQaApp) "Hive Live QA" else "Hive"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         buildConfigField("String", "SUPABASE_URL", quoted(publicSetting("VITE_SUPABASE_URL")))
