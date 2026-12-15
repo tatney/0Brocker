@@ -19,8 +19,8 @@
   "senderUpdatedAt": "2026-12-15T14:36:13.620Z",
   "newSenderDeliveryVerified": false,
   "android": {
-    "versionCode": 29,
-    "versionName": "1.0.0-live.20261215.29",
+    "versionCode": 30,
+    "versionName": "1.0.0-live.20261215.30",
     "applicationId": "com.homeapp",
     "installedOnSamsung": true,
     "datePickerOpened": true,
@@ -30,7 +30,8 @@
     ],
     "currentLocationConsentPromptVerified": true,
     "currentAreaResolutionVerified": false,
-    "realSignupCodeAcceptance": "pending_user_entry"
+    "realSignupCodeAcceptance": "pending_user_entry",
+    "locationFix": "Consent excluded from timeout; five-minute cache age; available permitted providers"
   },
   "sexChoiceMigration": "20261215001000_registration_sex_choices.sql"
 }

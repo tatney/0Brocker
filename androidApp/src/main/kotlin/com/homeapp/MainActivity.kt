@@ -91,6 +91,7 @@ class MainActivity : ComponentActivity() {
         if (granted) readLocation() else com.homeapp.features.services.map.UserLocation.clear("Approximate location permission was not granted.")
     }
     private val requestLocationPermission: () -> Unit = {
+        com.homeapp.features.services.map.UserLocation.awaitingConsent()
         photoScope.launch {
             if(explainAccess("Share approximate location?","Location is optional. It is used for nearby matching and any location-sharing action you choose. Map and routing providers may receive the requested area or coordinates. Updates stop when you leave the app; browsing remains available without access.","Share location")) {
                 if(checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED)readLocation()
@@ -108,18 +109,21 @@ class MainActivity : ComponentActivity() {
     }
     private fun readLocation() {
         val manager = getSystemService(LOCATION_SERVICE) as android.location.LocationManager
-        if (checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) return
+        if (checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {com.homeapp.features.services.map.UserLocation.clear("Allow approximate location access or enter your area manually.");return}
         if (!manager.isLocationEnabled) {
             com.homeapp.features.services.map.UserLocation.clear("Turn on device location and try again.")
             return
         }
+        com.homeapp.features.services.map.UserLocation.acquiring()
         com.homeapp.features.services.map.UserLocation.explain("Waiting for an approximate device location...")
         manager.getProviders(true).forEach { provider ->
             runCatching { manager.getLastKnownLocation(provider)?.takeIf { System.currentTimeMillis()-it.time < 300000 }?.let(locationListener::onLocationChanged) }
         }
-        runCatching {
-            manager.requestLocationUpdates(android.location.LocationManager.NETWORK_PROVIDER,15000L,100f,locationListener,mainLooper)
-        }.onFailure { com.homeapp.features.services.map.UserLocation.explain("No network location fix is available. Try again when device location is available.") }
+        var subscribed=false
+        manager.getProviders(true).forEach { provider ->
+            runCatching {manager.requestLocationUpdates(provider,0L,0f,locationListener,mainLooper)}.onSuccess{subscribed=true}
+        }
+        if(!subscribed && com.homeapp.features.services.map.UserLocation.acquisitionState.value!=com.homeapp.features.services.map.LocationAcquisition.READY)com.homeapp.features.services.map.UserLocation.clear("No permitted location provider is available. Check device location or enter your area manually.")
     }
     override fun onStop() {
         arrivalHost.stop()

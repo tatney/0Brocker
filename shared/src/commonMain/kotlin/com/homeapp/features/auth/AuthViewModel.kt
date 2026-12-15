@@ -63,12 +63,10 @@ class AuthViewModel : ViewModel() {
         viewModelScope.launch {
             runCatching {
                 val location=com.homeapp.features.services.map.UserLocation
-                val requested=com.homeapp.core.time.currentTimeEpochSeconds()
-                location.request()
-                val point=kotlinx.coroutines.withTimeout(25000L){kotlinx.coroutines.flow.combine(location.point,location.fixEpoch){point,time->point?.takeIf{time>=requested-60}}.first{it!=null}}!!
+                val point=location.currentAreaPoint()
                 val area=RegistrationLocation.areaName(point.lat,point.lng)?.trim()?.takeIf{it.length in 2..80}?:error("Could not find your town or area. Enter it manually.")
                 _uiState.update{current->val areas=(current.locationPreferences.split(',').map{it.trim()}.filter{it.isNotBlank()}+area).distinct();require(areas.size<=5){"You can select up to five areas"};current.copy(locationPreferences=areas.joinToString(", "),locating=false)}
-            }.onFailure{e->_uiState.update{it.copy(locating=false,error=if(e is kotlinx.coroutines.TimeoutCancellationException) "Location was unavailable. Allow location access or enter your area manually." else e.message?:"Enter your area manually.")}}
+            }.onFailure{e->_uiState.update{it.copy(locating=false,error=if(e is kotlinx.coroutines.TimeoutCancellationException) "Your phone did not return a recent location. Try again with a clear signal, or enter your area manually." else e.message?:"Enter your area manually.")}}
         }
     }
     fun onLocationsChange(value:String)=_uiState.update{it.copy(locationPreferences=value.take(404),error=null)}

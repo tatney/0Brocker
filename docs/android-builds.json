@@ -925,5 +925,24 @@
     "untrackedSourceFiles": [
       "supabase/migrations/20261215001000_registration_sex_choices.sql"
     ]
+  },
+  {
+    "versionCode": 30,
+    "versionName": "1.0.0-live.20261215.30",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T15:04:07.789Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "33c2c39c48548f04a8d90f50ac3476586072e200",
+    "dirty": true,
+    "notes": "Fix signup location timeout after consent, accept recent approximate fixes and subscribe to available permitted providers",
+    "apk": "apk/archive/2026-12-15-build-30-live/Hive-live-2026-12-15-build-30.apk",
+    "sha256": "99995c3a8242b4facaed91971cf213f866f173fee7355235e3dbe653fc21079b",
+    "sourcePatch": "apk/archive/2026-12-15-build-30-live/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/jvmTest/kotlin/com/homeapp/SignupLocationTest.kt"
+    ]
   }
 ]
