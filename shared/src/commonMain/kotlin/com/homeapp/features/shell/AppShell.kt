@@ -126,7 +126,7 @@ fun AppShell(
             "verification" -> selectTab(ShellTab.VERIFICATION)
             "listings" -> selectTab(ShellTab.LISTINGS)
             "workspace" -> selectTab(ShellTab.WORKSPACES)
-            "wallet" -> selectTab(ShellTab.PAYMENTS)
+            "wallet" -> selectTab(ShellTab.WALLET)
             "orders" -> onMyBookings()
             "saved" -> onSavedClick()
             "transactions" -> onViewAllTransactions()
@@ -140,7 +140,7 @@ fun AppShell(
             "commercialPlans" -> {planPropertyType="Commercial";selectTab(ShellTab.PLANS)}
         }
     }) }
-    CompositionLocalProvider(LocalOpenStorefrontMenu provides { menuOpen = true }, LocalOpenRewardsWallet provides { selectTab(ShellTab.PAYMENTS) }) {
+    CompositionLocalProvider(LocalOpenStorefrontMenu provides { menuOpen = true }, LocalOpenRewardsWallet provides { selectTab(ShellTab.WALLET) }) {
     com.homeapp.core.theme.SectionTheme(when (tab) {
         ShellTab.PROPERTY, ShellTab.WORKSPACES, ShellTab.LISTINGS, ShellTab.ACTIVITY -> com.homeapp.core.theme.AppSection.PROPERTY
         ShellTab.SERVICES, ShellTab.CHAT -> com.homeapp.core.theme.AppSection.SERVICES
@@ -221,7 +221,7 @@ fun AppShell(
                     )
 
                     ShellTab.PAYMENTS -> PaymentsStorefrontScreen(
-                        onCash = {selectTab(ShellTab.PAYMENTS)},
+                        onCash = {selectTab(ShellTab.WALLET)},
                         onPaymentsPage = {selectTab(ShellTab.PAYMENTS)},
                         onHome = { selectTab(ShellTab.HOME) },
                         onProperty = { selectTab(ShellTab.PROPERTY) },

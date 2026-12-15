@@ -13,7 +13,7 @@ import com.homeapp.core.icons.IconBack
 import com.homeapp.core.theme.*
 
 @Composable
-internal fun PaymentHeading(title: String, onBack: (() -> Unit)? = null) {
+internal fun PaymentPageHeading(title: String, onBack: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) IconButton(onClick = onBack) { Icon(IconBack, "Back") }
         Text(title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold,

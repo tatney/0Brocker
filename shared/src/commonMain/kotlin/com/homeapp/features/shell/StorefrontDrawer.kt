@@ -85,13 +85,13 @@ internal fun StorefrontDrawer(onDismiss:()->Unit,onProfile:()->Unit,onPost:()->U
                             Triple("Destinations",IconLocationPin,listOf("My destinations & invitations" to "arrival")),
                             Triple("Property Listings",IconBuilding,listOf("Browse listings" to "property","Property Map" to "propertyMap","Post a Property" to "post")),
                             Triple("My Services",IconWrench,listOf("Home Services" to "services","Home Services Map" to "map","My Orders" to "orders")),
-                            Triple("Payments",IconWallet,listOf("Wallet" to "wallet","Payment history" to "transactions")),
+                            Triple("Hive Cash Wallet",IconWallet,listOf("Wallet & Rewards" to "wallet","Transactions" to "transactions")),
                             Triple("Tenant & Owner Plans",IconCrown,listOf("Residential Plans" to "plans","Commercial Plans" to "commercialPlans")),
                             Triple("My Workspace",IconList,listOf("Workspace & Activity Hub" to "workspace","Leads & Meetings" to "activity")),
                             Triple("Account & Security",IconShieldCheck,listOf("Settings" to "settings","Verification Centre" to "verification","Welcome & Onboarding" to "welcome"))
                         )
                         groups.forEach{(title,icon,children)->Surface(shape=RoundedCornerShape(14.dp),color=com.homeapp.core.theme.UiPalette.Surface){Column{
-                            Row(Modifier.fillMaxWidth().clickable{expanded=if(expanded==title)null else title}.padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){StitchIcon(icon,ServicesBrand.Ink,ServicesBrand.Soft,32);StitchText(title,15,weight=FontWeight.Bold,modifier=Modifier.weight(1f));if(title=="Payments")StitchText(wallet?.formatBalance()?:"Not active",11,ServicesBrand.Ink,FontWeight.Bold);Icon(if(expanded==title)IconMinus else IconChevronRight,null,Modifier.size(16.dp),tint=ServicesBrand.Ink)}
+                            Row(Modifier.fillMaxWidth().clickable{expanded=if(expanded==title)null else title}.padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){StitchIcon(icon,ServicesBrand.Ink,ServicesBrand.Soft,32);StitchText(title,15,weight=FontWeight.Bold,modifier=Modifier.weight(1f));if(title=="Hive Cash Wallet")StitchText(wallet?.formatBalance()?:"UGX 0",11,ServicesBrand.Ink,FontWeight.Bold);Icon(if(expanded==title)IconMinus else IconChevronRight,null,Modifier.size(16.dp),tint=ServicesBrand.Ink)}
                             if(expanded==title)children.forEach{(label,key)->TextButton(onClick={if(key=="post"){onDismiss();onPost()}else go(key)},modifier=Modifier.fillMaxWidth(),contentPadding=PaddingValues(horizontal=18.dp,vertical=8.dp)){StitchText(label,12,ServicesBrand.Ink,modifier=Modifier.weight(1f));StitchText("›",16,ServicesBrand.Ink)}}
                         }}}
                         TextButton(onClick={go("chat")},modifier=Modifier.fillMaxWidth()){StitchText("Help & Support",12,ServicesBrand.Ink,FontWeight.Bold)}

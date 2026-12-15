@@ -1102,5 +1102,22 @@
       "shared/src/commonMain/kotlin/com/homeapp/features/payments/WalletTransferForm.kt",
       "shared/src/jvmTest/kotlin/com/homeapp/WalletAmountTest.kt"
     ]
+  },
+  {
+    "versionCode": 39,
+    "versionName": "1.0.0-live.20261215.39",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T19:01:31.632Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "5e8a9a8e3bffe8398b5e4b2be62fb03cbdc42b09",
+    "dirty": true,
+    "notes": "Restore original Payments layout, complete feature catalogue, Wallet and rewards screens; retain Add money, Send money and history subpage fixes",
+    "apk": "apk/archive/2026-12-15-build-39-live/Hive-live-2026-12-15-build-39.apk",
+    "sha256": "c8395b02a28855b90455874aeb93b39b8e83128c7aebaf5be5f6409e1b8024fd",
+    "sourcePatch": "apk/archive/2026-12-15-build-39-live/source.patch",
+    "untrackedSourceFiles": []
   }
 ]

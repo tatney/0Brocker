@@ -70,7 +70,7 @@ fun StitchHeader(onMenu: () -> Unit, onChat: () -> Unit, onWallet: () -> Unit) {
                 IconButton(onClick = onChat) {
                     Icon(IconChat, "Messages", Modifier.size(20.dp), tint = ink)
                 }
-                IconButton(onClick = onWallet, modifier = Modifier.semantics { contentDescription = "Payments and wallet" }) {
+                IconButton(onClick = onWallet, modifier = Modifier.semantics { contentDescription = "Wallet and rewards" }) {
                     StitchIcon(IconWallet, ink, MaterialTheme.colorScheme.secondaryContainer, 34)
                 }
             }

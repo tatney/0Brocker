@@ -27,7 +27,7 @@ fun TransactionsScreen(onBack: () -> Unit,
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 LazyColumn(Modifier.widthIn(max = 680.dp).fillMaxWidth(), contentPadding = PaddingValues(20.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    item { PaymentHeading("Payment history", onBack) }
+                    item { PaymentPageHeading("Payment history", onBack) }
                     item {
                         Text("Your recorded wallet activity", color = AccountPalette.Muted)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -30,7 +30,7 @@ internal fun WalletTransferForm(
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 Column(Modifier.widthIn(max = 680.dp).fillMaxWidth().imePadding()
                     .verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                    PaymentHeading(title, onBack)
+                    PaymentPageHeading(title, onBack)
                     if (done) {
                         PaymentPanel {
                             Text("Demo transaction recorded", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)

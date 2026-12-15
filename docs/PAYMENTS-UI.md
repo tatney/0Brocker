@@ -1,3 +1,15 @@
+# Payments UI correction - 2026-12-15
+
+The user requested restoration of the Payments layout and feature catalogue from build 36. Build 38's replacement Payments hub was an incorrect scope change and is superseded by this correction.
+
+Restored the original Payments storefront, transfer tiles, expense and utility sections, benefits, reviews and FAQs. Restored the original Wallet/Hive Cash and rewards screens, header/menu wallet shortcuts, and blue payment section theme. These seven implementations match commit f405127 (only a trailing blank line was normalized); no feature tile has been removed or reclassified.
+
+Retained the requested Add money, Send money and Payment history subpage improvements, exact whole-UGX validation, and guards preventing simulated transactions in live mode. Existing feature-availability dialogs remain in place. Restoring a feature entry does not connect its payment provider or activate real money collection.
+
+Validation: build 39 (1.0.0-live.20261215.39) compiled and installed on the connected Samsung SM-A805F with app data preserved. JVM suite: 183 tests, zero failures, one skipped. Source comparison verified all seven restored implementations against f405127. On-phone checks verified the original storefront and Wallet link, Hive Cash, Gift Cards and My Rewards tabs. Local screenshots: .scratch/payments-restored-39. Patch whitespace and secret preflight checks passed.
+
+## Superseded build 38 notes
+
 # Payments interface - 2026-12-15
 
 Payments is the parent hub, with Wallet, Add money, Send money, Payment history and an explicitly unavailable rent entry. Legacy wallet shortcuts open this same parent. Removed unconnected UPI, bank, utility, tuition, QR, request-money and reward-voucher tiles rather than presenting inert controls or routing bills into simulated transfers.
