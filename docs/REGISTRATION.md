@@ -29,3 +29,6 @@ Delivery test, 15 December: one user-authorized email with subject `Hive email d
 
 
 Sender update, 15 December: Hive <hiveapp.ug@gmail.com> was visibly Verified in Brevo and configured as the Supabase sender. SMTP configuration readback passed. Delivery from this new sender has not yet been tested.
+
+
+App SMTP handoff, 15 December: live build 28 was installed over build 24 on Samsung SM-A805F, preserving app data. Package manager confirmed version 1.0.0-live.20261215.28. Signup opens with first/last names, username, birth date, sex and preferred areas visible. Supabase readback confirms Brevo SMTP, six-digit OTP and code email template. Real signup, inbox code receipt and successful verification remain pending user entry.

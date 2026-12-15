@@ -17,5 +17,13 @@
   "senderEmail": "hiveapp.ug@gmail.com",
   "senderVerifiedInBrevo": true,
   "senderUpdatedAt": "2026-12-15T14:36:13.620Z",
-  "newSenderDeliveryVerified": false
+  "newSenderDeliveryVerified": false,
+  "android": {
+    "versionCode": 28,
+    "versionName": "1.0.0-live.20261215.28",
+    "applicationId": "com.homeapp",
+    "installedOnSamsung": true,
+    "signupFormOpened": true,
+    "realSignupCodeAcceptance": "pending_user_entry"
+  }
 }

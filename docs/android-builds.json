@@ -887,5 +887,24 @@
       "shared/src/jvmTest/kotlin/com/homeapp/RegistrationDetailsTest.kt",
       "supabase/migrations/20261215000000_registration_profiles.sql"
     ]
+  },
+  {
+    "versionCode": 28,
+    "versionName": "1.0.0-live.20261215.28",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T14:37:58.853Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "8c06fd923984dfcb7315be84b71914b63646f51e",
+    "dirty": true,
+    "notes": "Expanded signup and six-digit email verification with configured Brevo SMTP and verified Hive sender",
+    "apk": "apk/archive/2026-12-15-build-28-live/Hive-live-2026-12-15-build-28.apk",
+    "sha256": "cfc2f031e4a184ca4e881fa3518404a04897c7e0b8c2985cca05a1ca5d363038",
+    "sourcePatch": "apk/archive/2026-12-15-build-28-live/source.patch",
+    "untrackedSourceFiles": [
+      "docs/HIVE-SENDER-DELIVERY-TEST.json"
+    ]
   }
 ]
