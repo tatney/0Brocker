@@ -27,6 +27,9 @@ import com.homeapp.features.auth.AuthFlow
 import com.homeapp.features.chat.ChatThreadScreen
 import com.homeapp.features.payments.PaymentsHubScreen
 import com.homeapp.features.payments.AddMoneyScreen
+import com.homeapp.features.payments.PayProviderScreen
+import com.homeapp.features.payments.RentPaymentScreen
+import com.homeapp.features.payments.WithdrawMoneyScreen
 import com.homeapp.features.payments.SendMoneyScreen
 import com.homeapp.features.payments.TransactionsScreen
 import com.homeapp.features.property.PropertyDetailScreen
@@ -91,6 +94,9 @@ fun AppNavHost() {
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route.orEmpty().lowercase()
     val section = when {
+        // Payment forms supply their own theme. Keep the shell's NavHost mounted so Back
+        // restores the originating Payments or Property tab and its scroll position.
+        route.startsWith("${Routes.PAYMENTS_HUB}/") -> AppSection.BRAND
         route.contains("property") || route.contains("saved") -> AppSection.PROPERTY
         route.contains("payment") || route.contains("money") || route.contains("transaction") -> AppSection.PAYMENTS
         route.contains("chat") || route.contains("call") || route.contains("service") || route.contains("provider") || route.contains("booking") || route.contains("tracking") -> AppSection.SERVICES
@@ -141,6 +147,9 @@ fun AppNavHost() {
                 onBookNow = { serviceId -> navigateAccount(Routes.requestService(serviceId),"book a service") },
                 onPayments = { navigateAccount(Routes.PAYMENTS_HUB,"manage payments") },
                 onAddMoney = { navigateAccount(Routes.ADD_MONEY,"add money") },
+                onWithdraw = { navigateAccount(Routes.WITHDRAW, "withdraw money") },
+                onPayProvider = { navigateAccount(Routes.PAY_PROVIDER, "pay a service provider") },
+                onRentPayment = { navigateAccount(Routes.RENT_PAYMENT, "pay rent") },
                 onSendMoney = { navigateAccount(Routes.SEND_MONEY,"send money") },
                 onViewAllTransactions = { navigateAccount(Routes.TRANSACTIONS,"view your transactions") },
                 onHomeServices = { navController.navigate(Routes.HOME_SERVICES_MAP_ALL) },
@@ -222,6 +231,18 @@ fun AppNavHost() {
                 onBack = { navController.navigateUp() },
                 onDone = { navController.popBackStack(Routes.MAIN, inclusive = false) },
             )
+        }
+        composable(Routes.WITHDRAW) {
+            WithdrawMoneyScreen(
+                onBack = { navController.navigateUp() },
+                onAddMoney = { navigateAccount(Routes.ADD_MONEY, "add money") },
+            )
+        }
+        composable(Routes.PAY_PROVIDER) {
+            PayProviderScreen(onBack = { navController.navigateUp() })
+        }
+        composable(Routes.RENT_PAYMENT) {
+            RentPaymentScreen(onBack = { navController.navigateUp() })
         }
         composable(Routes.SEND_MONEY) {
             SendMoneyScreen(

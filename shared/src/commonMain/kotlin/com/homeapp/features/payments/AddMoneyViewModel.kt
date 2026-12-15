@@ -1,12 +1,10 @@
 ﻿package com.homeapp.features.payments
 
-import com.homeapp.core.time.currentTimeEpochSeconds
-
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.homeapp.data.AppContainer
 import com.homeapp.data.model.WalletAccount
-import com.homeapp.data.model.WalletTransaction
+import com.homeapp.data.repository.PreviewLine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +17,7 @@ val quickAmountsPaise: List<Long> = listOf(1000000L, 2000000L, 5000000L, 1000000
 
 data class AddMoneyUiState(
     val amountPaise: Long = 0L,
+    val line: PreviewLine = PreviewLine.LINE_1001,
     val isBusy: Boolean = false,
     val error: String? = null,
     val isDone: Boolean = false,
@@ -40,7 +39,7 @@ class AddMoneyViewModel : ViewModel() {
     private val _ui = MutableStateFlow(AddMoneyUiState())
     val ui: StateFlow<AddMoneyUiState> = _ui.asStateFlow()
 
-    fun selectAmount(paise: Long) = _ui.update { it.copy(amountPaise = paise, error = null) }
+    fun selectLine(line: PreviewLine) = _ui.update { it.copy(line = line, error = null) }
     fun onAmountChange(rupeesText: String) {
         val amount = walletAmountMinorUnits(rupeesText)
         _ui.update { it.copy(amountPaise = amount ?: 0L,
@@ -64,7 +63,7 @@ class AddMoneyViewModel : ViewModel() {
         }
         _ui.update { it.copy(isBusy = true, error = null) }
         viewModelScope.launch {
-            runCatching {repo.recordPreviewTransfer(current.id,state.amountPaise,true,"Added to Hive Cash","Preview top-up")}
+            runCatching { repo.depositPreview(current.id, state.amountPaise, state.line) }
               .onFailure {failure -> _ui.update{it.copy(isBusy=false,error=failure.message?:"Transfer failed")};return@launch}
             _ui.update { it.copy(isBusy = false, isDone = true) }
         }

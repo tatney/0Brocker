@@ -124,6 +124,7 @@ internal class AuthRepositoryImpl(
             val id=user.id
             queries.removeUserFeedback(id);queries.removeUserFeedbackEvents(id);queries.removeUserReviews(id)
             queries.removeUserBookingPhotos(id);queries.removeUserQuotes(id);queries.removeUserBookings(id)
+            queries.removeUserPreviewDeposits(id)
             queries.removeUserWalletTransactions(id);queries.removeUserWallets(id);queries.removeUserServiceBookings(id)
             queries.removeUserNotes(id);queries.removeUserSearches(id);queries.removeUserWorkspace(id)
             queries.removeUserBusiness(id);queries.removeUserManagement(id);queries.removeUserPlanInterest(id)

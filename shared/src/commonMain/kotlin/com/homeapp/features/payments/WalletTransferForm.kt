@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import com.homeapp.core.theme.*
 import com.homeapp.data.model.WalletAccount
 import com.homeapp.data.model.formatUgx
+import com.homeapp.data.repository.PreviewLine
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -23,6 +24,7 @@ internal fun WalletTransferForm(
     amount: Long, recipient: String = "", busy: Boolean, done: Boolean, error: String?, canSubmit: Boolean,
     onAmount: (String) -> Unit, onRecipient: (String) -> Unit = {},
     onSubmit: () -> Unit, onBack: () -> Unit, onDone: () -> Unit,
+    depositLine: PreviewLine? = null, onDepositLine: (PreviewLine) -> Unit = {},
 ) {
     val title = if (sending) "Send money" else "Add money"
     HiveBrandTheme {
@@ -45,6 +47,21 @@ internal fun WalletTransferForm(
                                 style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                         }
                         PaymentNotice(preview)
+                        if (!sending) {
+                            PaymentPanel {
+                                Text("Deposit line", fontWeight = FontWeight.Bold)
+                                if (preview) {
+                                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        PreviewLine.entries.forEach { line ->
+                                            FilterChip(selected = line == depositLine, onClick = { onDepositLine(line) },
+                                                enabled = !busy, label = { Text(line.label) })
+                                        }
+                                    }
+                                }
+                                Text("You can only withdraw the unspent amount to the mobile money line you deposited from.",
+                                    color = AccountPalette.Muted, style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
                         PaymentPanel {
                             Text(if (sending) "Transfer details" else "Choose an amount", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                             if (sending) {

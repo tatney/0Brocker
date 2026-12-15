@@ -1,0 +1,6 @@
+CREATE TABLE preview_deposits (
+    transaction_id INTEGER NOT NULL PRIMARY KEY,
+    account_id INTEGER NOT NULL,
+    line_key TEXT NOT NULL,
+    remaining_paise INTEGER NOT NULL CHECK (remaining_paise >= 0)
+);

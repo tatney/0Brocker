@@ -99,6 +99,13 @@ CREATE TABLE wallet_transactions (
     created_at_epoch INTEGER NOT NULL
 );
 
+CREATE TABLE preview_deposits (
+    transaction_id INTEGER NOT NULL PRIMARY KEY,
+    account_id INTEGER NOT NULL,
+    line_key TEXT NOT NULL,
+    remaining_paise INTEGER NOT NULL CHECK (remaining_paise >= 0)
+);
+
 -- ===== users =====
 selectAllUsers:
 SELECT * FROM users;
@@ -226,6 +233,26 @@ INSERT INTO service_bookings(id, user_id, professional_id, service_name, status,
 VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- ===== wallet =====
+insertPreviewDeposit:
+INSERT INTO preview_deposits(transaction_id, account_id, line_key, remaining_paise) VALUES (?, ?, ?, ?);
+
+unspentPreviewDeposits:
+SELECT * FROM preview_deposits
+WHERE account_id = ? AND remaining_paise > 0
+ORDER BY transaction_id;
+
+activePreviewDeposits:
+SELECT * FROM preview_deposits
+WHERE account_id = (SELECT id FROM wallet_accounts WHERE user_id =
+    (SELECT user_id FROM auth_sessions WHERE is_onboarded = 1 LIMIT 1) LIMIT 1)
+AND remaining_paise > 0 ORDER BY transaction_id;
+
+setPreviewDepositRemaining:
+UPDATE preview_deposits SET remaining_paise = ? WHERE transaction_id = ?;
+
+removeUserPreviewDeposits:
+DELETE FROM preview_deposits WHERE account_id IN (SELECT id FROM wallet_accounts WHERE user_id = ?);
+
 selectPrimaryAccount:
 SELECT * FROM wallet_accounts WHERE user_id=(SELECT user_id FROM auth_sessions WHERE is_onboarded=1 LIMIT 1) LIMIT 1;
 

@@ -38,10 +38,14 @@ private val PayInk = ServicesBrand.Primary
 private val PayPale = ServicesBrand.Soft
 private val PayTeal = ServicesBrand.Primary
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PaymentsStorefrontScreen(
     modifier: Modifier = Modifier,
     onAddMoney: () -> Unit = {},
+    onWithdraw: () -> Unit = {},
+    onPayProvider: () -> Unit = {},
+    onRentPayment: () -> Unit = {},
     onSendMoney: () -> Unit = {},
     onViewAll: () -> Unit = {},
     onHome: () -> Unit = {},
@@ -63,7 +67,7 @@ fun PaymentsStorefrontScreen(
     var information by rememberSaveable { mutableStateOf<String?>(null) }
     val expense: (String) -> Unit = { information = it }
     if (information != null) {
-        val unsupported = information in listOf("UPI Payments", "Bank Account Payments", "Instacash")
+        val unsupported = information in listOf("Bank Account Payments", "Instacash")
         AlertDialog(onDismissRequest = { information = null }, title = { Text(information!!) },
             text = { Text(if (unsupported) "${information!!} is not connected in this test build. Contact our team for more information." else "You can explore a transfer using the test wallet. Bill-provider payments are not connected yet, and no real money is moved.") },
             confirmButton = { TextButton(onClick = { information = null; if (unsupported) onChat() else onSendMoney() }) { Text(if (unsupported) "Contact team" else "Open test wallet transfer") } },
@@ -90,7 +94,7 @@ fun PaymentsStorefrontScreen(
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         PaymentTransferTile("to Contact", Res.drawable.payment_contact, Modifier.weight(1f), onSendMoney)
-                        PaymentTransferTile("to UPI", Res.drawable.payment_bill, Modifier.weight(1f)) { expense("UPI Payments") }
+                        PaymentTransferTile("Pay Provider", Res.drawable.store_handyman, Modifier.weight(1f), onPayProvider)
                         PaymentTransferTile("to Bank Account", Res.drawable.payment_bank, Modifier.weight(1f)) { expense("Bank Account Payments") }
                     }
                 }
@@ -102,7 +106,19 @@ fun PaymentsStorefrontScreen(
                         Text(if (viewModel.previewTransfers) "Available test balance" else "Hive Cash balance", fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray)
                         Text(state.account?.formatBalance() ?: "UGX 0", Modifier.padding(top = 6.dp), color = PayNavy, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
                         Text(if (viewModel.previewTransfers) "Sample wallet activity is stored on this device. No real money is moved." else "Live money transfers and reward redemption are not connected yet.", Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray)
-                        Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { Button(onClick = onSendMoney, colors = ButtonDefaults.buttonColors(containerColor = PayBlue)) { Text("Send", fontSize = 12.sp, lineHeight = 17.sp) }; OutlinedButton(onClick = onAddMoney) { Text("Add Money", fontSize = 12.sp, lineHeight = 17.sp) } }
+                        FlowRow(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val padding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                            Button(onClick = onSendMoney, contentPadding = padding,
+                                colors = ButtonDefaults.buttonColors(containerColor = PayBlue)) {
+                                Text("Send", fontSize = 12.sp, lineHeight = 17.sp)
+                            }
+                            OutlinedButton(onClick = onAddMoney, contentPadding = padding) {
+                                Text("Add Money", fontSize = 12.sp, lineHeight = 17.sp)
+                            }
+                            OutlinedButton(onClick = onWithdraw, contentPadding = padding) {
+                                Text("Withdraw", fontSize = 12.sp, lineHeight = 17.sp)
+                            }
+                        }
                     }
                 }
                 PaymentHeading("Recent Payments", "View All", onViewAll)
@@ -114,7 +130,7 @@ fun PaymentsStorefrontScreen(
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PaymentExpenseTile("Tuition Fee", "Explore payment", Res.drawable.payment_tuition, Modifier.weight(1f).height(147.dp), true) { expense("Tuition Fee") }
                     Column(Modifier.weight(1.5f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PaymentExpenseTile("Rent Payment", "Explore payment", Res.drawable.payment_house, Modifier.fillMaxWidth().height(68.dp)) { expense("Rent Payment") }
+                        PaymentExpenseTile("Rent Payment", "For you or another", Res.drawable.payment_house, Modifier.fillMaxWidth().height(68.dp), onClick = onRentPayment)
                         PaymentExpenseTile("Utility Bills", "View bill options", Res.drawable.payment_bill, Modifier.fillMaxWidth().height(68.dp)) { expense("Utility Bills") }
                     }
                 }
@@ -183,7 +199,8 @@ fun PaymentsStorefrontScreen(
                     "What are the fees or charges?" to "No real service fee is charged by the sample wallet. Fees for future connected payment services are not configured yet.",
                     "How do I make my tuition fee payment?" to "Open Tuition Fee to explore the test wallet transfer. Payments to a school or bill provider are not connected yet.",
                     "How do I earn cashback or rewards?" to "Cashback and reward programmes are not available in this test build.",
-                    "How do I see my payment history?" to "Select My Payments in the bottom bar to view your wallet transactions."
+                    "How do I withdraw money?" to "Choose Withdraw next to Add Money. Only the line used for a confirmed deposit can receive the remaining funds from that deposit. Live withdrawals are not available yet.",
+                    "How do I see my payment history?" to "Select Payment history at the top of Payments to view your wallet transactions."
                 ).forEach { (question, answer) -> PaymentFaq(question, answer) }
             }
         }
@@ -198,7 +215,10 @@ private fun PaymentTopTab(title: String, icon: ImageVector, selected: Boolean, m
 @Composable
 private fun PaymentTransferTile(title: String, art: DrawableResource, modifier: Modifier, onClick: () -> Unit) {
     Surface(onClick = onClick, modifier = modifier.heightIn(min=104.dp), shape = RoundedCornerShape(20.dp), color = com.homeapp.core.theme.UiPalette.Surface, shadowElevation = 2.dp) {
-        Column(Modifier.padding(7.dp).background(Color.White, RoundedCornerShape(15.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { if (title == "to UPI") Icon(IconSend, null, Modifier.size(25.dp), tint = PayTeal) else Image(painterResource(art), null, Modifier.size(32.dp), contentScale = ContentScale.Fit); Text(title, Modifier.padding(top = 6.dp), fontSize = 12.sp, lineHeight = 17.sp, textAlign = TextAlign.Center, color = PayInk) }
+        Column(Modifier.padding(7.dp).background(Color.White, RoundedCornerShape(15.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Image(painterResource(art), null, Modifier.size(32.dp), contentScale = ContentScale.Fit)
+            Text(title, Modifier.padding(top = 6.dp), fontSize = 12.sp, lineHeight = 17.sp, textAlign = TextAlign.Center, color = PayInk)
+        }
     }
 }
 

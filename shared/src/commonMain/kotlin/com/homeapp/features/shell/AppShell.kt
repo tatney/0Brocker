@@ -74,6 +74,9 @@ fun AppShell(
     onMyBookings: () -> Unit = {},
     onPayments: () -> Unit = {},
     onAddMoney: () -> Unit = {},
+    onWithdraw: () -> Unit = {},
+    onPayProvider: () -> Unit = {},
+    onRentPayment: () -> Unit = {},
     onSendMoney: () -> Unit = {},
     onViewAllTransactions: () -> Unit = {},
     onHomeServices: () -> Unit = {},
@@ -189,6 +192,7 @@ fun AppShell(
                     ShellTab.PROPERTY -> PropertyHubScreen(
                         onHome = { selectTab(ShellTab.HOME) },
                         onPayments = { selectTab(ShellTab.PAYMENTS) },
+                        onRentPayment = onRentPayment,
                         onChat = { selectTab(ShellTab.CHAT) },
                         onProfile = { selectTab(ShellTab.PROFILE) },
                         onActivity = { selectTab(ShellTab.ACTIVITY) },
@@ -226,6 +230,9 @@ fun AppShell(
                         onProfile = { selectTab(ShellTab.PROFILE) },
                         onSaved = onSavedClick,
                         onAddMoney = onAddMoney,
+                        onWithdraw = onWithdraw,
+                        onPayProvider = onPayProvider,
+                        onRentPayment = onRentPayment,
                         onSendMoney = onSendMoney,
                         onViewAll = onViewAllTransactions,
                     )

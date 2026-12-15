@@ -1138,5 +1138,109 @@
     "untrackedSourceFiles": [
       "shared/src/commonMain/kotlin/com/homeapp/features/payments/PaymentsRewardsSection.kt"
     ]
+  },
+  {
+    "versionCode": 41,
+    "versionName": "1.0.0-live.20261215.41",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T19:57:23.914Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "daa31657d37751781bee46a18d696627a70ba764",
+    "dirty": true,
+    "notes": "Keep Payments layout. Add Withdraw beside Add Money, verified provider search and Rent Payment for self or another tenant. Live transfers stay off. Preview withdrawals use only unspent deposits from the selected line.",
+    "apk": "apk/archive/2026-12-15-build-41-live/Hive-live-2026-12-15-build-41.apk",
+    "sha256": "67350819e9d1c2adb6d436ea63b4d1676f4e350ef2908f06482bdc970906053f",
+    "sourcePatch": "apk/archive/2026-12-15-build-41-live/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/PayProviderScreen.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/RentDraft.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/RentPaymentScreen.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/WithdrawMoneyScreen.kt",
+      "shared/src/commonMain/sqldelight/com/homeapp/db/14.sqm",
+      "shared/src/jvmTest/kotlin/com/homeapp/PayProviderTest.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/RentDraftTest.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/WithdrawalTest.kt"
+    ]
+  },
+  {
+    "versionCode": 42,
+    "versionName": "1.0.0-preview.20261215.42",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T19:58:34.064Z",
+    "channel": "preview",
+    "buildType": "debug",
+    "applicationId": "com.homeapp.preview",
+    "commit": "daa31657d37751781bee46a18d696627a70ba764",
+    "dirty": true,
+    "notes": "Offline test wallet. Try Add Money from two synthetic mobile lines and withdraw up to each line’s remaining deposits. Includes Pay Provider and Rent Payment review screens.",
+    "apk": "apk/archive/2026-12-15-build-42-preview/Hive-preview-2026-12-15-build-42.apk",
+    "sha256": "ca9218d0fbcfe84afa6d85d7a57132088e90ca60dbc06cd701e1229ea93dccc1",
+    "sourcePatch": "apk/archive/2026-12-15-build-42-preview/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/PayProviderScreen.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/RentDraft.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/RentPaymentScreen.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/WithdrawMoneyScreen.kt",
+      "shared/src/commonMain/sqldelight/com/homeapp/db/14.sqm",
+      "shared/src/jvmTest/kotlin/com/homeapp/PayProviderTest.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/RentDraftTest.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/WithdrawalTest.kt"
+    ]
+  },
+  {
+    "versionCode": 43,
+    "versionName": "1.0.0-preview.20261215.43",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T20:07:24.964Z",
+    "channel": "preview",
+    "buildType": "debug",
+    "applicationId": "com.homeapp.preview",
+    "commit": "daa31657d37751781bee46a18d696627a70ba764",
+    "dirty": true,
+    "notes": "Keep the originating Payments or Property tab when returning from a payment form. Includes deposit-line limits, Pay Provider and Pay for another.",
+    "apk": "apk/archive/2026-12-15-build-43-preview/Hive-preview-2026-12-15-build-43.apk",
+    "sha256": "8a7d529426c92f035bd4e3a5a24a95b6cefc67861bbce03ce2d44ba94c5fcbb1",
+    "sourcePatch": "apk/archive/2026-12-15-build-43-preview/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/PayProviderScreen.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/RentDraft.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/RentPaymentScreen.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/WithdrawMoneyScreen.kt",
+      "shared/src/commonMain/sqldelight/com/homeapp/db/14.sqm",
+      "shared/src/jvmTest/kotlin/com/homeapp/PayProviderTest.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/RentDraftTest.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/WithdrawalTest.kt"
+    ]
+  },
+  {
+    "versionCode": 44,
+    "versionName": "1.0.0-live.20261215.44",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T20:09:27.347Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "daa31657d37751781bee46a18d696627a70ba764",
+    "dirty": true,
+    "notes": "Payments now keeps the current tab on return. Withdraw beside Add Money, Pay Provider and Pay for another rent review. Live money movement stays disabled.",
+    "apk": "apk/archive/2026-12-15-build-44-live/Hive-live-2026-12-15-build-44.apk",
+    "sha256": "1e6128e0a53bb39bfdd3ce3d5916b295d3551b54e26d01c6d961beef2d0e0721",
+    "sourcePatch": "apk/archive/2026-12-15-build-44-live/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/PayProviderScreen.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/RentDraft.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/RentPaymentScreen.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/WithdrawMoneyScreen.kt",
+      "shared/src/commonMain/sqldelight/com/homeapp/db/14.sqm",
+      "shared/src/jvmTest/kotlin/com/homeapp/PayProviderTest.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/RentDraftTest.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/WithdrawalTest.kt"
+    ]
   }
 ]

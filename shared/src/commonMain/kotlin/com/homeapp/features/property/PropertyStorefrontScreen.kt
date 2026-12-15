@@ -66,6 +66,7 @@ fun PropertyHubScreen(
     onPackersMovers: () -> Unit = {},
     onHome: () -> Unit = {},
     onPayments: () -> Unit = {},
+    onRentPayment: () -> Unit = onPayments,
     onChat: () -> Unit = {},
     onProfile: () -> Unit = {},
     onActivity: () -> Unit = {},
@@ -197,7 +198,7 @@ fun PropertyHubScreen(
             item {
                 PropertySection("One place for home payments", "See all", onPayments) {
                     Row(Modifier.fillMaxWidth().height(218.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        PropertyPaymentTile("Rent payment", "Manage your home payments", ServicesBrand.Soft, Res.drawable.payment_house, Modifier.weight(.43f).fillMaxHeight(), onPayments)
+                        PropertyPaymentTile("Rent payment", "Manage your home payments", ServicesBrand.Soft, Res.drawable.payment_house, Modifier.weight(.43f).fillMaxHeight(), onRentPayment)
                         Column(Modifier.weight(.57f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             PropertyPaymentTile("Maintenance & fees", "Keep your expenses together", ServicesBrand.Soft, Res.drawable.payment_bank, Modifier.weight(1f), onPayments)
                             PropertyPaymentTile("Utility bills", "Explore payment options", ServicesBrand.Soft, Res.drawable.payment_bill, Modifier.weight(1f), onPayments)
@@ -208,7 +209,10 @@ fun PropertyHubScreen(
             item {
                 PropertyFeature("Property management services", "Discuss inspections, tenant placement and care for your property.", Res.drawable.property_house_key) { information = "Property management services" }
                 PropertySection("Financial services") {
-                    PropertyIconRow(listOf("Rent\npayment" to IconHome, "Utility\nbills" to IconCreditCard, "Maintenance" to IconWrench, "Fees" to IconWallet)) { onPayments() }
+                    val rent = "Rent\npayment"
+                    PropertyIconRow(listOf(rent to IconHome, "Utility\nbills" to IconCreditCard, "Maintenance" to IconWrench, "Fees" to IconWallet)) {
+                        if (it == rent) onRentPayment() else onPayments()
+                    }
                 }
             }
             item {

@@ -76,4 +76,4 @@ Record separate immutable references for payer account, beneficiary tenant, tena
 
 Receipts should distinguish Paid by from Rent credited to and be scoped appropriately for the payer, beneficiary tenant and authorized landlord. Test both A-to-B and B-to-A, role changes, unrelated account isolation, expired/revoked requests, tampered tenant/landlord references, duplicate confirmations, failures and reversals.
 
-Status: design recorded; public Hive IDs, tenancy references, payment requests and live rent collection are not implemented or enabled. Dependencies remain RENT-01 and RENT-02. The current UI makes rent availability explicit and does not treat a demo wallet transfer as rent payment.
+The Rent Payment screen now offers My rent and Pay for another. The latter collects distinct Tenant ID and Landlord ID values together with a rent month and whole UGX amount. Review separates the payer from the tenant and marks all references as unverified. These details stay on the device. Public Hive IDs, authorized tenancy matching, payment requests and live rent collection still depend on RENT-01 and RENT-02.

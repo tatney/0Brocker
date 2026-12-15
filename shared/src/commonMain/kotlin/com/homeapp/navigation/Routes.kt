@@ -22,6 +22,9 @@ object Routes {
 
     const val PAYMENTS_HUB = "payments"
     const val ADD_MONEY = "payments/add-money"
+    const val WITHDRAW = "payments/withdraw"
+    const val PAY_PROVIDER = "payments/pay-provider"
+    const val RENT_PAYMENT = "payments/rent"
     const val SEND_MONEY = "payments/send-money"
     const val TRANSACTIONS = "payments/transactions"
 
