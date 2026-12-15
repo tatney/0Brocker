@@ -1,0 +1,73 @@
+{
+  "project": "snvplaeaoxmuimtpxxpn",
+  "releasedAt": "2026-12-15T11:39:59.809Z",
+  "migrations": [
+    {
+      "file": "20261205000000_privacy_controls.sql",
+      "sha256": "707cf9dc81e1422523b8c94b1862b3faffe8966d6f3e9112a17d9ac03ccb7b3b"
+    },
+    {
+      "file": "20261210002000_account_settings.sql",
+      "sha256": "c616336ee2fbede3529ab6b9400a6b3fde9de0c06149ce11b22f237c1d5d7235"
+    },
+    {
+      "file": "20261210003000_personal_profiles.sql",
+      "sha256": "cd2f83036943e4a97352eed45a4cd10328238259bf8af2edb9609679c20dcf1e"
+    }
+  ],
+  "endpoint": {
+    "slug": "account-profile",
+    "status": "ACTIVE",
+    "version": 1
+  },
+  "privateTables": [
+    {
+      "relname": "account_deletions",
+      "relrowsecurity": true
+    },
+    {
+      "relname": "account_identity_private",
+      "relrowsecurity": true
+    },
+    {
+      "relname": "account_personal_details",
+      "relrowsecurity": true
+    },
+    {
+      "relname": "account_profile_details",
+      "relrowsecurity": true
+    },
+    {
+      "relname": "data_subject_requests",
+      "relrowsecurity": true
+    },
+    {
+      "relname": "privacy_consent_events",
+      "relrowsecurity": true
+    },
+    {
+      "relname": "privacy_preferences",
+      "relrowsecurity": true
+    }
+  ],
+  "unauthorizedHttpStatuses": [
+    401,
+    401
+  ],
+  "limitations": [
+    "No real identity submitted or real account deleted",
+    "Privacy notice remains draft; optional consent stays disabled",
+    "Encrypted-chat migration not deployed",
+    "Device acceptance and complete privacy fulfilment remain outstanding"
+  ],
+  "hostedRoleChecks": [
+    "Own saved profile roundtrip",
+    "Cross-account profile isolation",
+    "Direct NIN read denied",
+    "Client deletion RPC denied",
+    "Draft marketing opt-in denied",
+    "Server deletion cleanup without chat schema",
+    "Erasure request queued",
+    "Transaction rolled back; synthetic Auth users absent"
+  ]
+}

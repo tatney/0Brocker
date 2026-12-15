@@ -39,5 +39,9 @@ test('account SQL keeps NIN private, profile changes owner-scoped, and deletion 
   assert.equal((await q('select count(*) n from account_identity_private where user_id=$1',[alice])).rows[0].n,0);
   assert.equal((await q('select full_name from users where auth_user_id=$1',[alice])).rows[0].full_name,'Deleted account');
   await user(alice);await assert.rejects(q('select my_account_details()'),/Sign in/);
+  // Production has not received the independent encrypted-chat migration.
+  await pg.exec("reset role;drop table chat_devices;select set_config('request.jwt.claim.role','service_role',false)");
+  await q('select finalize_account_deletion($1)',[bob]);
+  assert.equal((await q('select full_name from users where auth_user_id=$1',[bob])).rows[0].full_name,'Deleted account');
  } finally {await pg.close();}
 });

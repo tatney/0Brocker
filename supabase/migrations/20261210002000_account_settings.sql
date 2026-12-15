@@ -63,7 +63,10 @@ begin
  delete from account_profile_details where user_id=p_user;
  delete from arrival_invitations where owner_id=p_user;
  delete from arrival_routes where owner_id=p_user;
- update chat_devices set active=false where user_id=p_user;
+ -- Encryption rollout is independent; revoke devices only when that schema exists.
+ if to_regclass('public.chat_devices') is not null then
+  execute 'update public.chat_devices set active=false where user_id=$1' using p_user;
+ end if;
  update privacy_preferences set document_ai_consent=false,marketing_consent=false where user_id=p_user;
  perform queue_account_deletion(p_user);
  update account_deletions set completed_at=now() where user_id=p_user;

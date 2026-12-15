@@ -38,3 +38,11 @@ The Services-blue logo uses a centered white mark. Profile links directly to NIN
 Service requests can choose a saved destination or Use current location. A selected saved destination uses its stored coordinates even when the phone is elsewhere or GPS is unavailable. Invalid saved coordinates cannot silently fall back to the phone position. Tests cover these routing cases, field validation and account-scoped deletion. The full JVM suite passed: 169 passed, one skipped.
 
 Live persistence additionally requires supabase/migrations/20261210003000_personal_profiles.sql, alongside the account-settings migration/function. Both remain pending refreshed Supabase access.
+
+## Live backend update: 15 December 2026
+
+Deployed privacy-controls dependency `20261205000000` and account migrations `20261210002000` / `20261210003000` to the existing hosted project after a successful rollback-only schema rehearsal. The account-profile function is ACTIVE (version 1); the server-only identity encryption secret is configured. Account deletion now conditionally revokes chat devices when that independent schema exists. The encrypted-chat migration was not deployed.
+
+All seven account/privacy tables have RLS; anonymous and invalid-token function calls return 401. Hosted rollback-only role tests passed profile roundtrip/isolation, denied direct identity access and client deletion, blocked draft marketing opt-in, server cleanup without chat tables and erasure queue creation. Synthetic Auth users were confirmed absent after rollback. No real NIN was submitted or real account deleted.
+
+See [release evidence](SETTINGS-BACKEND-RELEASE.json). This supersedes earlier credential-blocked account deployment status. Device acceptance of live profile/photo/NIN/account closure remains outstanding. Privacy notice and operational fulfilment remain incomplete; verification-extract deployment/consent checks are separate pending work. No new APK was distributed.

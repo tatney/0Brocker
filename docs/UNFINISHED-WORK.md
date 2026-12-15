@@ -97,3 +97,11 @@ Current Android Settings/profile, saved destinations, service-map navigation, sh
 - Commit preflight checked 112 candidate files: no secret findings or oversized files. `git diff --check` passed.
 - This is a source/build checkpoint, not a new distributed APK or fresh device acceptance. The latest recorded live map acceptance is build 24; version counter 25 is Preview.
 - Settings/account migrations and account-profile deployment remain pending according to the release records; hosted deployment was not attempted in this checkpoint. Encryption/privacy rollout, real multi-role acceptance, map hosting readiness and production signing remain outstanding.
+
+## Live backend update: 15 December 2026
+
+Deployed privacy-controls dependency `20261205000000` and account migrations `20261210002000` / `20261210003000` to the existing hosted project after a successful rollback-only schema rehearsal. The account-profile function is ACTIVE (version 1); the server-only identity encryption secret is configured. Account deletion now conditionally revokes chat devices when that independent schema exists. The encrypted-chat migration was not deployed.
+
+All seven account/privacy tables have RLS; anonymous and invalid-token function calls return 401. Hosted rollback-only role tests passed profile roundtrip/isolation, denied direct identity access and client deletion, blocked draft marketing opt-in, server cleanup without chat tables and erasure queue creation. Synthetic Auth users were confirmed absent after rollback. No real NIN was submitted or real account deleted.
+
+See [release evidence](SETTINGS-BACKEND-RELEASE.json). This supersedes earlier credential-blocked account deployment status. Device acceptance of live profile/photo/NIN/account closure remains outstanding. Privacy notice and operational fulfilment remain incomplete; verification-extract deployment/consent checks are separate pending work. No new APK was distributed.
