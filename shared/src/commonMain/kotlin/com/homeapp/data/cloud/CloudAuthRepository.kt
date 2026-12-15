@@ -17,7 +17,8 @@ class CloudAuthRepository(private val db: HomeAppDatabase): AuthRepository {
     private suspend fun profile(): SignInResult {
         val p=SupabaseGateway.rpc("ensure_my_profile").jsonObject
         val id=1000000000000L+p.long("id")
-        val user=User(id,p.string("full_name"),p.string("phone"),p.string("email"),p.string("avatar_emoji","🙂"),p.bool("is_professional"))
+        val details=runCatching{SupabaseGateway.rpc("my_account_details",reportError=false).jsonObject}.getOrElse{if(it is kotlinx.coroutines.CancellationException)throw it;json()}
+        val user=accountProfilePresentation(User(id,p.string("full_name"),p.string("phone"),p.string("email"),p.string("avatar_emoji","🙂"),p.bool("is_professional")),details,SupabaseGateway::avatarUrl)
         val q=db.homeAppDatabaseQueries
         if(q.selectAllUsers().executeAsList().none {it.id==id}) q.insertUser(id,user.fullName,user.phone,user.email,user.avatarEmoji,0,"")
         else q.updateUserProfile(user.fullName,user.avatarEmoji,id)
@@ -44,6 +45,7 @@ class CloudAuthRepository(private val db: HomeAppDatabase): AuthRepository {
     override suspend fun completeOnboarding(fullName: String,avatarEmoji: String) {
         SupabaseGateway.rpc("update_my_profile",json("p_name" to fullName,"p_avatar" to avatarEmoji));profile()
     }
+    override suspend fun refreshProfile():Result<Unit> = runCatching{profile();Unit}
     override suspend fun updateProfile(name: String,phone: String): Result<Unit> = runCatching {
         SupabaseGateway.rpc("update_my_contact",json("p_name" to com.homeapp.features.profile.ProfileValidation.name(name),"p_phone" to com.homeapp.features.profile.ProfileValidation.phone(phone)));profile();Unit
     }
@@ -70,4 +72,11 @@ class CloudAuthRepository(private val db: HomeAppDatabase): AuthRepository {
     override suspend fun signOut() {
         try { runCatching {SupabaseGateway.logout()} } finally { SupabaseGateway.clear();state.value=AuthState.SignedOut }
     }
+}
+
+/** Never expose a private object path as an image URL. */
+internal suspend fun accountProfilePresentation(user:User,details:JsonObject,signPhoto:suspend (String)->String):User {
+ val path=details.string("photo_path")
+ val photo=if(path.isBlank()) "" else try {signPhoto(path)} catch(e:kotlinx.coroutines.CancellationException){throw e} catch(_:Exception){""}
+ return user.copy(photoUrl=photo,ninLast4=details.string("nin_last4"),identityStatus=details.string("identity_status","NOT_SUBMITTED"))
 }

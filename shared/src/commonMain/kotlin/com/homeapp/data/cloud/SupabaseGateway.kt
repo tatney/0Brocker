@@ -117,7 +117,7 @@ object SupabaseGateway {
     }
     suspend fun avatarUrl(path: String): String {
         require(path.startsWith((identity.value ?: error("Sign in first"))+"/") && !path.contains("..")) { "Invalid profile photo" }
-        val result=request("storage/v1/object/sign/profile-photos/"+path,HttpMethod.Post,json("expiresIn" to 3600)).jsonObject
+        val result=request("storage/v1/object/sign/profile-photos/"+path,HttpMethod.Post,json("expiresIn" to 3600),reportError=false).jsonObject
         return CloudRuntime.url+"/storage/v1"+result.string("signedURL",result.string("signedUrl"))
     }
     suspend fun removeAvatar(path: String) {

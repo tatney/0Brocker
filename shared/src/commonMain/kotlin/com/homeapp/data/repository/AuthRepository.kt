@@ -34,6 +34,7 @@ interface AuthRepository {
     /** Persists the finished onboarding details (name + avatar) for the session user. */
     suspend fun completeOnboarding(fullName: String, avatarEmoji: String)
 
+    suspend fun refreshProfile():Result<Unit> = Result.success(Unit)
     suspend fun updateProfile(name: String, phone: String): Result<Unit> = Result.failure(IllegalStateException("Profile editing is unavailable"))
     suspend fun updatePhoto(photo: com.homeapp.data.cloud.ServicePhoto?): Result<Unit> = Result.failure(IllegalStateException("Photo editing is unavailable"))
     suspend fun submitIdentity(nin: String): Result<Unit> = Result.failure(IllegalStateException("Identity submission is unavailable"))

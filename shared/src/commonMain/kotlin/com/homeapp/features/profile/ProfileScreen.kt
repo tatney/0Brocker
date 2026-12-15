@@ -32,6 +32,7 @@ fun ProfileScreen(onSignOut: ()->Unit,onBack: ()->Unit={},viewModel: ProfileView
     var identity by rememberSaveable { mutableStateOf(false) }
     if(identity){com.homeapp.features.settings.AccountSettingsScreen(onBack={identity=false},onVerification=onVerification,onDeleted=onSignOut);return}
     var personal by remember(user?.id){mutableStateOf(PersonalDetailsStore.local(user?.id?:0))}
+    LaunchedEffect(user?.id){if(user!=null)AppContainer.authRepository.refreshProfile()}
     var baseline by remember(user?.id){mutableStateOf(personal)}
     LaunchedEffect(user?.id){if(user!=null)runCatching{PersonalDetailsStore.load(user.id)}.onSuccess{personal=if(it.firstName.isBlank())it.copy(firstName=user.fullName.substringBefore(" "),lastName=user.fullName.substringAfter(" ",""),emailAddress=user.email.orEmpty()) else it;baseline=personal}}
     var editing by rememberSaveable(user?.id){mutableStateOf(false)}

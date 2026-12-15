@@ -963,5 +963,43 @@
     "untrackedSourceFiles": [
       "shared/src/jvmTest/kotlin/com/homeapp/VoiceReleaseGateTest.kt"
     ]
+  },
+  {
+    "versionCode": 32,
+    "versionName": "1.0.0-live.20261215.32",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T15:47:59.979Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "94516e1cbf18b6e2f0489ba5d9fda7e6360b36ce",
+    "dirty": true,
+    "notes": "Restore uploaded private profile picture and identity details on session refresh; renew photo access when opening Profile",
+    "apk": "apk/archive/2026-12-15-build-32-live/Hive-live-2026-12-15-build-32.apk",
+    "sha256": "65b27dadc96bd430a5928a4b679d3374644da0342468f475ac4444bf23d3f194",
+    "sourcePatch": "apk/archive/2026-12-15-build-32-live/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/jvmTest/kotlin/com/homeapp/CloudProfilePhotoTest.kt"
+    ]
+  },
+  {
+    "versionCode": 33,
+    "versionName": "1.0.0-live.20261215.33",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T15:57:37.454Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "94516e1cbf18b6e2f0489ba5d9fda7e6360b36ce",
+    "dirty": true,
+    "notes": "Connect live session refresh to private profile-photo URL and identity metadata loader",
+    "apk": "apk/archive/2026-12-15-build-33-live/Hive-live-2026-12-15-build-33.apk",
+    "sha256": "2cd0b62cccc044c75fe516acc7b4668ca1bd965bc9fbd7f3dd1d051c04cb4c7c",
+    "sourcePatch": "apk/archive/2026-12-15-build-33-live/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/jvmTest/kotlin/com/homeapp/CloudProfilePhotoTest.kt"
+    ]
   }
 ]
