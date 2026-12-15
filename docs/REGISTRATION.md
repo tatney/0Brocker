@@ -26,3 +26,6 @@ See [deployment evidence](REGISTRATION-RELEASE.json). Configuration reference: [
 Brevo SMTP is configured in Supabase using the verified sender and an SMTP key stored only in ignored local configuration and hosted secrets. Six-digit codes, one-hour expiry and code-only Hive confirmation/recovery templates are deployed and verified by configuration readback. Email confirmation remains mandatory. This supersedes the earlier free-plan template blocker. No delivery test email has been sent yet; inbox delivery and complete phone signup/code acceptance remain pending. The Gmail sender carries Brevo's freemail-domain deliverability recommendation. No paid plan was activated.
 
 Delivery test, 15 December: one user-authorized email with subject `Hive email delivery test` was accepted by Brevo SMTP over verified TLS. This establishes SMTP acceptance, not inbox delivery or end-to-end Supabase code verification. Inbox receipt confirmation remains pending. See EMAIL-DELIVERY-TEST.json.
+
+
+Sender update, 15 December: Hive <hiveapp.ug@gmail.com> was visibly Verified in Brevo and configured as the Supabase sender. SMTP configuration readback passed. Delivery from this new sender has not yet been tested.

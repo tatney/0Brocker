@@ -12,5 +12,10 @@
   "hostedProfileBootstrapPassed": true,
   "syntheticRecordsRolledBack": true,
   "emailDeliveryVerified": false,
-  "smtpProvider": "Brevo"
+  "smtpProvider": "Brevo",
+  "senderName": "Hive",
+  "senderEmail": "hiveapp.ug@gmail.com",
+  "senderVerifiedInBrevo": true,
+  "senderUpdatedAt": "2026-12-15T14:36:13.620Z",
+  "newSenderDeliveryVerified": false
 }
