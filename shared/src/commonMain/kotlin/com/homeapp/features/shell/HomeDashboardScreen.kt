@@ -34,7 +34,7 @@ fun HomeDashboardScreen(
     onSaved: () -> Unit, onArrival: () -> Unit = {}, onVerification: () -> Unit = {}, onWorkspace: () -> Unit = {},
 ) {
     Column(Modifier.fillMaxSize().background(StitchPage)) {
-        StitchHeader(LocalOpenStorefrontMenu.current, onChat, LocalOpenRewardsWallet.current)
+        StitchHeader(LocalOpenStorefrontMenu.current, onChat, LocalOpenPayments.current)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             AutoScrollPager(3, Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 2.dp)) { page ->
               Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {

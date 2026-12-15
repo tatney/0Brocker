@@ -53,7 +53,7 @@ fun StitchIcon(icon: ImageVector, color: Color, background: Color = color.copy(a
 }
 
 @Composable
-fun StitchHeader(onMenu: () -> Unit, onChat: () -> Unit, onWallet: () -> Unit) {
+fun StitchHeader(onMenu: () -> Unit, onChat: () -> Unit, onPayments: () -> Unit) {
     val ink = MaterialTheme.colorScheme.primary
     Surface(color = MaterialTheme.colorScheme.background) {
         Column {
@@ -70,8 +70,8 @@ fun StitchHeader(onMenu: () -> Unit, onChat: () -> Unit, onWallet: () -> Unit) {
                 IconButton(onClick = onChat) {
                     Icon(IconChat, "Messages", Modifier.size(20.dp), tint = ink)
                 }
-                IconButton(onClick = onWallet, modifier = Modifier.semantics { contentDescription = "Wallet and rewards" }) {
-                    StitchIcon(IconWallet, ink, MaterialTheme.colorScheme.secondaryContainer, 34)
+                IconButton(onClick = onPayments, modifier = Modifier.semantics { contentDescription = "Open Payments" }) {
+                    StitchIcon(IconCreditCard, ink, MaterialTheme.colorScheme.secondaryContainer, 34)
                 }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = .5.dp)

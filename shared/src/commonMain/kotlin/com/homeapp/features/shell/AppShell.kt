@@ -36,7 +36,6 @@ import com.homeapp.data.model.ServiceCategory
 
 import com.homeapp.features.resident.ResidentHubScreen
 import com.homeapp.features.chat.ChatListScreen
-import com.homeapp.features.payments.RewardsWalletScreen
 import com.homeapp.features.payments.PaymentsStorefrontScreen
 import com.homeapp.features.profile.ProfileScreen
 import com.homeapp.features.property.PropertyHubScreen
@@ -49,7 +48,6 @@ private enum class ShellTab(val label: String, val icon: ImageVector) {
     PROPERTY("Property", IconHome),
     SERVICES("Services", IconWrench),
     PAYMENTS("Payments", IconCreditCard),
-    WALLET("Wallet", IconCreditCard),
     RESIDENT("My home", IconHome),
     CHAT("Chat", IconChat),
     PROFILE("Profile", IconPerson),
@@ -104,7 +102,7 @@ fun AppShell(
     }
     val arrivalInvite by com.homeapp.features.arrival.ArrivalRuntime.incomingInvite.collectAsState()
     LaunchedEffect(arrivalInvite) {if(arrivalInvite!=null)tabName=ShellTab.ARRIVAL.name}
-    val tab = ShellTab.entries.firstOrNull { it.name == tabName } ?: ShellTab.HOME
+    val tab = if (tabName == "WALLET") ShellTab.PAYMENTS else ShellTab.entries.firstOrNull { it.name == tabName } ?: ShellTab.HOME
 
     // Back from any tab returns to Home rather than exiting the app.
     @OptIn(ExperimentalComposeUiApi::class)
@@ -126,7 +124,7 @@ fun AppShell(
             "verification" -> selectTab(ShellTab.VERIFICATION)
             "listings" -> selectTab(ShellTab.LISTINGS)
             "workspace" -> selectTab(ShellTab.WORKSPACES)
-            "wallet" -> selectTab(ShellTab.WALLET)
+            "wallet" -> selectTab(ShellTab.PAYMENTS)
             "orders" -> onMyBookings()
             "saved" -> onSavedClick()
             "transactions" -> onViewAllTransactions()
@@ -140,11 +138,11 @@ fun AppShell(
             "commercialPlans" -> {planPropertyType="Commercial";selectTab(ShellTab.PLANS)}
         }
     }) }
-    CompositionLocalProvider(LocalOpenStorefrontMenu provides { menuOpen = true }, LocalOpenRewardsWallet provides { selectTab(ShellTab.WALLET) }) {
+    CompositionLocalProvider(LocalOpenStorefrontMenu provides { menuOpen = true }, LocalOpenPayments provides { selectTab(ShellTab.PAYMENTS) }) {
     com.homeapp.core.theme.SectionTheme(when (tab) {
         ShellTab.PROPERTY, ShellTab.WORKSPACES, ShellTab.LISTINGS, ShellTab.ACTIVITY -> com.homeapp.core.theme.AppSection.PROPERTY
         ShellTab.SERVICES, ShellTab.CHAT -> com.homeapp.core.theme.AppSection.SERVICES
-        ShellTab.WALLET, ShellTab.PAYMENTS -> com.homeapp.core.theme.AppSection.PAYMENTS
+        ShellTab.PAYMENTS -> com.homeapp.core.theme.AppSection.PAYMENTS
         else -> com.homeapp.core.theme.AppSection.BRAND
     }) {
     Scaffold(
@@ -221,8 +219,6 @@ fun AppShell(
                     )
 
                     ShellTab.PAYMENTS -> PaymentsStorefrontScreen(
-                        onCash = {selectTab(ShellTab.WALLET)},
-                        onPaymentsPage = {selectTab(ShellTab.PAYMENTS)},
                         onHome = { selectTab(ShellTab.HOME) },
                         onProperty = { selectTab(ShellTab.PROPERTY) },
                         onServices = { selectTab(ShellTab.SERVICES) },
@@ -237,12 +233,11 @@ fun AppShell(
                     ShellTab.RESIDENT -> ResidentHubScreen(
                         onServices = onHomeServices,
                         onBookings = onMyBookings,
-                        onPayments = onPayments,
+                        onPayments = { selectTab(ShellTab.PAYMENTS) },
                     )
 
                     ShellTab.CHAT -> ChatListScreen(onOpenThread = onOpenThread, onBack = { selectTab(ShellTab.HOME) },onBrowse={selectTab(ShellTab.PROPERTY)},onBookings=onMyBookings,onProfile={selectTab(ShellTab.PROFILE)})
 
-                    ShellTab.WALLET -> RewardsWalletScreen(onBack = { selectTab(ShellTab.HOME) }, onAddMoney = onAddMoney, onTransactions = onViewAllTransactions,onSendMoney=onSendMoney,onPayments={selectTab(ShellTab.PAYMENTS)},onProperty={selectTab(ShellTab.PROPERTY)},onServices={selectTab(ShellTab.SERVICES)},onChat={selectTab(ShellTab.CHAT)},onProfile={selectTab(ShellTab.PROFILE)},onSaved=onSavedClick)
                     ShellTab.SETTINGS -> com.homeapp.features.settings.SettingsScreen(onBack={selectTab(ShellTab.entries.firstOrNull{it.name==settingsReturn}?:ShellTab.HOME)},onProfile={selectTab(ShellTab.PROFILE)},onVerification={selectTab(ShellTab.VERIFICATION)},onDeleted={tabName=ShellTab.HOME.name;onSignOut()})
                     ShellTab.PROFILE -> ProfileScreen(onSettings={selectTab(ShellTab.SETTINGS)},onSignOut = onSignOut, onBack = { selectTab(ShellTab.HOME) }, onVerification = { selectTab(ShellTab.VERIFICATION) }, onWorkspace = { selectTab(ShellTab.WORKSPACES) })
                     ShellTab.WORKSPACES -> com.homeapp.features.marketplace.WorkspaceScreen(onBack={selectTab(ShellTab.HOME)},onVerification={selectTab(ShellTab.VERIFICATION)},onPostProperty=onPostProperty,onBookings=onMyBookings,onServices=onHomeServices,onWorkflow={selectTab(ShellTab.BOOKING_RULES)},onPlans={selectTab(ShellTab.PLANS)},onChat={selectTab(ShellTab.CHAT)},onPropertyClick=onPropertyClick)

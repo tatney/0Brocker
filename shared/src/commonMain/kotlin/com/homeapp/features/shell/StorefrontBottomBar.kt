@@ -46,7 +46,7 @@ internal fun StorefrontBottomBar(items: List<AppBottomBarItem>) {
                     "My Orders", "Bookings" -> com.homeapp.core.icons.scoutIcon("clipboard-notes")
                     "Activity", "My Activity" -> com.homeapp.core.icons.scoutIcon("calendar-alt")
                     "Plans" -> com.homeapp.core.icons.scoutIcon("layer-group")
-                    "Payments", "Wallet" -> com.homeapp.core.icons.scoutIcon("wallet")
+                    "Payments" -> com.homeapp.core.icons.scoutIcon("wallet")
                     else -> item.icon
                 }
                 Column(Modifier.weight(1f).heightIn(min=54.dp).selectable(item.selected,role=Role.Tab,onClick=item.onClick).padding(vertical=3.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {

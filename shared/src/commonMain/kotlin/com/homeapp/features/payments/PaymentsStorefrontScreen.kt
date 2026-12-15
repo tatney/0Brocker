@@ -5,6 +5,8 @@ import com.homeapp.core.theme.ServicesBrand
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.selection.selectable
@@ -39,9 +41,6 @@ private val PayTeal = ServicesBrand.Primary
 @Composable
 fun PaymentsStorefrontScreen(
     modifier: Modifier = Modifier,
-    walletMode: Boolean = false,
-    onCash: () -> Unit = {},
-    onPaymentsPage: () -> Unit = {},
     onAddMoney: () -> Unit = {},
     onSendMoney: () -> Unit = {},
     onViewAll: () -> Unit = {},
@@ -54,6 +53,13 @@ fun PaymentsStorefrontScreen(
     viewModel: PaymentsViewModel = viewModel { PaymentsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsState()
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    var rewardsTab by rememberSaveable { mutableStateOf("Gift Cards") }
+    fun openRewards(tab: String) {
+        rewardsTab = tab
+        scope.launch { listState.animateScrollToItem(5) }
+    }
     var information by rememberSaveable { mutableStateOf<String?>(null) }
     val expense: (String) -> Unit = { information = it }
     if (information != null) {
@@ -66,10 +72,11 @@ fun PaymentsStorefrontScreen(
     Column(modifier.fillMaxSize().background(ServicesBrand.Page)) {
         StorefrontHeader(onChat, onProfile, onSaved)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            TextButton(onClick = onCash) { Text("Wallet") }
+            TextButton(onClick = { openRewards("Gift Cards") }) { Text("Gift Cards") }
+            TextButton(onClick = { openRewards("My Rewards") }) { Text("My Rewards") }
             TextButton(onClick = onViewAll) { Text("Payment history") }
         }
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 20.dp)) {
+        LazyColumn(Modifier.weight(1f).imePadding(), state = listState, contentPadding = PaddingValues(bottom = 20.dp)) {
             item {
                 Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 7.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PaymentTopTab("Property", IconHome, false, Modifier.weight(1f), onProperty)
@@ -78,8 +85,8 @@ fun PaymentsStorefrontScreen(
                 }
                 Column(Modifier.fillMaxWidth().background(Brush.linearGradient(ServicesBrand.Gradient)).padding(16.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
                     Column {
-                        Text(if(walletMode) "Hive Cash wallet" else "Payments for your home", color = Color.White, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
-                        Text(if(walletMode) "ADD, SEND AND TRACK YOUR TEST BALANCE" else "START NEW PAYMENT FOR Tuition Fee", Modifier.padding(top = 10.dp), color = HiveBrand.Cream, fontSize = 12.sp, lineHeight = 17.sp)
+                        Text("Payments for your home", color = Color.White, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
+                        Text("START NEW PAYMENT FOR Tuition Fee", Modifier.padding(top = 10.dp), color = HiveBrand.Cream, fontSize = 12.sp, lineHeight = 17.sp)
                     }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         PaymentTransferTile("to Contact", Res.drawable.payment_contact, Modifier.weight(1f), onSendMoney)
@@ -89,12 +96,12 @@ fun PaymentsStorefrontScreen(
                 }
             }
             item {
-                PaymentHeading(if(walletMode) "Hive Cash" else "Your Wallet", "Add Money", onAddMoney)
+                PaymentHeading("Your Wallet", "Add Money", onAddMoney)
                 Surface(Modifier.fillMaxWidth().padding(horizontal = 24.dp), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Color(0xFFE0E3F0)), color = com.homeapp.core.theme.UiPalette.Surface) {
                     Column(Modifier.padding(18.dp)) {
-                        Text("Available test balance", fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray)
+                        Text(if (viewModel.previewTransfers) "Available test balance" else "Hive Cash balance", fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray)
                         Text(state.account?.formatBalance() ?: "UGX 0", Modifier.padding(top = 6.dp), color = PayNavy, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
-                        Text("Sample wallet activity is stored on this device. No real money is moved.", Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray)
+                        Text(if (viewModel.previewTransfers) "Sample wallet activity is stored on this device. No real money is moved." else "Live money transfers and reward redemption are not connected yet.", Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray)
                         Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) { Button(onClick = onSendMoney, colors = ButtonDefaults.buttonColors(containerColor = PayBlue)) { Text("Send", fontSize = 12.sp, lineHeight = 17.sp) }; OutlinedButton(onClick = onAddMoney) { Text("Add Money", fontSize = 12.sp, lineHeight = 17.sp) } }
                     }
                 }
@@ -102,7 +109,7 @@ fun PaymentsStorefrontScreen(
                 if (state.transactions.isEmpty()) Text("No payments yet", Modifier.padding(horizontal = 24.dp), fontSize = 12.sp, lineHeight = 16.sp, color = Color.Gray)
                 else Column(Modifier.padding(horizontal = 24.dp)) { state.transactions.take(3).forEach { transaction -> Row(Modifier.fillMaxWidth().clickable(onClick = onViewAll).padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Icon(if (transaction.isCredit) IconDownload else IconSend, null, Modifier.size(18.dp), tint = PayBlue); Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text(transaction.title, fontSize = 12.sp, lineHeight = 17.sp); Text(transaction.meta, fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray) }; Text(transaction.formatAmount(), fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = if (transaction.isCredit) PayTeal else PayInk) } } }
             }
-            if(!walletMode) item {
+            item {
                 PaymentHeading("Pay your expenses")
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PaymentExpenseTile("Tuition Fee", "Explore payment", Res.drawable.payment_tuition, Modifier.weight(1f).height(147.dp), true) { expense("Tuition Fee") }
@@ -133,7 +140,7 @@ fun PaymentsStorefrontScreen(
                     Spacer(Modifier.width(8.dp))
                 }
             }
-            if(!walletMode) item {
+            item {
                 PaymentHeading("Pay utility bills", "View All") { expense("Utility Bills") }
                 Column(Modifier.padding(horizontal = 24.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -150,6 +157,11 @@ fun PaymentsStorefrontScreen(
                     }
                 }
                 Spacer(Modifier.height(20.dp))
+            }
+            item(key = "payment-rewards") {
+                PaymentHeading("Gift Cards & Rewards")
+                PaymentsRewardsSection(selectedTab = rewardsTab, onTabSelected = { rewardsTab = it },
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             }
             item {
                 PaymentHeading("Customer Review")
@@ -222,12 +234,4 @@ private fun PaymentUtility(title: String, icon: ImageVector, modifier: Modifier,
 private fun PaymentFaq(question: String, answer: String) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clickable { expanded = !expanded }.padding(horizontal = 24.dp)) { Row(Modifier.fillMaxWidth().padding(vertical = 20.dp), verticalAlignment = Alignment.CenterVertically) { Text(question, Modifier.weight(1f), fontSize = 12.sp, lineHeight = 17.sp, color = PayInk); Icon(if (expanded) IconMinus else IconPlus, if (expanded) "Collapse answer" else "Expand answer", Modifier.size(14.dp)) }; if (expanded) Text(answer, Modifier.padding(bottom = 16.dp), fontSize = 12.sp, lineHeight = 16.sp, color = Color.Gray); HorizontalDivider(color = Color(0xFFE5E5E8)) }
-}
-
-@Composable
-private fun PaymentNavigation(onHome: () -> Unit, onPayments: () -> Unit, onCash: () -> Unit, onHistory: () -> Unit, selected: Int = 1) {
-    val tabs = listOf(Triple("Hive", IconHome, onHome), Triple("Payments", IconCreditCard, onPayments), Triple("Hive Cash", IconWallet, onCash), Triple("My Payments", IconClock, onHistory))
-    com.homeapp.features.shell.StorefrontBottomBar(tabs.mapIndexed { index, (label, icon, action) ->
-        com.homeapp.core.widgets.AppBottomBarItem(label, icon, index == selected, onClick = action)
-    })
 }

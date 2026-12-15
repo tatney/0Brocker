@@ -1,29 +1,23 @@
-# Payments UI correction - 2026-12-15
+# Payments with integrated wallet features
 
-The user requested restoration of the Payments layout and feature catalogue from build 36. Build 38's replacement Payments hub was an incorrect scope change and is superseded by this correction.
+Payments retains its existing storefront structure and is the single destination for payment and wallet capabilities. There is no separate Wallet screen or menu feature.
 
-Restored the original Payments storefront, transfer tiles, expense and utility sections, benefits, reviews and FAQs. Restored the original Wallet/Hive Cash and rewards screens, header/menu wallet shortcuts, and blue payment section theme. These seven implementations match commit f405127 (only a trailing blank line was normalized); no feature tile has been removed or reclassified.
+The original hero and Contact/UPI/Bank tiles, Your Wallet, Recent Payments, expenses, benefits, utility bills, reviews and FAQs remain in their existing order. Gift Cards & Rewards is inserted after utility bills. Its top shortcuts select and scroll to the appropriate content within the same Payments page.
 
-Retained the requested Add money, Send money and Payment history subpage improvements, exact whole-UGX validation, and guards preventing simulated transactions in live mode. Existing feature-availability dialogs remain in place. Restoring a feature entry does not connect its payment provider or activate real money collection.
+| Former wallet capability | Location in Payments |
+| --- | --- |
+| Hive Cash balance | Existing Your Wallet card |
+| Add money and Send money | Existing wallet actions and updated subpages |
+| Transaction history | Payment history and Recent Payments |
+| Gift-card search and category filters | Gift Cards & Rewards > Gift Cards |
+| Preview voucher catalogue | Gift Cards tab in preview builds |
+| My Rewards | Gift Cards & Rewards > My Rewards |
+| Membership rewards | Membership card in Gift Cards & Rewards |
 
-Validation: build 39 (1.0.0-live.20261215.39) compiled and installed on the connected Samsung SM-A805F with app data preserved. JVM suite: 183 tests, zero failures, one skipped. Source comparison verified all seven restored implementations against f405127. On-phone checks verified the original storefront and Wallet link, Hive Cash, Gift Cards and My Rewards tabs. Local screenshots: .scratch/payments-restored-39. Patch whitespace and secret preflight checks passed.
+Navigation: the drawer has Payments overview and Payment history under Payments. The header shortcut is labeled Open Payments. Bottom navigation remains Home, Property, Services and Payments. Legacy wallet keys and restored WALLET tab state resolve to Payments. The former RewardsWalletScreen and standalone shell destination were removed. No balance or history data was deleted.
 
-## Superseded build 38 notes
+Live collection, transfers, voucher redemption and reward benefits remain unavailable; this merge does not activate a payment provider or change backend balances. Public Hive IDs and paying another tenant's rent remain future backend work described in TENANCY-AND-RENT-FEATURES.md.
 
-# Payments interface - 2026-12-15
+Validated in build 40 (1.0.0-live.20261215.40), installed on the connected Samsung SM-A805F preserving account/app data. JVM suite: 183 tests, zero failures, one skipped. Android compilation, patch whitespace and secret preflight checks passed. Phone portrait checks verified the preserved Payments layout, inline Gift Cards and My Rewards, membership dialog open/close, Payments-only menu and header navigation. Local screenshots: .scratch/payments-merged-40.
 
-Payments is the parent hub, with Wallet, Add money, Send money, Payment history and an explicitly unavailable rent entry. Legacy wallet shortcuts open this same parent. Removed unconnected UPI, bank, utility, tuition, QR, request-money and reward-voucher tiles rather than presenting inert controls or routing bills into simulated transfers.
-
-The wallet uses a compact plum balance panel, gold Add money action, warm neutral surfaces and quiet supporting text. Add and Send share a scrollable form with numeric amount entry, wrapping UGX quick amounts and keyboard-safe spacing. History uses wrapping filters and individual lazy transaction items; titles, amounts and dates have separate rows so long labels can wrap. All screens use existing Hive theme tokens, including dark mode.
-
-Live collection is not connected. Live forms explain this and provide a return action; no fake payment success or top-up is offered. Offline preview remains an explicit local simulation. Repository capability controls the UI and ViewModel guard; a missing wallet now gives an actionable error instead of silently returning. No money provider, ledger or deployment setting is changed by this UI release.
-
-Account and tenancy identifier direction is recorded in TENANCY-AND-RENT-FEATURES.md under RENT-03. Internal account UUIDs already exist; stable public Hive IDs and rent-on-behalf collection remain future backend work.
-
-Validation: live build 38 (1.0.0-live.20261215.38) compiled and installed on the connected Samsung SM-A805F with account/app data preserved. JVM suite: 183 tests, zero failures, one skipped (182 passed). Coverage includes live simulated-transfer rejection, preview atomicity/account isolation/insufficient funds, and exact whole-UGX parsing with malformed/overflow inputs rejected.
-
-Physical portrait checks at 1080x2400 confirmed the hub, Add money, Send money, history and All/Credits/Debits filters; numeric keyboard focus, amount validation and quick-amount recovery were exercised. The rent availability dialog opened and dismissed successfully; the device crash buffer was empty. Screenshots are retained locally in .scratch/payments-ui-38. No real payment was submitted. Final screenshots use consistent plum text on warm neutral surfaces.
-
-Limits: this release does not enable live top-ups, transfers, rent collection, public Hive IDs or paying on behalf of another tenant. This pass did not validate tablet/landscape, dark mode, screen-reader behavior, controlled slow/error network reads or preview transfer success rendering. Existing cloud read error handling remains unchanged; this is not a claim of complete accessibility or end-to-end payment certification.
-
-The local design evidence checker reports an incomplete loading-state observation; that broader gate is not marked passed. This does not change the recorded phone-navigation and unit-test results.
+Scope of visual verification: physical 1080x2400 portrait, live empty/availability states. Dark mode, tablet/landscape, hardware keyboard, screen reader, preview catalogue rendering and real payment execution were not tested in this pass. No new asynchronous catalogue load, new permission request or live mutation is introduced by the added section; existing wallet read/error behavior and payment form guards remain in use.

@@ -1119,5 +1119,24 @@
     "sha256": "c8395b02a28855b90455874aeb93b39b8e83128c7aebaf5be5f6409e1b8024fd",
     "sourcePatch": "apk/archive/2026-12-15-build-39-live/source.patch",
     "untrackedSourceFiles": []
+  },
+  {
+    "versionCode": 40,
+    "versionName": "1.0.0-live.20261215.40",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T19:19:26.472Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "3922476c6327b0c10b710e563f594d75d69e0d66",
+    "dirty": true,
+    "notes": "Keep original Payments layout; embed gift cards, rewards and membership features; remove standalone Wallet feature and navigation",
+    "apk": "apk/archive/2026-12-15-build-40-live/Hive-live-2026-12-15-build-40.apk",
+    "sha256": "7f52da23d62cd487c67ddd765aa2fe44950a0856e5a898ba246ed2a44e3b4e83",
+    "sourcePatch": "apk/archive/2026-12-15-build-40-live/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/PaymentsRewardsSection.kt"
+    ]
   }
 ]
