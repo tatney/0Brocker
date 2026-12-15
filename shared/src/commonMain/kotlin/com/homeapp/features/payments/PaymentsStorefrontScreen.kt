@@ -1,5 +1,7 @@
 package com.homeapp.features.payments
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -22,16 +24,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.homeapp.core.icons.*
+import com.homeapp.core.theme.HiveBrand
 import com.homeapp.features.property.StorefrontHeader
 import homeapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
-private val PayBlue = Color(0xFF303D80)
-private val PayNavy = Color(0xFF101744)
-private val PayInk = Color(0xFF343434)
-private val PayPale = Color(0xFFECEEF7)
-private val PayTeal = Color(0xFF36A79F)
+private val PayBlue = ServicesBrand.Primary
+private val PayNavy = ServicesBrand.Primary
+private val PayInk = ServicesBrand.Primary
+private val PayPale = ServicesBrand.Soft
+private val PayTeal = ServicesBrand.Primary
 
 @Composable
 fun PaymentsStorefrontScreen(
@@ -60,7 +63,7 @@ fun PaymentsStorefrontScreen(
             confirmButton = { TextButton(onClick = { information = null; if (unsupported) onChat() else onSendMoney() }) { Text(if (unsupported) "Contact team" else "Open test wallet transfer") } },
             dismissButton = { TextButton(onClick = { information = null }) { Text("Close") } })
     }
-    Column(modifier.fillMaxSize().background(Color(0xFFFAFAFB))) {
+    Column(modifier.fillMaxSize().background(ServicesBrand.Page)) {
         StorefrontHeader(onChat, onProfile, onSaved)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             TextButton(onClick = onCash) { Text("Wallet") }
@@ -73,13 +76,12 @@ fun PaymentsStorefrontScreen(
                     PaymentTopTab("Home Services", IconWrench, false, Modifier.weight(1f), onServices)
                     PaymentTopTab("Payments", IconCreditCard, true, Modifier.weight(1f)) {}
                 }
-                Box(Modifier.fillMaxWidth().height(188.dp)) {
-                    Box(Modifier.fillMaxWidth().height(140.dp).background(Brush.horizontalGradient(listOf(Color(0xFF1B2358), PayNavy))))
-                    Column(Modifier.padding(horizontal = 30.dp, vertical = 18.dp)) {
+                Column(Modifier.fillMaxWidth().background(Brush.linearGradient(ServicesBrand.Gradient)).padding(16.dp),verticalArrangement=Arrangement.spacedBy(18.dp)) {
+                    Column {
                         Text(if(walletMode) "Hive Cash wallet" else "Payments for your home", color = Color.White, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium)
-                        Text(if(walletMode) "ADD, SEND AND TRACK YOUR TEST BALANCE" else "START NEW PAYMENT FOR Tuition Fee", Modifier.padding(top = 10.dp), color = Color(0xFF7BE8ED), fontSize = 12.sp, lineHeight = 17.sp)
+                        Text(if(walletMode) "ADD, SEND AND TRACK YOUR TEST BALANCE" else "START NEW PAYMENT FOR Tuition Fee", Modifier.padding(top = 10.dp), color = HiveBrand.Cream, fontSize = 12.sp, lineHeight = 17.sp)
                     }
-                    Row(Modifier.align(Alignment.BottomCenter).padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(15.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         PaymentTransferTile("to Contact", Res.drawable.payment_contact, Modifier.weight(1f), onSendMoney)
                         PaymentTransferTile("to UPI", Res.drawable.payment_bill, Modifier.weight(1f)) { expense("UPI Payments") }
                         PaymentTransferTile("to Bank Account", Res.drawable.payment_bank, Modifier.weight(1f)) { expense("Bank Account Payments") }
@@ -88,7 +90,7 @@ fun PaymentsStorefrontScreen(
             }
             item {
                 PaymentHeading(if(walletMode) "Hive Cash" else "Your Wallet", "Add Money", onAddMoney)
-                Surface(Modifier.fillMaxWidth().padding(horizontal = 24.dp), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Color(0xFFE0E3F0)), color = Color.White) {
+                Surface(Modifier.fillMaxWidth().padding(horizontal = 24.dp), shape = RoundedCornerShape(15.dp), border = BorderStroke(1.dp, Color(0xFFE0E3F0)), color = com.homeapp.core.theme.UiPalette.Surface) {
                     Column(Modifier.padding(18.dp)) {
                         Text("Available test balance", fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray)
                         Text(state.account?.formatBalance() ?: "UGX 0", Modifier.padding(top = 6.dp), color = PayNavy, fontSize = 28.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
@@ -110,7 +112,7 @@ fun PaymentsStorefrontScreen(
                     }
                 }
                 Surface(onClick = { expense("Tuition Fee") }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 28.dp).height(144.dp), shape = RoundedCornerShape(24.dp)) {
-                    Box(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFFF1EDFA), Color(0xFFDDE6F7), Color(0xFFC1CFF0))))) {
+                    Box(Modifier.background(Brush.horizontalGradient(listOf(ServicesBrand.Soft, HiveBrand.Cream)))) {
                         Image(painterResource(Res.drawable.store_payment), null, Modifier.align(Alignment.BottomEnd).width(118.dp).height(118.dp), contentScale = ContentScale.Fit)
                         Column(Modifier.padding(14.dp).fillMaxWidth(.68f)) {
                             Text("EDUCATION PAYMENTS", color = PayNavy, fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold)
@@ -151,9 +153,9 @@ fun PaymentsStorefrontScreen(
             }
             item {
                 PaymentHeading("Customer Review")
-                Surface(Modifier.fillMaxWidth().padding(horizontal = 46.dp, vertical = 12.dp).height(195.dp), shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Color(0xFFDDE1F5)), color = Color.White) {
-                    Column(Modifier.padding(25.dp), verticalArrangement = Arrangement.Center) {
-                        Box(Modifier.align(Alignment.End).size(34.dp).background(Color(0xFFE1E5FC), CircleShape), contentAlignment = Alignment.Center) { Icon(IconChat, null, Modifier.size(17.dp), tint = PayBlue) }
+                Surface(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).heightIn(min=180.dp), shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, ServicesBrand.Border), color = com.homeapp.core.theme.UiPalette.Surface) {
+                    Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.Center) {
+                        Box(Modifier.align(Alignment.End).size(34.dp).background(ServicesBrand.Soft, CircleShape), contentAlignment = Alignment.Center) { Icon(IconChat, null, Modifier.size(17.dp), tint = PayBlue) }
                         Text("Be the first to share your experience", Modifier.padding(top = 8.dp), fontSize = 14.sp, lineHeight = 19.sp, fontWeight = FontWeight.Medium)
                         Text("No payment reviews have been collected yet.", Modifier.padding(top = 8.dp), fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray)
                         TextButton(onClick = onChat) { Text("Share feedback  ›", fontSize = 12.sp, lineHeight = 17.sp, color = PayBlue) }
@@ -178,24 +180,24 @@ fun PaymentsStorefrontScreen(
 
 @Composable
 private fun PaymentTopTab(title: String, icon: ImageVector, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier.height(57.dp), shape = RoundedCornerShape(13.dp), color = if (selected) PayNavy else Color.White, border = if (selected) null else BorderStroke(1.dp, Color(0xFFE9E9E9)), shadowElevation = 1.dp) { Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { Icon(icon, null, Modifier.size(16.dp), tint = if (selected) Color.White else Color.Gray); Text(title, Modifier.padding(top = 4.dp), fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = if (selected) Color.White else Color.Gray) } }
+    Surface(onClick = onClick, modifier = modifier.heightIn(min=64.dp), shape = RoundedCornerShape(13.dp), color = if (selected) PayNavy else Color.White, border = if (selected) null else BorderStroke(1.dp, ServicesBrand.Border), shadowElevation = 1.dp) { Column(Modifier.padding(8.dp),horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { Icon(icon, null, Modifier.size(20.dp), tint = if (selected) Color.White else ServicesBrand.Muted); Text(title, Modifier.padding(top = 4.dp), fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, textAlign=TextAlign.Center,color = if (selected) Color.White else ServicesBrand.Muted) } }
 }
 
 @Composable
 private fun PaymentTransferTile(title: String, art: DrawableResource, modifier: Modifier, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier.height(94.dp), shape = RoundedCornerShape(20.dp), color = Color(0x66FFFFFF), shadowElevation = 5.dp) {
+    Surface(onClick = onClick, modifier = modifier.heightIn(min=104.dp), shape = RoundedCornerShape(20.dp), color = com.homeapp.core.theme.UiPalette.Surface, shadowElevation = 2.dp) {
         Column(Modifier.padding(7.dp).background(Color.White, RoundedCornerShape(15.dp)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) { if (title == "to UPI") Icon(IconSend, null, Modifier.size(25.dp), tint = PayTeal) else Image(painterResource(art), null, Modifier.size(32.dp), contentScale = ContentScale.Fit); Text(title, Modifier.padding(top = 6.dp), fontSize = 12.sp, lineHeight = 17.sp, textAlign = TextAlign.Center, color = PayInk) }
     }
 }
 
 @Composable
 private fun PaymentHeading(title: String, action: String? = null, onAction: () -> Unit = {}) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 22.dp), verticalAlignment = Alignment.CenterVertically) { Text(title, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = PayInk); Box(Modifier.padding(horizontal = 10.dp).weight(1f).height(1.dp).background(Color(0xFFE0E0E2))); if (action != null) Text(action, Modifier.clickable(onClick = onAction).padding(4.dp), color = PayBlue, fontSize = 12.sp, lineHeight = 17.sp) }
+    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) { Text(title,Modifier.weight(1f),fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, color = PayInk); if (action != null) TextButton(onClick=onAction) { Text(action,color=PayBlue,fontSize=12.sp) } }
 }
 
 @Composable
 private fun PaymentExpenseTile(title: String, subtitle: String, art: DrawableResource, modifier: Modifier, tall: Boolean = false, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(16.dp), color = Color.White, shadowElevation = 3.dp) {
+    Surface(onClick = onClick, modifier = modifier, shape = RoundedCornerShape(16.dp), color = com.homeapp.core.theme.UiPalette.Surface, shadowElevation = 3.dp) {
         Box {
             Box(Modifier.align(Alignment.TopEnd).padding(9.dp).size(22.dp).background(Color(0xFFF5F5F8), CircleShape), contentAlignment = Alignment.Center) { Icon(IconChevronRight, null, Modifier.size(11.dp), tint = Color.Gray) }
             if (tall) Column(Modifier.padding(14.dp)) { Image(painterResource(art), null, Modifier.fillMaxWidth().height(70.dp), contentScale = ContentScale.Fit); Text(title, Modifier.padding(top = 12.dp), fontSize = 12.sp, lineHeight = 17.sp); Text(subtitle, fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray) }
@@ -206,7 +208,7 @@ private fun PaymentExpenseTile(title: String, subtitle: String, art: DrawableRes
 
 @Composable
 private fun PaymentBenefit(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = Modifier.width(146.dp).height(130.dp), shape = RoundedCornerShape(13.dp), color = Color.White) {
+    Surface(onClick = onClick, modifier = Modifier.width(200.dp).heightIn(min=160.dp), shape = RoundedCornerShape(16.dp), color = com.homeapp.core.theme.UiPalette.Surface) {
         Column(Modifier.padding(12.dp)) { Box(Modifier.size(40.dp).background(Color(0xFFF8F8FA), CircleShape), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(20.dp), tint = PayBlue) }; Text(title, Modifier.padding(top = 10.dp), fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium); Text(subtitle, Modifier.padding(top = 5.dp), fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray) }
     }
 }

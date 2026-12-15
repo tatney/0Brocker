@@ -30,14 +30,14 @@ fun VerificationScreen(onBack: () -> Unit, onPostProperty: () -> Unit) {
     var jurisdiction by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("PLUMBING") }
     var notice by rememberSaveable { mutableStateOf<String?>(null) }
-    val rose = Color(0xFFEF3C64)
-    Column(Modifier.fillMaxSize().background(Color(0xFFF8F6FA)).verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    val rose = com.homeapp.core.theme.HiveBrand.Plum
+    Column(Modifier.fillMaxSize().background(com.homeapp.core.theme.HiveBrand.Page).verticalScroll(rememberScrollState()).padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         TextButton(onClick = onBack) { Text("← Back", color = rose) }
         Text("Verification centre", fontSize = 26.sp)
         var chooseRole by remember {mutableStateOf(false)}
         Box {OutlinedButton(onClick={chooseRole=true}){Text("Verification role: "+role.name.lowercase())};DropdownMenu(expanded=chooseRole,onDismissRequest={chooseRole=false}){listOf(com.homeapp.features.marketplace.WorkspaceRole.PROVIDER,com.homeapp.features.marketplace.WorkspaceRole.OWNER).forEach{r->DropdownMenuItem(text={Text(r.name.lowercase())},onClick={if(userId>0)AppContainer.workspaceRepository.selectRole(userId,r);chooseRole=false})}}}
         if(role==com.homeapp.features.marketplace.WorkspaceRole.CUSTOMER) Text("Choose provider or owner to start the relevant verification.")
-        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFEEE7FA))) {
+        Card(colors = CardDefaults.cardColors(containerColor = com.homeapp.core.theme.HiveBrand.Soft)) {
             Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("Identity → Credentials → Independent checks → Approval", style = MaterialTheme.typography.titleMedium)
                 Text("This test app saves applications locally. They remain pending; no registry checks or online publication are claimed.", style = MaterialTheme.typography.bodySmall)

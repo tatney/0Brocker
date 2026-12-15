@@ -149,7 +149,7 @@ internal fun ArrivalEditor(initial: ArrivalRoute, onBack: () -> Unit, onSave: (A
    (error ?: serverError)?.let {Text(it,color=MaterialTheme.colorScheme.error)}
    Spacer(Modifier.height(4.dp))
   }
-  Surface(color=Color.White,shadowElevation=3.dp) {
+  Surface(color=com.homeapp.core.theme.UiPalette.Surface,shadowElevation=3.dp) {
    Column(Modifier.fillMaxWidth().padding(horizontal=16.dp,vertical=10.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
     if(step<3)Text("Next: ${setupTitles[step+1]}",style=MaterialTheme.typography.bodySmall,color=DestinationMuted)
     Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=Alignment.CenterVertically) {

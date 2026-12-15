@@ -1,0 +1,4 @@
+
+CREATE TABLE app_settings (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE account_profile_details (user_id INTEGER NOT NULL PRIMARY KEY, photo_path TEXT NOT NULL DEFAULT '', nin_last4 TEXT NOT NULL DEFAULT '', identity_status TEXT NOT NULL DEFAULT 'NOT_SUBMITTED');
+CREATE TABLE deleted_preview_accounts (email TEXT NOT NULL PRIMARY KEY);

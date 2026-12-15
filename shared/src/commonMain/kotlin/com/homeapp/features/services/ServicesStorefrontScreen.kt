@@ -1,5 +1,9 @@
 package com.homeapp.features.services
 
+import com.homeapp.core.theme.ServicesBrand
+
+import com.homeapp.core.theme.HiveBrand
+
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,10 +47,10 @@ import homeapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 
-private val Purple = Color(0xFF651DB0)
-private val Teal = Color(0xFF359C92)
-private val Ink = Color(0xFF333333)
-private val Pale = Color(0xFFE6ECF8)
+private val Purple = ServicesBrand.Primary
+private val Teal = ServicesBrand.Primary
+private val Ink = ServicesBrand.Primary
+private val Pale = ServicesBrand.Soft
 
 @Composable
 fun ServicesHubScreen(
@@ -84,7 +88,7 @@ fun ServicesHubScreen(
         if (cart.isEmpty()) { Text("Your cart is empty. Search for a service or add a provider below."); TextButton(onClick = { cartOpen = false; onOpenMap() }) { Text("Browse providers") } }
         providers.filter { it.id in cart }.forEach { p -> Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) { Text(p.name, fontWeight = FontWeight.Bold); Text("${p.category} · ${p.formatPrice()}", fontSize = 12.sp, lineHeight = 17.sp); Row { TextButton(onClick = { cartOpen = false; onBookNow(p.id) }) { Text("Book") }; TextButton(onClick = { cart = cart - p.id }) { Text("Remove") } } } }
     } }, confirmButton = { TextButton(onClick = { cartOpen = false }) { Text("Done") } })
-    Column(modifier.fillMaxSize().background(StitchPage)) {
+    Column(modifier.fillMaxSize().background(ServicesBrand.Page)) {
         StorefrontHeader(onChat,onProfile,onSaved)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
             TextButton(onClick = { focus.clearFocus(); keyboard?.hide(); cartOpen = true }) {
@@ -95,38 +99,38 @@ fun ServicesHubScreen(
         LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=16.dp)) {
             item {
                 StitchCategorySwitch(1,onProperty,{clearSearch()},onPayments)
-                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart=32.dp,bottomEnd=32.dp)).background(Brush.linearGradient(listOf(Color(0xFF4C1D95),Color(0xFF7C3AED),Color(0xFFA855F7))))) {
+                Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart=32.dp,bottomEnd=32.dp)).background(Brush.linearGradient(ServicesBrand.Gradient))) {
                     Canvas(Modifier.matchParentSize()) {var y=7.dp.toPx();while(y<size.height){var x=7.dp.toPx();while(x<size.width){drawCircle(Color.White.copy(alpha=.10f),.8.dp.toPx(),androidx.compose.ui.geometry.Offset(x,y));x+=14.dp.toPx()};y+=14.dp.toPx()}}
                     Column(Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,top=20.dp,bottom=32.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                         AutoScrollPager(3) { page ->
                             val category = listOf(ServiceCategory.CLEANING, ServiceCategory.PAINTING, ServiceCategory.AC_REPAIR)[page]
                             Column(Modifier.fillMaxWidth().heightIn(min = 104.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                StitchPill("CARE FOR YOUR HOME",Color(0xFFE9D5FF),Color.White.copy(alpha=.15f))
+                                StitchPill("CARE FOR YOUR HOME",ServicesBrand.OnPrimary,Color.White.copy(alpha=.15f))
                                 StitchText(listOf("Full house cleaning", "A fresh coat. A fresh start.", "Keep your cool at home")[page], 21, Color.White, FontWeight.ExtraBold)
-                                Surface(onClick = { onCategoryClick(category) }, shape = RoundedCornerShape(20.dp), color = Color(0xFFFBBF24)) { StitchText(listOf("Explore cleaning", "Explore painting", "Explore AC care")[page] + "  →", 11, StitchInk, FontWeight.Bold, Modifier.padding(horizontal = 14.dp, vertical = 7.dp)) }
+                                Surface(onClick = { onCategoryClick(category) }, shape = RoundedCornerShape(20.dp), color = HiveBrand.Gold) { StitchText(listOf("Explore cleaning", "Explore painting", "Explore AC care")[page] + "  →", 11, ServicesBrand.Ink, FontWeight.Bold, Modifier.padding(horizontal = 14.dp, vertical = 7.dp)) }
                             }
                         }
-                        Surface(Modifier.fillMaxWidth().padding(top=20.dp),shape=RoundedCornerShape(16.dp),color=Color.White,shadowElevation=4.dp) {
+                        Surface(Modifier.fillMaxWidth().padding(top=20.dp),shape=RoundedCornerShape(16.dp),color=com.homeapp.core.theme.UiPalette.Surface,shadowElevation=4.dp) {
                             Row(Modifier.padding(start=14.dp,end=4.dp).heightIn(min=52.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Icon(IconSearch,null,Modifier.size(19.dp),tint=Color(0xFF94A3B8));Spacer(Modifier.width(8.dp))
-                                BasicTextField(query,{query=it},Modifier.weight(1f),singleLine=true,textStyle=TextStyle(fontFamily=JakartaFontFamily,color=StitchInk,fontSize=12.sp),keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={focus.clearFocus();keyboard?.hide()}),decorationBox={field->Box{if(query.isEmpty())StitchText("Search cleaning, plumbing, painting…",11,Color(0xFF94A3B8),maxLines=1);field()}})
-                                IconButton(onClick={if(query.isNotEmpty())clearSearch() else onOpenMap()}){Icon(if(query.isNotEmpty())IconClose else IconSliders,if(query.isNotEmpty())"Clear search" else "Browse providers",Modifier.size(18.dp),tint=Color(0xFF94A3B8))}
+                                Icon(IconSearch,null,Modifier.size(19.dp),tint=ServicesBrand.Muted);Spacer(Modifier.width(8.dp))
+                                BasicTextField(query,{query=it},Modifier.weight(1f),singleLine=true,textStyle=TextStyle(fontFamily=JakartaFontFamily,color=ServicesBrand.Ink,fontSize=12.sp),keyboardOptions=KeyboardOptions(imeAction=ImeAction.Search),keyboardActions=KeyboardActions(onSearch={focus.clearFocus();keyboard?.hide()}),decorationBox={field->Box{if(query.isEmpty())StitchText("Search cleaning, plumbing, painting…",11,ServicesBrand.Muted,maxLines=1);field()}})
+                                IconButton(onClick={if(query.isNotEmpty())clearSearch() else onOpenMap()}){Icon(if(query.isNotEmpty())IconClose else IconSliders,if(query.isNotEmpty())"Clear search" else "Browse providers",Modifier.size(18.dp),tint=ServicesBrand.Muted)}
                             }
                         }
                     }
                 }
                 Column(Modifier.offset(y=(-12).dp).padding(horizontal=14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        StitchServiceTile("Nearby","Find nearby",IconBolt,Color(0xFF6D28D9),Modifier.weight(1f),onOpenMap)
-                        StitchServiceTile("Cleaning","Deep sanitise",IconBroom,Color(0xFFF43F5E),Modifier.weight(1f),cleaning)
-                        StitchServiceTile("Painting","Explore colors",IconPaintRoller,Color(0xFFD97706),Modifier.weight(1f),painting)
-                        StitchServiceTile("AC repair","Repair & care",IconSnowflake,Color(0xFF2563EB),Modifier.weight(1f)){onCategoryClick(ServiceCategory.AC_REPAIR)}
+                        StitchServiceTile("Nearby","Find nearby",IconBolt,ServicesBrand.Primary,Modifier.weight(1f),onOpenMap)
+                        StitchServiceTile("Cleaning","Deep sanitise",IconBroom,ServicesBrand.Primary,Modifier.weight(1f),cleaning)
+                        StitchServiceTile("Painting","Explore colors",IconPaintRoller,ServicesBrand.Primary,Modifier.weight(1f),painting)
+                        StitchServiceTile("AC repair","Repair & care",IconSnowflake,ServicesBrand.Primary,Modifier.weight(1f)){onCategoryClick(ServiceCategory.AC_REPAIR)}
                     }
                     Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                        StitchServiceTile("Plumbing","At your doorstep",IconWrench,Color(0xFF0D9488),Modifier.weight(1f)){onCategoryClick(ServiceCategory.PLUMBING)}
-                        StitchServiceTile("Moving","Plan a move",IconTruck,Color(0xFF4F46E5),Modifier.weight(1f),moving)
-                        StitchServiceTile("Agreements","Property support",IconList,Color(0xFF059669),Modifier.weight(1f),legal)
-                        StitchServiceTile("Interiors","Design ideas",IconSofa,Color(0xFFB45309),Modifier.weight(1f)){onCategoryClick(ServiceCategory.INTERIOR_DESIGN)}
+                        StitchServiceTile("Plumbing","At your doorstep",IconWrench,ServicesBrand.Primary,Modifier.weight(1f)){onCategoryClick(ServiceCategory.PLUMBING)}
+                        StitchServiceTile("Moving","Plan a move",IconTruck,ServicesBrand.Primary,Modifier.weight(1f),moving)
+                        StitchServiceTile("Agreements","Property support",IconList,ServicesBrand.Primary,Modifier.weight(1f),legal)
+                        StitchServiceTile("Interiors","Design ideas",IconSofa,ServicesBrand.Primary,Modifier.weight(1f)){onCategoryClick(ServiceCategory.INTERIOR_DESIGN)}
                     }
                 }
             }
@@ -145,17 +149,17 @@ fun ServicesHubScreen(
                 items(filtered,key={"search-${it.id}"}){p->ProviderCard(p,p.id in cart,{onServiceClick(p.id)},{cart=if(p.id in cart)cart-p.id else cart+p.id})}
             }else {
                 item {
-                    Row(Modifier.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically){StitchText("Offers for you",16,weight=FontWeight.ExtraBold,modifier=Modifier.weight(1f));StitchPill("Explore",Color(0xFFE11D48));TextButton(onClick=onOpenMap){StitchText("View all  ›",12,Purple,FontWeight.Bold)}}
+                    Row(Modifier.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically){StitchText("Offers for you",16,weight=FontWeight.ExtraBold,modifier=Modifier.weight(1f));StitchPill("Explore",ServicesBrand.Primary);TextButton(onClick=onOpenMap){StitchText("View all  ›",12,Purple,FontWeight.Bold)}}
                     AutoScrollPager(2, pageSize = PageSize.Fixed(275.dp), contentPadding = PaddingValues(horizontal = 16.dp)) { page ->
-                        if (page == 0) StitchServiceOffer("ELECTRICAL REPAIRS","Expert electricians on demand","Compare available professionals",IconBolt,listOf(Color(0xFFFEF3C7),Color(0xFFFDE68A))){onCategoryClick(ServiceCategory.ELECTRICAL)}
-                        else StitchServiceOffer("PLUMBING SERVICES","Leakage? We've got you","Explore local plumbing services",IconDroplet,listOf(Color(0xFFE0F2FE),Color(0xFFBAE6FD))){onCategoryClick(ServiceCategory.PLUMBING)}
+                        if (page == 0) StitchServiceOffer("ELECTRICAL REPAIRS","Expert electricians on demand","Compare available professionals",IconBolt,listOf(HiveBrand.Cream,HiveBrand.Cream)){onCategoryClick(ServiceCategory.ELECTRICAL)}
+                        else StitchServiceOffer("PLUMBING SERVICES","Leakage? We've got you","Explore local plumbing services",IconDroplet,listOf(ServicesBrand.Soft,ServicesBrand.Soft)){onCategoryClick(ServiceCategory.PLUMBING)}
                     }
                 }
                 item{Heading("In the spotlight","View providers",onOpenMap)}
                 item {
-                    Surface(onClick=cleaning,modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(20.dp),color=Color.White,border=BorderStroke(1.dp,Color(0xFFE2E8F0))) {
+                    Surface(onClick=cleaning,modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(20.dp),color=com.homeapp.core.theme.UiPalette.Surface,border=BorderStroke(1.dp,ServicesBrand.Border)) {
                         Column(Modifier.padding(14.dp)) {
-                            StitchText("A fresh start for your home",18,Purple,FontWeight.ExtraBold);StitchText("Full house cleaning",12,StitchMuted,modifier=Modifier.padding(top=4.dp))
+                            StitchText("A fresh start for your home",18,Purple,FontWeight.ExtraBold);StitchText("Full house cleaning",12,ServicesBrand.Muted,modifier=Modifier.padding(top=4.dp))
                             Image(painterResource(Res.drawable.service_cleaning_scene),null,Modifier.padding(top=12.dp).fillMaxWidth().height(132.dp).clip(RoundedCornerShape(12.dp)),contentScale=ContentScale.Crop)
                             TextButton(onClick=cleaning,modifier=Modifier.fillMaxWidth()){StitchText("Explore home cleaning  →",12,Purple,FontWeight.Bold)}
                         }
@@ -171,10 +175,10 @@ fun ServicesHubScreen(
 
 @Composable
 private fun StitchServiceTile(title:String,subtitle:String,icon:ImageVector,color:Color,modifier:Modifier,onClick:()->Unit) {
-    Surface(onClick=onClick,modifier=modifier.heightIn(min=88.dp),shape=RoundedCornerShape(16.dp),color=Color.White,border=BorderStroke(.7.dp,Color(0xFFEEF2F6))) {
+    Surface(onClick=onClick,modifier=modifier.heightIn(min=88.dp),shape=RoundedCornerShape(16.dp),color=com.homeapp.core.theme.UiPalette.Surface,border=BorderStroke(.7.dp,ServicesBrand.Border)) {
         Column(Modifier.padding(horizontal=4.dp,vertical=10.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(6.dp)) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(13.dp)).background(Brush.linearGradient(listOf(color.copy(alpha=.16f),color.copy(alpha=.05f)))),contentAlignment=Alignment.Center){Icon(icon,null,Modifier.size(25.dp),tint=color)}
-            Text(title,color=StitchInk,fontSize=10.sp,lineHeight=13.sp,fontWeight=FontWeight.SemiBold,fontFamily=JakartaFontFamily,textAlign=TextAlign.Center,maxLines=2)
+            Text(title,color=ServicesBrand.Ink,fontSize=10.sp,lineHeight=13.sp,fontWeight=FontWeight.SemiBold,fontFamily=JakartaFontFamily,textAlign=TextAlign.Center,maxLines=2)
         }
     }
 }
@@ -182,9 +186,9 @@ private fun StitchServiceTile(title:String,subtitle:String,icon:ImageVector,colo
 private fun StitchServiceOffer(label:String,title:String,subtitle:String,icon:ImageVector,colors:List<Color>,onClick:()->Unit) {
     Surface(onClick=onClick,modifier=Modifier.width(275.dp),shape=RoundedCornerShape(24.dp),color=colors.first(),border=BorderStroke(1.dp,colors.last())) {
         Column(Modifier.background(Brush.linearGradient(colors)).padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){StitchPill(label,Color(0xFF78350F),Color.White.copy(alpha=.45f),Modifier.weight(1f));Spacer(Modifier.width(8.dp));StitchIcon(icon,Color(0xFF78350F),Color(0xFFFBBF24),32)}
-            StitchText(title,14,Color(0xFF451A03),FontWeight.ExtraBold);StitchText(subtitle,11,Color(0xFF92400E))
-            Surface(shape=RoundedCornerShape(10.dp),color=StitchInk){StitchText("Explore service  →",11,Color.White,FontWeight.Bold,Modifier.padding(horizontal=12.dp,vertical=8.dp))}
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){StitchPill(label,ServicesBrand.Primary,Color.White.copy(alpha=.45f),Modifier.weight(1f));Spacer(Modifier.width(8.dp));StitchIcon(icon,ServicesBrand.Primary,HiveBrand.Gold,32)}
+            StitchText(title,14,ServicesBrand.Ink,FontWeight.ExtraBold);StitchText(subtitle,11,ServicesBrand.Muted)
+            Surface(shape=RoundedCornerShape(10.dp),color=ServicesBrand.Primary){StitchText("Explore service  →",11,Color.White,FontWeight.Bold,Modifier.padding(horizontal=12.dp,vertical=8.dp))}
         }
     }
 }
@@ -206,7 +210,7 @@ private fun Heading(title: String, action: String? = null, onAction: () -> Unit 
 
 @Composable
 private fun ProviderCard(p: ServiceProvider, added: Boolean, onClick: () -> Unit, onCart: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(36.dp).background(Color(0xFFF0EDF9), CircleShape), contentAlignment = Alignment.Center) { Icon(IconPerson, null, Modifier.size(16.dp), tint = Purple) }; Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text(p.name, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold); Text("${p.category} · ${p.formatRating()} ★", fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray); Text(p.formatPrice(), fontSize = 12.sp, lineHeight = 17.sp, color = Teal) }; OutlinedButton(onClick = onCart, shape = RoundedCornerShape(6.dp), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(if (added) "Added" else "Add", fontSize = 12.sp, lineHeight = 17.sp) } }
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(36.dp).background(ServicesBrand.Soft, CircleShape), contentAlignment = Alignment.Center) { Icon(IconPerson, null, Modifier.size(16.dp), tint = Purple) }; Column(Modifier.weight(1f).padding(horizontal = 10.dp)) { Text(p.name, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold); Text("${p.category} · ${p.formatRating()} ★", fontSize = 12.sp, lineHeight = 17.sp, color = Color.Gray); Text(p.formatPrice(), fontSize = 12.sp, lineHeight = 17.sp, color = Teal) }; OutlinedButton(onClick = onCart, shape = RoundedCornerShape(6.dp), contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) { Text(if (added) "Added" else "Add", fontSize = 12.sp, lineHeight = 17.sp) } }
 }
 
 

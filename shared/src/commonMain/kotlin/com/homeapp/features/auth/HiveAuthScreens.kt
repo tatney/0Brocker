@@ -46,7 +46,7 @@ private fun AuthHero(signUp:Boolean) {
 
 @Composable
 private fun AuthFormCard(content:@Composable ColumnScope.()->Unit) {
- Surface(shape=RoundedCornerShape(24.dp),color=Color.White,border=BorderStroke(1.dp,HiveBrand.Border)) {
+ Surface(shape=RoundedCornerShape(24.dp),color=com.homeapp.core.theme.UiPalette.Surface,border=BorderStroke(1.dp,HiveBrand.Border)) {
   Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp),content=content)
  }
 }

@@ -45,8 +45,17 @@ class ServiceSearchMatchingTest {
     private val plumber=ServiceProvider(1,"Water Works","","PLUMBING",4.8,5,10,2,"Repairs",0.0,0.001,
         ProviderStatus.AVAILABLE,500,true,10.0,qualificationValidUntil=1000)
 
-    @Test fun emptySearchKeepsMapClear() {
-        for(query in listOf("","  ")) assertTrue(serviceMapResults(listOf(plumber),query,ServiceCategory.ALL,false,SortOption.NEAREST).isEmpty())
+    @Test fun emptySearchShowsAvailableProvidersWithoutRequiringTyping() {
+        val rows=listOf(plumber,plumber.copy(id=2,status=ProviderStatus.OFFLINE))
+        for(query in listOf("","  ")) assertEquals(listOf(1L),serviceMapResults(rows,query,ServiceCategory.ALL,false,SortOption.NEAREST).map{it.id})
+        assertTrue(serviceMapResults(rows,"",ServiceCategory.ELECTRICAL,false,SortOption.NEAREST).isEmpty())
+    }
+
+    @Test fun openingMapWithoutQueryStillRequiresLocationAndCurrentQualification() {
+        val rows=listOf(plumber,plumber.copy(id=2,qualificationValidUntil=100),plumber.copy(id=3,lng=2.0))
+        val eligible=nearbyMatches(rows,GeoPoint(0.0,0.0),ServiceCategory.ALL,"",SortOption.NEAREST,100,publicCatalogue=true)
+        assertEquals(listOf(1L),serviceMapResults(eligible,"",ServiceCategory.ALL,false,SortOption.NEAREST).map{it.id})
+        assertTrue(nearbyMatches(rows,null,ServiceCategory.ALL,"",SortOption.NEAREST,100,publicCatalogue=true).isEmpty())
     }
 
     @Test fun tradeAliasesFindOnlyTheRequestedService() {

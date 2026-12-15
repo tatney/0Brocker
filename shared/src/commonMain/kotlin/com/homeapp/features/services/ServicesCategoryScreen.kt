@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -31,11 +33,9 @@ import com.homeapp.core.model.serviceCategory
 import com.homeapp.core.widgets.AppAvatar
 import com.homeapp.core.icons.IconStar
 import com.homeapp.core.theme.kAccentGold
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.EmptyState
 import com.homeapp.core.widgets.StarRating
@@ -106,7 +106,7 @@ private fun ProfessionalCard(professional: ServiceProfessional, onClick: () -> U
                 Text(
                     text = professional.headline,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = kTextSecondary,
+                    color = ServicesBrand.Muted,
                 )
                 Spacer(Modifier.height(kSpaceXS))
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -119,7 +119,7 @@ private fun ProfessionalCard(professional: ServiceProfessional, onClick: () -> U
                     Spacer(Modifier.width(kSpaceXS))
                     StarRating(rating = professional.rating, showValue = true)
                     Spacer(Modifier.width(kSpaceSM))
-                    TagBadge(text = professional.formatPrice(), foreground = kPrimaryRed)
+                    TagBadge(text = professional.formatPrice(), foreground = ServicesBrand.Primary)
                 }
             }
         }

@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services.review
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,9 +38,7 @@ import com.homeapp.core.widgets.AppAvatar
 import com.homeapp.data.model.ServiceCategory
 import com.homeapp.core.icons.IconStar
 import com.homeapp.core.theme.kAccentGold
-import com.homeapp.core.theme.kAccentTeal
 import com.homeapp.core.theme.kIconGrey
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kRadiusLG
 import com.homeapp.core.theme.kRadiusMD
 import com.homeapp.core.theme.kSpaceLG
@@ -46,7 +46,6 @@ import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kSuccessLight
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.CTAButton
 
 @Composable
@@ -91,7 +90,7 @@ fun ReviewScreen(
                     Spacer(Modifier.width(kSpaceSM))
                     Column {
                         Text("Joseph M.", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("Plumber • Water Leak Repair", style = MaterialTheme.typography.bodySmall, color = kTextSecondary)
+                        Text("Plumber • Water Leak Repair", style = MaterialTheme.typography.bodySmall, color = ServicesBrand.Muted)
                     }
                 }
             }
@@ -130,7 +129,7 @@ fun ReviewScreen(
                         else -> ""
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = kAccentTeal,
+                    color = ServicesBrand.Ink,
                     modifier = Modifier.fillMaxWidth(),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 )
@@ -138,7 +137,7 @@ fun ReviewScreen(
 
             Spacer(Modifier.height(kSpaceLG))
 
-            state.error?.let { Text(it,color=kPrimaryRed) }
+            state.error?.let { Text(it,color=ServicesBrand.Ink) }
             Text("Honest feedback affects service reputation, not qualification. No payment or positive rating is required.",style=MaterialTheme.typography.bodySmall)
             // Category ratings
             val categories = listOf("Service Quality", "Professionalism", "Timeliness", "Communication", "Value for Money")
@@ -171,9 +170,9 @@ fun ReviewScreen(
                 value = state.comment,
                 onValueChange = viewModel::updateComment,
                 modifier = Modifier.fillMaxWidth().height(120.dp),
-                placeholder = { Text("Tell us about your experience...", color = kTextSecondary) },
+                placeholder = { Text("Tell us about your experience...", color = ServicesBrand.Muted) },
                 shape = kRadiusMD,
-                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = kPrimaryRed, cursorColor = kPrimaryRed),
+                colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = ServicesBrand.Primary, cursorColor = ServicesBrand.Primary),
             )
 
             Spacer(Modifier.height(kSpaceLG))

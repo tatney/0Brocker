@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0-preview.20261210.13",
+  "versionCode": 13,
+  "apk": "apk/archive/2026-12-10-build-13-preview/Hive-preview-2026-12-10-build-13.apk",
+  "sha256": "670bb6a5a2b1caff4f387fb5bdbabf4960a84262568df1c4e5d95ee540ba10d6",
+  "source": "e07ef180494dc28552fa8bc0dafe20a56477b5b8",
+  "preview": true,
+  "tests": {
+    "fullJvmSuitePassed": 169,
+    "fullJvmSuiteSkipped": 1,
+    "finalAccountWorkflowTestsPassed": 5,
+    "backendSecurityTestsPassed": 6,
+    "savedDestinationTestsPassed": 3
+  },
+  "deviceChecks": [
+    "Light preference restored after update",
+    "Dark mode retains Settings and preserves system-bar contrast",
+    "Largest text setting reflows and restores to default",
+    "Profile editor opens",
+    "System image picker launches and cancels",
+    "NIN form and protected deletion confirmation render",
+    "Build 13 centered white mark on Services-blue logo inspected",
+    "Expanded profile fields and add-location form inspected without saving personal data"
+  ],
+  "liveDeployment": {
+    "status": "pending_credentials",
+    "reason": "Saved Supabase management token returned 401 Invalid access token; user is refreshing access."
+  },
+  "installation": "Installed by wireless ADB on Samsung SM_A805F; package manager verified versionCode 13 and versionName 1.0.0-preview.20261210.13",
+  "features": [
+    "Services-blue logo with centered white mark",
+    "Profile NIN and verification access",
+    "First/last names, date of birth, gender and contact email",
+    "Saved Home/Work addresses and destination coordinates",
+    "Saved destination and Use current location request options"
+  ]
+}

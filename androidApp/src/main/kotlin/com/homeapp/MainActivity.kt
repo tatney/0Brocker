@@ -6,10 +6,12 @@ import kotlinx.coroutines.cancel
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import com.homeapp.data.database.AndroidDriverFactory
 import com.homeapp.data.database.DatabaseProvider
 
 class MainActivity : ComponentActivity() {
+    private val profileSupport = ProfileAndroidSupport(this)
     private val arrivalHost = com.homeapp.arrival.ArrivalAndroidHost(this)
     override fun onNewIntent(intent: android.content.Intent) {super.onNewIntent(intent);setIntent(intent);arrivalHost.acceptIntent(intent)}
     private var pendingExport: Pair<String,(String?)->Unit>? = null
@@ -134,11 +136,15 @@ class MainActivity : ComponentActivity() {
         com.homeapp.features.chat.VoiceCalls.media?.disconnect()
         (getSystemService(LOCATION_SERVICE) as android.location.LocationManager).removeUpdates(locationListener)
         if (com.homeapp.features.services.map.UserLocation.request === requestLocationPermission) com.homeapp.features.services.map.UserLocation.request = { com.homeapp.features.services.map.UserLocation.explain("Location is unavailable until the Android screen is active.") }
+        profileSupport.close()
         photoScope.cancel()
         super.onDestroy()
     }
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE),
+        )
         super.onCreate(savedInstanceState)
 
         AndroidDriverFactory.setAndroidContext(this)
@@ -174,7 +180,7 @@ class MainActivity : ComponentActivity() {
         }
         com.homeapp.data.cloud.CloudRuntime.configure(BuildConfig.SUPABASE_URL,BuildConfig.SUPABASE_KEY,BuildConfig.IS_PREVIEW)
         com.homeapp.core.map.MapProviders.configure(com.homeapp.core.map.MapProviderConfig(
-            mapboxToken=BuildConfig.MAPBOX_PUBLIC_TOKEN,mapboxStyle=BuildConfig.MAPBOX_STYLE,valhallaBaseUrl=BuildConfig.VALHALLA_BASE_URL
+            mapboxToken=BuildConfig.MAPBOX_PUBLIC_TOKEN,provider=com.homeapp.core.map.BasemapProvider.valueOf(BuildConfig.MAP_BASEMAP_PROVIDER),mapboxStyle=BuildConfig.MAPBOX_STYLE,valhallaBaseUrl=BuildConfig.VALHALLA_BASE_URL
         ))
         com.homeapp.data.cloud.CloudRuntime.loadSession=secureSession::load
         com.homeapp.data.cloud.CloudRuntime.saveSession=secureSession::save
@@ -194,6 +200,8 @@ class MainActivity : ComponentActivity() {
             com.homeapp.features.services.map.UserLocation.explain("Offline test location: Kampala. No live GPS travel.")
         }
         DatabaseProvider.initialize()
+        profileSupport.configure()
+        com.homeapp.features.settings.BuildInformation.version=BuildConfig.VERSION_NAME+" ("+BuildConfig.VERSION_CODE+")"
         arrivalHost.configure()
         arrivalHost.acceptIntent(intent)
 
@@ -204,6 +212,13 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
+            val dark=com.homeapp.features.settings.AppSettings.dark
+            androidx.compose.runtime.SideEffect {
+                enableEdgeToEdge(
+                    statusBarStyle=if(dark)SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT,android.graphics.Color.TRANSPARENT),
+                    navigationBarStyle=if(dark)SystemBarStyle.dark(android.graphics.Color.rgb(20,16,27)) else SystemBarStyle.light(android.graphics.Color.WHITE,android.graphics.Color.WHITE),
+                )
+            }
             App()
         }
     }

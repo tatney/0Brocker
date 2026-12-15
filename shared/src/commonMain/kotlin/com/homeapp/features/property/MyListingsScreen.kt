@@ -41,7 +41,7 @@ fun MyListingsScreen(onBack: () -> Unit, onPost: () -> Unit, onVerification: () 
                     StitchSkyline(Modifier.fillMaxSize().padding(top=30.dp),warm=true)
                     Row(Modifier.fillMaxWidth().padding(horizontal=8.dp,vertical=10.dp),verticalAlignment=Alignment.CenterVertically){IconButton(onClick=onBack){Icon(IconBack,"Back",tint=StitchInk)};StitchText("Property Listing",18,weight=FontWeight.ExtraBold)}
                 }
-                Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(24.dp),color=Color.White,border=BorderStroke(1.dp,Color(0xFFFEF3C7))) {
+                Surface(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal=16.dp),shape=RoundedCornerShape(24.dp),color=com.homeapp.core.theme.UiPalette.Surface,border=BorderStroke(1.dp,Color(0xFFFEF3C7))) {
                     Column(Modifier.padding(20.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(18.dp)) {
                         Column(horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(2.dp)) {
                             StitchText("Ready to list your property for",18,weight=FontWeight.ExtraBold)

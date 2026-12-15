@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.payments
 
+import com.homeapp.core.theme.ServicesBrand
+
 import com.homeapp.core.time.formatRelativeAge
 
 import androidx.compose.foundation.background
@@ -33,16 +35,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.homeapp.core.icons.IconBack
-import com.homeapp.core.theme.kAccentTeal
-import com.homeapp.core.theme.kPrimaryRed
-import com.homeapp.core.theme.kPrimaryRedLight
 import com.homeapp.core.theme.kRadiusMD
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTealLight
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.EmptyState
 import com.homeapp.data.model.WalletTransaction
@@ -80,7 +77,7 @@ fun TransactionsScreen(
                     Box(
                         modifier = Modifier
                             .clip(kRadiusMD)
-                            .background(if (selected) kPrimaryRed else kPrimaryRedLight)
+                            .background(if (selected) ServicesBrand.Primary else ServicesBrand.Soft)
                             .clickable { viewModel.selectFilter(filter) }
                             .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                     ) {
@@ -88,7 +85,7 @@ fun TransactionsScreen(
                             text = filter.label,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (selected) kSurface else kPrimaryRed,
+                            color = if (selected) kSurface else ServicesBrand.Primary,
                         )
                     }
                 }
@@ -124,12 +121,12 @@ private fun FullTransactionRow(tx: WalletTransaction) {
         Box(
             modifier = Modifier
                 .size(40.dp)
-                .background(if (tx.isCredit) kTealLight else kPrimaryRedLight, CircleShape),
+                .background(if (tx.isCredit) ServicesBrand.Soft else ServicesBrand.Soft, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = if (tx.isCredit) "\u2193" else "\u2191",
-                color = if (tx.isCredit) kAccentTeal else kPrimaryRed,
+                color = if (tx.isCredit) ServicesBrand.Primary else ServicesBrand.Primary,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
             )
@@ -145,7 +142,7 @@ private fun FullTransactionRow(tx: WalletTransaction) {
             Text(
                 text = tx.meta,
                 style = MaterialTheme.typography.labelSmall,
-                color = kTextSecondary,
+                color = ServicesBrand.Muted,
             )
         }
         Column(horizontalAlignment = Alignment.End) {
@@ -153,12 +150,12 @@ private fun FullTransactionRow(tx: WalletTransaction) {
                 text = tx.formatAmount(),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = if (tx.isCredit) kAccentTeal else kPrimaryRed,
+                color = if (tx.isCredit) ServicesBrand.Primary else ServicesBrand.Primary,
             )
             Text(
                 text = formatRelativeAge(tx.createdAtEpoch),
                 style = MaterialTheme.typography.labelSmall,
-                color = kTextSecondary,
+                color = ServicesBrand.Muted,
             )
         }
     }

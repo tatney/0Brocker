@@ -1,5 +1,7 @@
 package com.homeapp.features.services.map
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,9 +49,6 @@ import com.homeapp.core.model.colors
 import com.homeapp.core.model.icon
 import com.homeapp.core.model.serviceCategoryOf
 import com.homeapp.core.theme.kAccentGold
-import com.homeapp.core.theme.kAccentTeal
-import com.homeapp.core.theme.kDivider
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kSurface
 import com.homeapp.data.model.ServiceProvider
 import kotlin.math.log2
@@ -230,7 +229,7 @@ private fun MapControls(
         Surface(shape = RoundedCornerShape(12.dp), color = kSurface, shadowElevation = 3.dp) {
             Column {
                 ControlButton(icon = { Icon(IconPlus, null, tint = Color.Black, modifier = Modifier.size(16.dp)) }, onClick = onZoomIn, label = "Zoom in")
-                Box(Modifier.size(width = 40.dp, height = 1.dp).background(kDivider))
+                Box(Modifier.size(width = 40.dp, height = 1.dp).background(ServicesBrand.Border))
                 ControlButton(icon = { Icon(IconMinus, null, tint = Color.Black, modifier = Modifier.size(16.dp)) }, onClick = onZoomOut, label = "Zoom out")
             }
         }
@@ -276,7 +275,7 @@ private fun TileAttribution(modifier: Modifier = Modifier) {
         Text(
             text = TileMath.OSM_ATTRIBUTION,
             fontSize = 9.sp,
-            color = kAccentTeal,
+            color = ServicesBrand.Ink,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
         )
     }
@@ -312,7 +311,7 @@ private fun ProviderMarker(
             modifier = Modifier.align(Alignment.BottomEnd),
             shape = RoundedCornerShape(9.dp),
             color = kSurface,
-            border = BorderStroke(1.dp, kDivider),
+            border = BorderStroke(1.dp, ServicesBrand.Border),
             shadowElevation = 1.dp,
         ) {
             Row(
@@ -330,7 +329,7 @@ private fun ProviderMarker(
                     text = provider.formatRating(),
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
-                    color = kPrimaryRed,
+                    color = ServicesBrand.Ink,
                 )
             }
         }
@@ -356,14 +355,14 @@ private fun UserLocationDot(modifier: Modifier = Modifier) {
         modifier = modifier
             .size(22.dp)
             .clip(CircleShape)
-            .background(kPrimaryRed.copy(alpha = 0.18f)),
+            .background(ServicesBrand.Primary.copy(alpha = 0.18f)),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
                 .size(11.dp)
                 .clip(CircleShape)
-                .background(kPrimaryRed),
+                .background(ServicesBrand.Primary),
         )
     }
 }

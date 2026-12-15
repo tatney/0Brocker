@@ -4,6 +4,18 @@ import com.homeapp.core.map.*
 import kotlin.test.*
 
 class MapProvidersTest {
+    @Test fun basemapChoiceComesFromDeploymentConfiguration() {
+        assertFailsWith<IllegalArgumentException> { MapProviderConfig(provider=BasemapProvider.MAPBOX) }
+        val previous=MapProviders.config
+        try {
+            MapProviders.configure(MapProviderConfig(mapboxToken="pk.test",provider=BasemapProvider.MAPBOX))
+            assertEquals(BasemapProvider.MAPBOX,MapProviders.selected)
+            assertTrue(MapProviders.config.tileTemplate(MapProviders.selected).startsWith("https://api.mapbox.com/"))
+            MapProviders.configure(MapProviderConfig())
+            assertEquals(BasemapProvider.OPENSTREETMAP,MapProviders.selected)
+        } finally { MapProviders.configure(previous) }
+    }
+
     @Test fun mapboxRequiresPublicTokenAndUsesSame256Projection() {
         assertFailsWith<IllegalArgumentException> { MapProviderConfig(mapboxToken="sk.secret") }
         assertFailsWith<IllegalArgumentException> { MapProviderConfig().tileTemplate(BasemapProvider.MAPBOX) }

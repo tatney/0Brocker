@@ -1,5 +1,7 @@
 package com.homeapp.features.marketplace
 
+import com.homeapp.core.theme.HiveBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -46,7 +48,7 @@ fun WorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostProperty: ()
   WorkspaceOverview((auth as? AuthState.SignedIn)?.user?.fullName ?: "Guest", role.name.lowercase(), onBookings, onChat, onPostProperty)
   Text("One account. Customer, provider and owner tools.")
   FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) { WorkspaceRole.entries.forEach { r->FilterChip(selected=role==r,onClick={act {repo.selectRole(userId,r)}},label={Text(r.name.lowercase().replaceFirstChar {it.uppercase()})}) } }
-  WorkspaceCard(colors=CardDefaults.cardColors(containerColor=Color(0xFFFFEAF0))) { Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+  WorkspaceCard(colors=CardDefaults.cardColors(containerColor=HiveBrand.Soft)) { Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
    Text("Free during launch",style=MaterialTheme.typography.titleLarge)
    Text("No platform fees or subscription charges are active. Technician diagnostic visits, labour and materials may still cost money and must be agreed separately.")
    if(role!=WorkspaceRole.CUSTOMER) Text(if(role==WorkspaceRole.OWNER) "Owner verification is required before publishing a property." else "Independent technician checks are required before accepting jobs.",style=MaterialTheme.typography.bodySmall)
@@ -94,7 +96,7 @@ fun WorkspaceScreen(onBack: ()->Unit,onVerification: ()->Unit,onPostProperty: ()
    Text("Reminders are saved notes, not scheduled notifications. Invoices are drafts, not payment receipts. Live booking links, automated messages and rent collection require cloud/payment integration.",style=MaterialTheme.typography.bodySmall)
    records.filter {it.kind in if(role==WorkspaceRole.OWNER) listOf("VIEWING","REMINDER","INVOICE") else listOf("CLIENT","REMINDER","INVOICE")}.forEach { record->WorkspaceCard { Column(Modifier.padding(14.dp)) {Text(record.kind+": "+record.title,style=MaterialTheme.typography.titleMedium);Text(record.detail);if(record.amount_ugx>0) Text("Draft UGX "+record.amount_ugx);OutlinedButton(onClick={act {repo.completeRecord(userId,record.id,record.done==0L)}}) {Text(if(record.done==1L) "Reopen record" else "Mark record done")} } } }
   }
-  WorkspaceCard(colors=CardDefaults.cardColors(containerColor=Color(0xFFEEE7FA))) { Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+  WorkspaceCard(colors=CardDefaults.cardColors(containerColor=HiveBrand.Soft)) { Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
    Text("Future optional plans",style=MaterialTheme.typography.titleLarge)
    TextButton(onClick=onPlans){Text("View plans")}
    Text(when(role){WorkspaceRole.PROVIDER->"Provider Pro: scheduling, client records and invoice tools.";WorkspaceRole.OWNER->"Owner Portfolio: property, viewing and maintenance tools.";else->"Search Pass: optional search tools and owner-consented calling. Basic chat stays free."}+" Prices and dates are not confirmed.")

@@ -50,7 +50,9 @@ class RequestServiceViewModel(savedStateHandle: SavedStateHandle) : ViewModel() 
 
     fun updateDescription(value: String) = _uiState.update { it.editDraft { copy(description = value.take(2000)) } }
     fun updateSubType(value: String) = _uiState.update { it.editDraft { copy(serviceSubType = value) } }
-    fun updateLocation(value: String) = _uiState.update { it.editDraft { copy(locationText = value.take(100)) } }
+    fun updateLocation(value: String) = _uiState.update { it.editDraft { copy(locationText = value.take(200)) } }
+    fun selectSavedPlace(place: com.homeapp.features.profile.SavedPlace) = _uiState.update { it.editDraft { copy(locationText=place.address,destinationLat=place.latitude,destinationLng=place.longitude,savedPlaceLabel=place.label) } }
+    fun useCurrentLocation() = _uiState.update { it.editDraft { copy(destinationLat=null,destinationLng=null,savedPlaceLabel=null,locationText="Current device location") } }
     fun updateUrgency(value: String) = _uiState.update { it.editDraft { copy(urgency = value) } }
     fun updateScheduledDate(value: String) = _uiState.update { it.editDraft { copy(scheduledDate = value) } }
     fun updateScheduledTime(value: String) = _uiState.update { it.editDraft { copy(scheduledTime = value) } }
@@ -66,7 +68,7 @@ class RequestServiceViewModel(savedStateHandle: SavedStateHandle) : ViewModel() 
             .getOrElse { _uiState.update { it.copy(error = "Enter a valid future date (YYYY-MM-DD) and time (HH:mm), Kampala time") }; return }
         if (createdBookingId == null && _provider.value == null) { _uiState.update { it.copy(error = "No eligible technician. Independent qualification is required.") }; return }
         if (!state.feeAccepted) { _uiState.update { it.copy(error = "Acknowledge the diagnostic fee and repair exclusions") }; return }
-        val location = com.homeapp.features.services.map.UserLocation.point.value
+        val location = requestDestination(state,com.homeapp.features.services.map.UserLocation.point.value)
         if (createdBookingId == null && location == null) { _uiState.update { it.copy(error = "Share your location before requesting a technician") }; return }
         _uiState.update { it.copy(isBusy = true, error = null) }
         val provider = _provider.value

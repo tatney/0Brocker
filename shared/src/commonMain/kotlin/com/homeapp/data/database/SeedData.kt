@@ -11,11 +11,12 @@ internal object SeedData {
     fun ensureTestAccount(db: HomeAppDatabase) {
         val q = db.homeAppDatabaseQueries
         val email = "tester@0brocker.app"
-        if (q.selectUserByEmail(email).executeAsOneOrNull() == null) {
+        if (q.isDeletedPreviewAccount(com.homeapp.data.repository.deletedPreviewMarker(email)).executeAsOne()==0L && q.selectUserByEmail(email).executeAsOneOrNull() == null) {
             q.insertUser(q.userMaxId().executeAsOne() + 1, "Alex Tester", "", email, "TEST", 0,
                 PasswordHasher.hash("HomeTest!2026", email))
         }
         val testEmail = com.homeapp.data.PreviewTestAccount.EMAIL
+        if(q.isDeletedPreviewAccount(com.homeapp.data.repository.deletedPreviewMarker(testEmail)).executeAsOne()>0) return
         val hash = PasswordHasher.hash(com.homeapp.data.PreviewTestAccount.PASSWORD, testEmail)
         val testUser = q.selectUserByEmail(testEmail).executeAsOneOrNull()
         if (testUser == null) {
@@ -34,6 +35,7 @@ internal object SeedData {
             Triple("owner@test.0brocker.app","Test Owner","OWNER"),
             Triple("provider@test.0brocker.app","Test Technician","PROVIDER")
         )) {
+            if(q.isDeletedPreviewAccount(com.homeapp.data.repository.deletedPreviewMarker(email)).executeAsOne()>0) continue
             if(q.selectUserByEmail(email).executeAsOneOrNull()==null) {
                 val id=q.userMaxId().executeAsOne()+1
                 q.insertUser(id,name,"",email,"TEST",0,PasswordHasher.hash("HomeTest!2026",email))
@@ -41,7 +43,7 @@ internal object SeedData {
             }
         }
         if(com.homeapp.data.cloud.CloudRuntime.preview) {
-            val owner=q.selectUserByEmail("owner@test.0brocker.app").executeAsOne()
+            val owner=q.selectUserByEmail("owner@test.0brocker.app").executeAsOneOrNull() ?: return
             q.selectAllProperties().executeAsList().forEach {q.insertPropertyOwner(it.id,owner.id,owner.full_name,1)}
         }
     }

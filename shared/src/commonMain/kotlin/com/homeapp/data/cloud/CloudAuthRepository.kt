@@ -36,6 +36,29 @@ class CloudAuthRepository(private val db: HomeAppDatabase): AuthRepository {
     override suspend fun completeOnboarding(fullName: String,avatarEmoji: String) {
         SupabaseGateway.rpc("update_my_profile",json("p_name" to fullName,"p_avatar" to avatarEmoji));profile()
     }
+    override suspend fun updateProfile(name: String,phone: String): Result<Unit> = runCatching {
+        SupabaseGateway.rpc("update_my_contact",json("p_name" to com.homeapp.features.profile.ProfileValidation.name(name),"p_phone" to com.homeapp.features.profile.ProfileValidation.phone(phone)));profile();Unit
+    }
+    override suspend fun updatePhoto(photo: ServicePhoto?): Result<Unit> = runCatching {
+        val old=SupabaseGateway.rpc("my_account_details").jsonObject.string("photo_path")
+        val path=if(photo==null) "" else SupabaseGateway.uploadAvatar(photo)
+        try {SupabaseGateway.rpc("set_my_profile_photo",json("p_path" to path))} catch(e: Exception) {if(path.isNotBlank())runCatching{SupabaseGateway.removeAvatar(path)};throw e}
+        profile()
+        if(old.isNotBlank() && old!=path)runCatching{SupabaseGateway.removeAvatar(old)}
+        Unit
+    }
+    override suspend fun submitIdentity(nin: String): Result<Unit> = runCatching {
+        val clean=com.homeapp.features.profile.ProfileValidation.nin(nin)
+        SupabaseGateway.function("account-profile",json("action" to "submit-nin","nin" to clean,"consent" to true));profile();Unit
+    }
+    override suspend fun deleteAccount(password: String): Result<Unit> = runCatching {
+        require(password.isNotBlank()) { "Enter your current password" }
+        val result=SupabaseGateway.function("account-profile",json("action" to "delete-account","password" to password,"confirmation" to "DELETE")).jsonObject
+        check(result.bool("deleted")) { "Your account was not deleted. Please retry." }
+        com.homeapp.features.chat.VoiceCalls.media?.disconnect()
+        SupabaseGateway.clear();state.value=AuthState.SignedOut
+        Unit
+    }
     override suspend fun signOut() {
         try { runCatching {SupabaseGateway.logout()} } finally { SupabaseGateway.clear();state.value=AuthState.SignedOut }
     }

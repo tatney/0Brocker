@@ -1,5 +1,7 @@
 package com.homeapp.features.marketplace
 
+import com.homeapp.core.theme.HiveBrand
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -38,28 +40,28 @@ internal fun StitchWorkspaceDashboard(onBack:()->Unit,onChat:()->Unit,onBookings
     val name=user?.fullName?:"Your account"
     val initials=name.split(" ").filter{it.isNotBlank()}.take(2).joinToString(""){it.take(1)}
     Column(Modifier.fillMaxSize().background(StitchPage)) {
-        StitchHeader(onBack,onChat,onPlans,"Activity","HIVE")
+        StitchHeader(com.homeapp.features.shell.LocalOpenStorefrontMenu.current, onChat, com.homeapp.features.shell.LocalOpenRewardsWallet.current)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Row(Modifier.fillMaxWidth().padding(top=12.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                Surface(shape=CircleShape,color=Color(0xFF006874)){Box(Modifier.size(48.dp),contentAlignment=Alignment.Center){StitchText(initials.uppercase(),20,Color.White,FontWeight.Bold)}}
+                Surface(shape=CircleShape,color=HiveBrand.Plum){Box(Modifier.size(48.dp),contentAlignment=Alignment.Center){StitchText(initials.uppercase(),20,Color.White,FontWeight.Bold)}}
                 Column(Modifier.weight(1f)){StitchText(name,18,weight=FontWeight.Bold);StitchText("Account workspace",11,StitchMuted)}
-                IconButton(onClick=onTools){StitchIcon(IconSliders,StitchTeal,Color(0xFFECEEF0),36)}
+                IconButton(onClick=onTools){StitchIcon(IconSliders,StitchTeal,HiveBrand.Soft,36)}
             }
             Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 listOf("Active Listings" to properties.size,"Inquiries & Visits" to conversations.size,"Service Requests" to bookings.size,"Saved" to saved.size).forEachIndexed{index,(label,count)->
-                    Surface(onClick={tab=index},shape=RoundedCornerShape(12.dp),color=if(tab==index)StitchTeal else Color(0xFFECEEF0)){
+                    Surface(onClick={tab=index},shape=RoundedCornerShape(12.dp),color=if(tab==index)StitchTeal else HiveBrand.Soft){
                         Row(Modifier.padding(horizontal=14.dp,vertical=9.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)){
-                            StitchText(label,12,if(tab==index)Color.White else Color(0xFF475569),FontWeight.SemiBold)
-                            StitchPill("$count",if(tab==index)Color.White else Color(0xFF475569),if(tab==index)Color.White.copy(alpha=.15f) else Color(0xFFE2E8F0))
+                            StitchText(label,12,if(tab==index)Color.White else HiveBrand.Muted,FontWeight.SemiBold)
+                            StitchPill("$count",if(tab==index)Color.White else HiveBrand.Muted,if(tab==index)Color.White.copy(alpha=.15f) else HiveBrand.Border)
                         }
                     }
                 }
             }
-            Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFFFDCBD)) {
-                Row(Modifier.background(Brush.horizontalGradient(listOf(Color(0xFFFFDCBD),Color.White))).padding(16.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
-                    StitchIcon(IconCalendar,Color(0xFFFFDCBD),Color(0xFF8A5100),40)
+            Surface(shape=RoundedCornerShape(14.dp),color=HiveBrand.Cream) {
+                Row(Modifier.background(Brush.horizontalGradient(listOf(HiveBrand.Cream,Color.White))).padding(16.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
+                    StitchIcon(IconCalendar,HiveBrand.Cream,HiveBrand.Plum,40)
                     Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
-                        StitchText(if(bookings.isNotEmpty())"YOUR SERVICE ACTIVITY" else "GET STARTED",10,Color(0xFF8A5100),FontWeight.ExtraBold)
+                        StitchText(if(bookings.isNotEmpty())"YOUR SERVICE ACTIVITY" else "GET STARTED",10,HiveBrand.Plum,FontWeight.ExtraBold)
                         StitchText(if(bookings.isNotEmpty())"${bookings.size} service request${if(bookings.size==1)"" else "s"} in your account" else "Everything for your home, in one place",16,Color(0xFF2C1600),FontWeight.Bold)
                         StitchText(if(bookings.isNotEmpty())"Review progress and agreed work." else "Find services, manage listings and stay in touch.",11,Color(0xFF693C00))
                         Row(horizontalArrangement=Arrangement.spacedBy(8.dp)){
@@ -71,7 +73,7 @@ internal fun StitchWorkspaceDashboard(onBack:()->Unit,onChat:()->Unit,onBookings
             }
             if(tab==0||tab==1){
                 StitchSection("Direct Inquiries",if(unread>0)"$unread unread" else "Inbox",onChat)
-                Surface(onClick=onChat,shape=RoundedCornerShape(14.dp),color=Color.White,modifier=Modifier.fillMaxWidth()){
+                Surface(onClick=onChat,shape=RoundedCornerShape(14.dp),color=com.homeapp.core.theme.UiPalette.Surface,modifier=Modifier.fillMaxWidth()){
                     val conversation=conversations.firstOrNull()
                     Row(Modifier.padding(16.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)){
                         StitchIcon(IconChat,StitchTeal,Color(0xFFCDE7ED),44)
@@ -86,14 +88,14 @@ internal fun StitchWorkspaceDashboard(onBack:()->Unit,onChat:()->Unit,onBookings
             if(tab==0||tab==3){
                 val displayed=if(tab==3)saved else if(properties.isNotEmpty())properties else all
                 StitchSection(if(tab==3)"Saved Properties" else if(properties.isNotEmpty())"My Properties" else "Properties for you","Post Property",onPost)
-                if(displayed.isEmpty())Surface(shape=RoundedCornerShape(14.dp),color=Color.White,modifier=Modifier.fillMaxWidth()){
+                if(displayed.isEmpty())Surface(shape=RoundedCornerShape(14.dp),color=com.homeapp.core.theme.UiPalette.Surface,modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){StitchText("No properties here yet",14,weight=FontWeight.Bold);StitchText("Add a listing or save a home while you browse.",12,StitchMuted);TextButton(onClick=onPost){StitchText("Post your property  →",12,StitchTeal)}}
                 } else displayed.take(2).forEach{property->StitchPropertyCard(property){onProperty(property.id)}}
                 OutlinedButton(onClick=onPost,modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(12.dp)){StitchText("＋  Post Another Property",12,StitchTeal,FontWeight.Bold)}
             }
             if(tab==0||tab==2){
                 StitchSection("Active Service Orders","Book New",onServices)
-                Surface(onClick=onBookings,shape=RoundedCornerShape(14.dp),color=Color.White,modifier=Modifier.fillMaxWidth()){
+                Surface(onClick=onBookings,shape=RoundedCornerShape(14.dp),color=com.homeapp.core.theme.UiPalette.Surface,modifier=Modifier.fillMaxWidth()){
                     Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
                         if(bookings.isEmpty()){StitchText("No service requests yet",14,weight=FontWeight.Bold);StitchText("Your bookings and progress will appear here.",12,StitchMuted)}
                         bookings.take(3).forEach{booking->Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){

@@ -53,6 +53,7 @@ private enum class ShellTab(val label: String, val icon: ImageVector) {
     RESIDENT("My home", IconHome),
     CHAT("Chat", IconChat),
     PROFILE("Profile", IconPerson),
+    SETTINGS("Settings", IconPerson),
     VERIFICATION("Verification", IconPerson),
     WORKSPACES("Workspaces", IconPerson),
     BOOKING_RULES("Booking rules", IconWrench),
@@ -88,9 +89,11 @@ fun AppShell(
     onRequestSignIn: (String) -> Unit = {},
 ) {
     var tabName by rememberSaveable { mutableStateOf(ShellTab.HOME.name) }
+    var settingsReturn by rememberSaveable { mutableStateOf(ShellTab.HOME.name) }
     fun selectTab(destination: ShellTab) {
+        if(destination==ShellTab.SETTINGS && tabName!=ShellTab.SETTINGS.name)settingsReturn=tabName
         if(destination!=ShellTab.ARRIVAL)com.homeapp.features.arrival.ArrivalRuntime.incomingInvite.value=null
-        val public = destination in setOf(ShellTab.HOME, ShellTab.PROPERTY, ShellTab.SERVICES, ShellTab.PLANS, ShellTab.ARRIVAL)
+        val public = destination in setOf(ShellTab.HOME, ShellTab.PROPERTY, ShellTab.SERVICES, ShellTab.PLANS, ShellTab.ARRIVAL, ShellTab.SETTINGS)
         if (!signedIn && !public) onRequestSignIn(destination.name) else tabName = destination.name
     }
     LaunchedEffect(requestedTab, signedIn) {
@@ -113,7 +116,7 @@ fun AppShell(
     var planPropertyType by rememberSaveable {mutableStateOf("Residential")}
     var planInfo by rememberSaveable { mutableStateOf<String?>(null) }
     if (planInfo != null) AlertDialog(onDismissRequest = { planInfo = null }, title = { Text(planInfo!!) }, text = { Text("Contact our team to discuss available plans for your property.") }, confirmButton = { TextButton(onClick = { planInfo = null; selectTab(ShellTab.CHAT) }) { Text("Contact team") } }, dismissButton = { TextButton(onClick = { planInfo = null }) { Text("Close") } })
-    if(menuOpen) StorefrontDrawer(onDismiss = { menuOpen = false }, onProfile = { selectTab(ShellTab.PROFILE) }, onPost = onPostProperty, onCategory = onCategoryClick, onDestination = { key ->
+    if(menuOpen) com.homeapp.core.theme.ServicesBrandTheme { StorefrontDrawer(onDismiss = { menuOpen = false }, onProfile = { selectTab(ShellTab.PROFILE) }, onPost = onPostProperty, onCategory = onCategoryClick, onDestination = { key ->
         when(key) {
             "arrival" -> selectTab(ShellTab.ARRIVAL)
             "property" -> selectTab(ShellTab.PROPERTY)
@@ -131,15 +134,16 @@ fun AppShell(
             "services" -> selectTab(ShellTab.SERVICES)
             "payments" -> selectTab(ShellTab.PAYMENTS)
             "profile" -> selectTab(ShellTab.PROFILE)
+            "settings" -> selectTab(ShellTab.SETTINGS)
             "chat" -> selectTab(ShellTab.CHAT)
             "plans" -> {planPropertyType="Residential";selectTab(ShellTab.PLANS)}
             "commercialPlans" -> {planPropertyType="Commercial";selectTab(ShellTab.PLANS)}
         }
-    })
+    }) }
     CompositionLocalProvider(LocalOpenStorefrontMenu provides { menuOpen = true }, LocalOpenRewardsWallet provides { selectTab(ShellTab.WALLET) }) {
     com.homeapp.core.theme.SectionTheme(when (tab) {
-        ShellTab.PROPERTY, ShellTab.WORKSPACES, ShellTab.CHAT, ShellTab.LISTINGS -> com.homeapp.core.theme.AppSection.PROPERTY
-        ShellTab.SERVICES -> com.homeapp.core.theme.AppSection.SERVICES
+        ShellTab.PROPERTY, ShellTab.WORKSPACES, ShellTab.LISTINGS, ShellTab.ACTIVITY -> com.homeapp.core.theme.AppSection.PROPERTY
+        ShellTab.SERVICES, ShellTab.CHAT -> com.homeapp.core.theme.AppSection.SERVICES
         ShellTab.WALLET, ShellTab.PAYMENTS -> com.homeapp.core.theme.AppSection.PAYMENTS
         else -> com.homeapp.core.theme.AppSection.BRAND
     }) {
@@ -239,7 +243,8 @@ fun AppShell(
                     ShellTab.CHAT -> ChatListScreen(onOpenThread = onOpenThread, onBack = { selectTab(ShellTab.HOME) },onBrowse={selectTab(ShellTab.PROPERTY)},onBookings=onMyBookings,onProfile={selectTab(ShellTab.PROFILE)})
 
                     ShellTab.WALLET -> RewardsWalletScreen(onBack = { selectTab(ShellTab.HOME) }, onAddMoney = onAddMoney, onTransactions = onViewAllTransactions,onSendMoney=onSendMoney,onPayments={selectTab(ShellTab.PAYMENTS)},onProperty={selectTab(ShellTab.PROPERTY)},onServices={selectTab(ShellTab.SERVICES)},onChat={selectTab(ShellTab.CHAT)},onProfile={selectTab(ShellTab.PROFILE)},onSaved=onSavedClick)
-                    ShellTab.PROFILE -> ProfileScreen(onSignOut = onSignOut, onBack = { selectTab(ShellTab.HOME) }, onVerification = { selectTab(ShellTab.VERIFICATION) }, onWorkspace = { selectTab(ShellTab.WORKSPACES) })
+                    ShellTab.SETTINGS -> com.homeapp.features.settings.SettingsScreen(onBack={selectTab(ShellTab.entries.firstOrNull{it.name==settingsReturn}?:ShellTab.HOME)},onProfile={selectTab(ShellTab.PROFILE)},onVerification={selectTab(ShellTab.VERIFICATION)},onDeleted={tabName=ShellTab.HOME.name;onSignOut()})
+                    ShellTab.PROFILE -> ProfileScreen(onSettings={selectTab(ShellTab.SETTINGS)},onSignOut = onSignOut, onBack = { selectTab(ShellTab.HOME) }, onVerification = { selectTab(ShellTab.VERIFICATION) }, onWorkspace = { selectTab(ShellTab.WORKSPACES) })
                     ShellTab.WORKSPACES -> com.homeapp.features.marketplace.WorkspaceScreen(onBack={selectTab(ShellTab.HOME)},onVerification={selectTab(ShellTab.VERIFICATION)},onPostProperty=onPostProperty,onBookings=onMyBookings,onServices=onHomeServices,onWorkflow={selectTab(ShellTab.BOOKING_RULES)},onPlans={selectTab(ShellTab.PLANS)},onChat={selectTab(ShellTab.CHAT)},onPropertyClick=onPropertyClick)
                     ShellTab.ACTIVITY -> com.homeapp.features.property.PropertyActivityScreen(
                         onBack={selectTab(ShellTab.HOME)},onBrowse={selectTab(ShellTab.PROPERTY)},onThread=onOpenThread,

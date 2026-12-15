@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services.booking2
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
@@ -36,18 +38,18 @@ import com.homeapp.core.icons.IconBack
 import com.homeapp.core.model.categoryIcon
 import com.homeapp.core.model.serviceCategory
 import com.homeapp.core.widgets.AppAvatar
-import com.homeapp.core.theme.kPrimaryRed
-import com.homeapp.core.theme.kPrimaryRedLight
 import com.homeapp.core.theme.kRadiusMD
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.CTAButton
 import com.homeapp.core.widgets.TagBadge
 
 data class RequestUiState(
+    val destinationLat: Double? = null,
+    val destinationLng: Double? = null,
+    val savedPlaceLabel: String? = null,
     val feeAccepted: Boolean = false,
     val description: String = "",
     val photos: List<com.homeapp.data.cloud.ServicePhoto> = emptyList(),
@@ -77,6 +79,9 @@ fun RequestServiceScreen(
     val provider by viewModel.provider.collectAsState()
     val location by com.homeapp.features.services.map.UserLocation.point.collectAsState()
     val locationStatus by com.homeapp.features.services.map.UserLocation.status.collectAsState()
+    val auth by com.homeapp.data.AppContainer.authRepository.observeSession().collectAsState(com.homeapp.data.model.AuthState.SignedOut)
+    val userId=(auth as? com.homeapp.data.model.AuthState.SignedIn)?.user?.id
+    val places=if(userId==null)emptyList() else com.homeapp.features.profile.PersonalDetailsStore.local(userId).places
     val fieldsEnabled = state.canEditDraft
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
@@ -113,7 +118,7 @@ fun RequestServiceScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            Text(p.category, style = MaterialTheme.typography.labelMedium, color = kTextSecondary)
+                            Text(p.category, style = MaterialTheme.typography.labelMedium, color = ServicesBrand.Muted)
                         }
                         TagBadge(text = p.formatPrice(), foreground = MaterialTheme.colorScheme.primary)
                     }
@@ -152,7 +157,7 @@ fun RequestServiceScreen(
                 value = state.description,
                 onValueChange = viewModel::updateDescription,
                 modifier = Modifier.fillMaxWidth().height(120.dp),
-                placeholder = { Text("Describe the issue in detail...", color = kTextSecondary) },
+                placeholder = { Text("Describe the issue in detail...", color = ServicesBrand.Muted) },
                 shape = kRadiusMD,
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary, cursorColor = MaterialTheme.colorScheme.primary),
             )
@@ -197,8 +202,10 @@ fun RequestServiceScreen(
                     label = { Text("Time (HH:mm), Kampala") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 Spacer(Modifier.height(kSpaceMD))
             }
+            places.forEach{place->androidx.compose.material3.OutlinedButton(enabled=fieldsEnabled,onClick={viewModel.selectSavedPlace(place)}){Text("Use "+place.label+": "+place.address)}}
+            state.savedPlaceLabel?.let{Text("Service destination: "+it+" (saved coordinates)",style=MaterialTheme.typography.bodyMedium)}
             Text("Service location", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            androidx.compose.material3.OutlinedButton(onClick={com.homeapp.features.services.map.UserLocation.request()},enabled=!state.isBusy && !state.requestSaved) { Text(if(location==null) "Share my location" else "Refresh my location") }
+            androidx.compose.material3.OutlinedButton(onClick={viewModel.useCurrentLocation();com.homeapp.features.services.map.UserLocation.request()},enabled=!state.isBusy && !state.requestSaved) { Text("Use current location") }
             Text(locationStatus,style=MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(kSpaceSM))
             OutlinedTextField(
@@ -207,7 +214,7 @@ fun RequestServiceScreen(
                 onValueChange = viewModel::updateLocation,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("Address or location", color = kTextSecondary) },
+                placeholder = { Text("Address or location", color = ServicesBrand.Muted) },
                 shape = kRadiusMD,
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary, cursorColor = MaterialTheme.colorScheme.primary),
             )

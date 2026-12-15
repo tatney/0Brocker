@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services.booking2
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,9 +38,6 @@ import com.homeapp.core.icons.IconBack
 import com.homeapp.core.model.serviceCategoryOf
 import com.homeapp.core.model.icon
 import com.homeapp.core.widgets.AppAvatar
-import com.homeapp.core.theme.kDivider
-import com.homeapp.core.theme.kPrimaryRed
-import com.homeapp.core.theme.kPrimaryRedLight
 import com.homeapp.core.theme.kRadiusMD
 import com.homeapp.core.theme.kRadiusLG
 import com.homeapp.core.theme.kSpaceLG
@@ -46,7 +45,6 @@ import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.CTAButton
 import com.homeapp.data.model.formatUgx
 
@@ -100,7 +98,7 @@ fun ConfirmBookingScreen(
                     Spacer(Modifier.width(kSpaceSM))
                     Column {
                         Text(booking?.providerName?.ifBlank { "Provider" } ?: "Provider", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text(booking?.serviceType ?: "Service", style = MaterialTheme.typography.bodySmall, color = kTextSecondary)
+                        Text(booking?.serviceType ?: "Service", style = MaterialTheme.typography.bodySmall, color = ServicesBrand.Muted)
                     }
                 }
             }
@@ -116,7 +114,7 @@ fun ConfirmBookingScreen(
             SummaryRow("Description", booking?.description?.ifBlank { "—" } ?: "—")
 
             Spacer(Modifier.height(kSpaceSM))
-            Divider(color = kDivider)
+            Divider(color = ServicesBrand.Border)
             Spacer(Modifier.height(kSpaceSM))
 
             // Cost breakdown
@@ -153,7 +151,7 @@ fun ConfirmBookingScreen(
 
             Spacer(Modifier.height(kSpaceLG))
 
-            Text("Testing only. This starting-price estimate is not a final quote. No money is charged; agree scope and materials directly with the provider.", style = MaterialTheme.typography.bodySmall, color = kTextSecondary)
+            Text("Testing only. This starting-price estimate is not a final quote. No money is charged; agree scope and materials directly with the provider.", style = MaterialTheme.typography.bodySmall, color = ServicesBrand.Muted)
             state.error?.let {Text(it,color=MaterialTheme.colorScheme.primary)}
             CTAButton(text = "Confirm Booking — ${formatUgx(totalCost.toDouble())}", onClick = { viewModel.confirm(onConfirm) }, enabled = booking != null && !state.isBusy)
             Spacer(Modifier.height(kSpaceMD))
@@ -167,7 +165,7 @@ private fun SummaryRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth().padding(vertical = kSpaceXS),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = kTextSecondary)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = ServicesBrand.Muted)
         Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
 }

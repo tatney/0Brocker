@@ -24,7 +24,7 @@ fun VoiceCallHistory(conversations: List<ChatConversation>, onOpen: (Long)->Unit
             delay(5000)
         }
     }
-    LazyColumn(modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    LazyColumn(modifier.fillMaxWidth(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {Text("Voice calls",style=MaterialTheme.typography.titleLarge)}
         item {Text(if(CloudRuntime.preview) "Calls require a live conversation between two signed-in users. Offline sample chat does not make calls." else "Open a conversation to verify devices and place a voice call. Keep the app open to receive calls.")}
         error?.let {item {Text(it,color=MaterialTheme.colorScheme.error)}}
@@ -34,7 +34,7 @@ fun VoiceCallHistory(conversations: List<ChatConversation>, onOpen: (Long)->Unit
             val expired=call.expires<=com.homeapp.core.time.currentTimeEpochSeconds()
             val status=if(expired && call.status=="RINGING") "Missed" else if(expired && call.status=="ACCEPTED") "Ended" else call.status.lowercase().replaceFirstChar{it.uppercase()}
             OutlinedButton(onClick={onOpen(call.conversation)},modifier=Modifier.fillMaxWidth()) {
-                Column {Text(title);Text((if(call.caller==SupabaseGateway.identity.value)"Outgoing" else "Incoming")+" · "+status)}
+                Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {Text(title);Text((if(call.caller==SupabaseGateway.identity.value)"Outgoing" else "Incoming")+" · "+status)}
             }
         }
     }

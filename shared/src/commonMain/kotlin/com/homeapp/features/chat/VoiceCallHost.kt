@@ -1,6 +1,9 @@
 package com.homeapp.features.chat
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -10,6 +13,12 @@ import kotlinx.coroutines.*
 /** Foreground incoming and outgoing call UI. No claim of background push delivery. */
 @Composable
 fun VoiceCallHost() {
+    com.homeapp.core.theme.ServicesBrandTheme { VoiceCallContent() }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun VoiceCallContent() {
     val identity by SupabaseGateway.identity.collectAsState()
     val foreground by VoiceCalls.foreground.collectAsState()
     val current by VoiceCalls.current.collectAsState()
@@ -60,12 +69,12 @@ fun VoiceCallHost() {
         TextButton(onClick={error=null}) {Text("Dismiss")}
     }
     if(shown!=null) AlertDialog(onDismissRequest={},title={Text(if(current==null) "Incoming voice call" else "Voice call")},
-        text={Column {
+        text={Column(Modifier.heightIn(max=440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text(if(shown.status=="RINGING") "Ringing · app must stay open" else mediaState.status)
             Text("Call audio uses end-to-end encryption. Verify device fingerprints in the conversation.")
             ChatSecurityControls(shown.conversation,showCallButton=false)
             error?.let {Text(it,color=MaterialTheme.colorScheme.error)}
-            if(shown.status=="ACCEPTED") Row {
+            if(shown.status=="ACCEPTED") FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 if(mediaState.status=="Disconnected") TextButton(enabled=!busy,onClick={scope.launch {
                     busy=true;error=null
                     try {VoiceCalls.join(shown)} catch(e: Exception){error=e.message} finally {busy=false}

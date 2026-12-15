@@ -1,5 +1,7 @@
 package com.homeapp.features.services
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,12 +41,9 @@ import com.homeapp.core.icons.IconChevronRight
 import com.homeapp.core.icons.IconMap
 import com.homeapp.core.icons.IconStar
 import com.homeapp.core.theme.AppSpacing
-import com.homeapp.core.theme.kAccentTeal
 import com.homeapp.core.theme.kRadiusXL
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTealLight
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.AppAvatar
 import com.homeapp.core.widgets.AppTopBar
 import com.homeapp.core.widgets.CategoryIconRail
@@ -107,7 +106,7 @@ fun ServicesExploreScreen(
                     .fillMaxWidth()
                     .padding(horizontal = AppSpacing.gutter)
                     .height(120.dp)
-                    .background(Brush.linearGradient(listOf(kTealLight, kSurface)), kRadiusXL)
+                    .background(Brush.linearGradient(listOf(ServicesBrand.Soft, kSurface)), kRadiusXL)
                     .padding(AppSpacing.hero),
             ) {
                 Column(modifier = Modifier.align(Alignment.CenterStart)) {
@@ -118,7 +117,7 @@ fun ServicesExploreScreen(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                     Spacer(Modifier.height(kSpaceXS))
-                    TagBadge(text = "Choose the provider yourself", foreground = kAccentTeal)
+                    TagBadge(text = "Choose the provider yourself", foreground = ServicesBrand.Primary)
                 }
             }
         }
@@ -249,7 +248,7 @@ private fun ProfessionalRow(
             Text(
                 text = professional.headline,
                 style = MaterialTheme.typography.bodySmall,
-                color = kTextSecondary,
+                color = ServicesBrand.Muted,
                 maxLines = 1,
             )
             Spacer(Modifier.height(kSpaceXS))

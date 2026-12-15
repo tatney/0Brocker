@@ -48,10 +48,10 @@ fun AutoScrollPager(
         intervalMillis, containsIcons = true, containsText = true, containsControls = false,
     ) ?: intervalMillis
     // Do not key this effect to page changes: an autoplay slide must finish uninterrupted.
-    LaunchedEffect(dragging, touching, resumed, timeout, itemCount) {
+    LaunchedEffect(dragging, touching, resumed, timeout, itemCount, com.homeapp.features.settings.AppSettings.reduceMotion) {
         val motionScale = coroutineContext[MotionDurationScale]
         snapshotFlow { motionScale?.scaleFactor ?: 1f }.collectLatest { scale ->
-            if (scale > 0f && itemCount > 1 && !dragging && !touching && resumed) {
+            if (!com.homeapp.features.settings.AppSettings.reduceMotion && scale > 0f && itemCount > 1 && !dragging && !touching && resumed) {
                 while(isActive) {
                     delay(timeout)
                     if (!pager.isScrollInProgress) {

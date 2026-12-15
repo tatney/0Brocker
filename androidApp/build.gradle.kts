@@ -49,6 +49,9 @@ val arcoreKeyless = arcoreAuthMode == "keyless"
 fun quoted(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 val publicCloudKey = publicSetting("VITE_SUPABASE_ANON_KEY")
 val publicMapboxToken = publicSetting("MAPBOX_PUBLIC_TOKEN")
+val configuredBasemap = publicSetting("MAP_BASEMAP_PROVIDER").ifBlank { "OPENSTREETMAP" }.uppercase()
+require(configuredBasemap in setOf("OPENSTREETMAP", "MAPBOX")) { "Unsupported configured basemap" }
+require(configuredBasemap != "MAPBOX" || publicMapboxToken.isNotBlank()) { "Mapbox basemap requires a public token" }
 require(publicMapboxToken.isBlank() || publicMapboxToken.startsWith("pk.")) { "Only a public Mapbox token may be embedded" }
 require(!publicCloudKey.startsWith("sb_secret_")) { "Only a public Supabase key may be embedded" }
 if (publicCloudKey.startsWith("eyJ")) {
@@ -58,6 +61,12 @@ if (publicCloudKey.startsWith("eyJ")) {
 val isPreviewApp = providers.gradleProperty("previewApp").orNull == "true"
 val isLiveQaApp = providers.gradleProperty("liveQaApp").orNull == "true"
 require(!(isPreviewApp && isLiveQaApp)) { "Choose either offline preview or live QA" }
+val appVersion = Properties().apply {
+    rootProject.file("android-version.properties").inputStream().use { load(it) }
+}
+val trackedVersionCode = appVersion.getProperty("versionCode").toInt()
+val trackedVersionName = appVersion.getProperty("versionName")
+
 android {
     namespace = "com.homeapp"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -77,10 +86,11 @@ android {
         buildConfigField("String", "SUPABASE_KEY", quoted(publicCloudKey))
         buildConfigField("boolean", "IS_PREVIEW", isPreviewApp.toString())
         buildConfigField("String", "MAPBOX_PUBLIC_TOKEN", quoted(publicMapboxToken))
+        buildConfigField("String", "MAP_BASEMAP_PROVIDER", quoted(configuredBasemap))
         buildConfigField("String", "MAPBOX_STYLE", quoted(publicSetting("MAPBOX_STYLE").ifBlank { "mapbox/streets-v12" }))
         buildConfigField("String", "VALHALLA_BASE_URL", quoted(publicSetting("VALHALLA_BASE_URL").ifBlank { "https://valhalla1.openstreetmap.de" }))
-        versionCode = 5
-        versionName = "1.0.0-test.1"
+        versionCode = trackedVersionCode
+        versionName = trackedVersionName
     }
     packaging {
         resources {

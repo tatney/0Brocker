@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,14 +38,10 @@ import com.homeapp.core.widgets.AppStateIcon
 import com.homeapp.core.icons.IconCalendar
 import com.homeapp.core.icons.IconStar
 import com.homeapp.core.theme.kAccentGold
-import com.homeapp.core.theme.kAccentTeal
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kRadiusXL
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
-import com.homeapp.core.theme.kTealLight
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.CTAButton
 import com.homeapp.core.widgets.StarRating
@@ -98,7 +96,7 @@ private fun HeroHeader(professional: ServiceProfessional, onBack: () -> Unit) {
                 .fillMaxWidth()
                 .height(200.dp)
                 .background(
-                    Brush.linearGradient(listOf(kTealLight, MaterialTheme.colorScheme.surface)),
+                    Brush.linearGradient(listOf(ServicesBrand.Soft, MaterialTheme.colorScheme.surface)),
                 ),
             contentAlignment = Alignment.Center,
         ) {
@@ -132,11 +130,11 @@ private fun StatsSection(professional: ServiceProfessional) {
         Text(
             text = professional.headline,
             style = MaterialTheme.typography.bodyLarge,
-            color = kTextSecondary,
+            color = ServicesBrand.Muted,
         )
         Spacer(Modifier.height(kSpaceSM))
         Row(horizontalArrangement = Arrangement.spacedBy(kSpaceSM)) {
-            TagBadge(text = professional.category, foreground = kAccentTeal)
+            TagBadge(text = professional.category, foreground = ServicesBrand.Primary)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     imageVector = IconStar,
@@ -152,7 +150,7 @@ private fun StatsSection(professional: ServiceProfessional) {
         Text(
             text = "${professional.bookingsCount} bookings completed",
             style = MaterialTheme.typography.bodyMedium,
-            color = kTextSecondary,
+            color = ServicesBrand.Muted,
         )
     }
 }
@@ -172,7 +170,7 @@ private fun DescriptionSection(professional: ServiceProfessional) {
                 "with ${professional.bookingsCount} completed bookings and a ${professional.rating} star rating. " +
                 "Book for doorstep service — typically available within 2 hours.",
             style = MaterialTheme.typography.bodyMedium,
-            color = kTextSecondary,
+            color = ServicesBrand.Muted,
         )
     }
 }
@@ -200,14 +198,14 @@ private fun PriceCard(professional: ServiceProfessional) {
                 Text(
                     text = "Standard service charge",
                     style = MaterialTheme.typography.labelMedium,
-                    color = kTextSecondary,
+                    color = ServicesBrand.Muted,
                 )
                 Spacer(Modifier.height(kSpaceXS))
                 Text(
                     text = professional.formatPrice(),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
-                    color = kPrimaryRed,
+                    color = ServicesBrand.Ink,
                 )
             }
         }

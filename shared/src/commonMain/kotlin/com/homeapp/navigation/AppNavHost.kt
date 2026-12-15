@@ -93,7 +93,7 @@ fun AppNavHost() {
     val section = when {
         route.contains("property") || route.contains("saved") -> AppSection.PROPERTY
         route.contains("payment") || route.contains("money") || route.contains("transaction") -> AppSection.PAYMENTS
-        route.contains("service") || route.contains("provider") || route.contains("booking") || route.contains("tracking") -> AppSection.SERVICES
+        route.contains("chat") || route.contains("call") || route.contains("service") || route.contains("provider") || route.contains("booking") || route.contains("tracking") -> AppSection.SERVICES
         else -> AppSection.BRAND
     }
     SectionTheme(section) {

@@ -37,7 +37,7 @@ internal val DestinationMuted=HiveBrand.Muted
 
 @Composable
 internal fun DestinationCard(modifier:Modifier=Modifier, content:@Composable ColumnScope.()->Unit) {
- Surface(modifier.fillMaxWidth(),shape=RoundedCornerShape(22.dp),color=Color.White,border=BorderStroke(1.dp,HiveBrand.Border)) {
+ Surface(modifier.fillMaxWidth(),shape=RoundedCornerShape(22.dp),color=com.homeapp.core.theme.UiPalette.Surface,border=BorderStroke(1.dp,HiveBrand.Border)) {
   Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp),content=content)
  }
 }

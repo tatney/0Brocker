@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.payments
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,8 +36,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.homeapp.core.icons.IconBack
 import com.homeapp.core.icons.IconCheck
 import com.homeapp.core.icons.IconWallet
-import com.homeapp.core.theme.kPrimaryRed
-import com.homeapp.core.theme.kPrimaryRedLight
 import com.homeapp.core.theme.kRadiusMD
 import com.homeapp.core.theme.kSpaceLG
 import com.homeapp.core.theme.kSpaceMD
@@ -43,8 +43,6 @@ import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kStatusSuccess
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTextSecondary
-import com.homeapp.core.theme.kWalletNavy
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.AppStateIcon
 import com.homeapp.core.widgets.CTAButton
@@ -90,23 +88,23 @@ fun AddMoneyScreen(
                     Text(
                         text = "Current balance",
                         style = MaterialTheme.typography.labelMedium,
-                        color = kTextSecondary,
+                        color = ServicesBrand.Muted,
                     )
                     Spacer(Modifier.height(kSpaceXS))
                     Text(
                         text = account?.formatBalance() ?: "UGX 0",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Bold,
-                        color = kWalletNavy,
+                        color = ServicesBrand.Ink,
                     )
                     Spacer(Modifier.height(kSpaceMD))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(IconWallet, contentDescription = null, tint = kPrimaryRed, modifier = Modifier.size(18.dp))
+                        Icon(IconWallet, contentDescription = null, tint = ServicesBrand.Primary, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(kSpaceSM))
                         Text(
                             text = "Add simulated balance. No bank or mobile money is charged.",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = kTextSecondary,
+                            color = ServicesBrand.Muted,
                         )
                     }
                 }
@@ -125,12 +123,12 @@ fun AddMoneyScreen(
                 onValueChange = viewModel::onAmountChange,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("Enter amount", color = kTextSecondary) },
+                placeholder = { Text("Enter amount", color = ServicesBrand.Muted) },
                 shape = kRadiusMD,
-                prefix = { Text("UGX ", fontWeight = FontWeight.Bold, color = kPrimaryRed) },
+                prefix = { Text("UGX ", fontWeight = FontWeight.Bold, color = ServicesBrand.Ink) },
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = kPrimaryRed,
-                    cursorColor = kPrimaryRed,
+                    focusedBorderColor = ServicesBrand.Primary,
+                    cursorColor = ServicesBrand.Primary,
                 ),
                 textStyle = MaterialTheme.typography.bodyLarge,
             )
@@ -142,7 +140,7 @@ fun AddMoneyScreen(
                     Box(
                         modifier = Modifier
                             .clip(kRadiusMD)
-                            .background(if (selected) kPrimaryRed else kPrimaryRedLight)
+                            .background(if (selected) ServicesBrand.Primary else ServicesBrand.Soft)
                             .clickable { viewModel.selectAmount(paise) }
                             .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                     ) {
@@ -150,7 +148,7 @@ fun AddMoneyScreen(
                             text = "UGX ${(paise / 100).toFormattedString()}",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (selected) kSurface else kPrimaryRed,
+                            color = if (selected) kSurface else ServicesBrand.Primary,
                         )
                     }
                 }
@@ -158,7 +156,7 @@ fun AddMoneyScreen(
 
             state.error?.let { msg ->
                 Spacer(Modifier.height(kSpaceSM))
-                Text(text = msg, color = kPrimaryRed, style = MaterialTheme.typography.labelMedium)
+                Text(text = msg, color = ServicesBrand.Ink, style = MaterialTheme.typography.labelMedium)
             }
 
             Spacer(Modifier.weight(1f))
@@ -191,7 +189,7 @@ private fun AddMoneySuccess(onDone: () -> Unit) {
             Text(
                 text = "Your Hive wallet balance has been updated.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = kTextSecondary,
+                color = ServicesBrand.Muted,
             )
             Spacer(Modifier.height(kSpaceLG))
             CTAButton(text = "Back to wallet", onClick = onDone)

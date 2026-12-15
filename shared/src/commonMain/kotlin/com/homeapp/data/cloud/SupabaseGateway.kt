@@ -102,6 +102,27 @@ object SupabaseGateway {
         error.value=null
         return if(body.isBlank()) JsonNull else Json.parseToJsonElement(body)
     }
+    suspend fun uploadAvatar(photo: ServicePhoto): String {
+        require(photo.bytes.size in 1..5*1024*1024 && photo.mime in listOf("image/jpeg","image/png","image/webp")) { "Choose a JPEG, PNG or WebP up to 5 MB" }
+        val owner=identity.value ?: error("Sign in first")
+        val extension=when(photo.mime){"image/png"->"png";"image/webp"->"webp";else->"jpg"}
+        val name=owner+"/"+kotlin.uuid.Uuid.random().toString()+"."+extension
+        val response=client.post(CloudRuntime.url+"/storage/v1/object/profile-photos/"+name) {
+            header("apikey",CloudRuntime.key);bearerAuth(token());contentType(ContentType.parse(photo.mime));setBody(photo.bytes)
+        }
+        check(response.status.value in 200..299) { "Profile photo upload failed. Please retry." }
+        return name
+    }
+    suspend fun avatarUrl(path: String): String {
+        require(path.startsWith((identity.value ?: error("Sign in first"))+"/") && !path.contains("..")) { "Invalid profile photo" }
+        val result=request("storage/v1/object/sign/profile-photos/"+path,HttpMethod.Post,json("expiresIn" to 3600)).jsonObject
+        return CloudRuntime.url+"/storage/v1"+result.string("signedURL",result.string("signedUrl"))
+    }
+    suspend fun removeAvatar(path: String) {
+        if(path.isBlank())return
+        require(path.startsWith((identity.value ?: error("Sign in first"))+"/") && !path.contains(".."))
+        request("storage/v1/object/profile-photos",HttpMethod.Delete,buildJsonObject { put("prefixes",buildJsonArray { add(path) }) })
+    }
     suspend fun uploadTourAsset(path: String, mime: String, bytes: ByteArray) {
         val response=client.post("${CloudRuntime.url}/storage/v1/object/property-tours/$path") {
             timeout { requestTimeoutMillis=180000 }

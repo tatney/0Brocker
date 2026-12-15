@@ -23,15 +23,16 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.homeapp.core.icons.*
 import com.homeapp.core.theme.JakartaFontFamily
+import com.homeapp.core.theme.HiveBrand
 
-val StitchInk = Color(0xFF0F172A)
-val StitchMuted = Color(0xFF64748B)
-val StitchPage = Color(0xFFF8F9FC)
-val StitchRose = Color(0xFFE11D48)
-val StitchTeal = Color(0xFF004E58)
+val StitchInk get() = com.homeapp.core.theme.UiPalette.Text
+val StitchMuted get() = HiveBrand.Muted
+val StitchPage get() = HiveBrand.Page
+val StitchRose = HiveBrand.Plum
+val StitchTeal = HiveBrand.Plum
 
 @Composable
-fun StitchText(text: String, size: Int = 12, color: Color = StitchInk, weight: FontWeight = FontWeight.Medium,
+fun StitchText(text: String, size: Int = 12, color: Color = MaterialTheme.colorScheme.onSurface, weight: FontWeight = FontWeight.Medium,
                modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) {
     Text(text, modifier, color = color, fontSize = size.sp, lineHeight = (size + 4).sp,
         fontWeight = weight, fontFamily = JakartaFontFamily, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
@@ -52,40 +53,46 @@ fun StitchIcon(icon: ImageVector, color: Color, background: Color = color.copy(a
 }
 
 @Composable
-fun StitchHeader(onMenu: () -> Unit, onChat: () -> Unit, onWallet: () -> Unit, title: String? = null, subtitle: String? = null) {
-    Surface(color = StitchPage) {
-      Column {
-        Row(Modifier.fillMaxWidth().height(60.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onMenu,modifier=Modifier.semantics{contentDescription="Open menu"}) { Canvas(Modifier.size(20.dp)){repeat(3){index->val y=(4+index*6).dp.toPx();drawLine(StitchInk,Offset(0f,y),Offset(size.width,y),2.dp.toPx())}} }
-            Surface(shape = RoundedCornerShape(12.dp), color = Color(0xFFF2B544), shadowElevation = 3.dp) {
-                HiveMark(Modifier.size(32.dp))
+fun StitchHeader(onMenu: () -> Unit, onChat: () -> Unit, onWallet: () -> Unit) {
+    val ink = MaterialTheme.colorScheme.primary
+    Surface(color = MaterialTheme.colorScheme.background) {
+        Column {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onMenu, modifier = Modifier.semantics { contentDescription = "Open menu" }) {
+                    Canvas(Modifier.size(20.dp)) {
+                        repeat(3) { index ->
+                            val y = (4 + index * 6).dp.toPx()
+                            drawLine(ink, Offset(0f, y), Offset(size.width, y), 2.dp.toPx())
+                        }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = onChat) {
+                    Icon(IconChat, "Messages", Modifier.size(20.dp), tint = ink)
+                }
+                IconButton(onClick = onWallet, modifier = Modifier.semantics { contentDescription = "Wallet and rewards" }) {
+                    StitchIcon(IconWallet, ink, MaterialTheme.colorScheme.secondaryContainer, 34)
+                }
             }
-            Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                StitchText(title ?: "HIVE", if (title == null) 17 else 16, weight = FontWeight.ExtraBold, maxLines = 1)
-                StitchText(subtitle ?: "PROPERTY & LIVING", 9, StitchMuted, FontWeight.Bold, maxLines = 1)
-            }
-            IconButton(onClick = onChat) { Icon(IconChat, "Messages", Modifier.size(20.dp), tint = StitchMuted) }
-            IconButton(onClick = onWallet,modifier=Modifier.semantics{contentDescription="Wallet and rewards"}) { StitchIcon(IconWallet, Color(0xFFB86E00), Color(0xFFFFF5D9), 34) }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, thickness = .5.dp)
         }
-        HorizontalDivider(color = Color(0xFFE2E8F0), thickness = .5.dp)
-      }
     }
 }
 
 @Composable
 fun StitchCategorySwitch(selected: Int, onProperty: () -> Unit, onServices: () -> Unit, onPayments: () -> Unit) {
-    val accent = when(selected) { 1 -> Color(0xFF6D28D9); 2 -> Color(0xFF1E293B); else -> StitchTeal }
+    val accent = MaterialTheme.colorScheme.primary
     Surface(Modifier.fillMaxWidth().padding(horizontal=14.dp,vertical=10.dp),shape=RoundedCornerShape(16.dp),
-        color=Color(0xFFF1F5F9),border=BorderStroke(.7.dp,Color(0xFFE2E8F0))) {
+        color=MaterialTheme.colorScheme.primaryContainer,border=BorderStroke(.7.dp,MaterialTheme.colorScheme.outlineVariant)) {
         Row(Modifier.padding(4.dp),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
             listOf(Triple("Property",IconHome,onProperty),Triple("Home Services",IconWrench,onServices),Triple("Payments",IconCreditCard,onPayments))
                 .forEachIndexed { index,(label,icon,action) ->
-                    Surface(onClick=action,modifier=Modifier.weight(1f).heightIn(min=42.dp),shape=RoundedCornerShape(12.dp),
+                    Surface(onClick=action,modifier=Modifier.weight(1f).heightIn(min=48.dp),shape=RoundedCornerShape(12.dp),
                         color=if(index==selected)accent else Color.Transparent,shadowElevation=if(index==selected)3.dp else 0.dp) {
                         Row(Modifier.padding(horizontal=5.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.Center) {
-                            Icon(icon,null,Modifier.size(16.dp),tint=if(index==selected)Color.White else StitchMuted)
+                            Icon(icon,null,Modifier.size(16.dp),tint=if(index==selected)MaterialTheme.colorScheme.onPrimary else StitchMuted)
                             Spacer(Modifier.width(5.dp))
-                            StitchText(label,11,if(index==selected)Color.White else StitchMuted,FontWeight.Bold)
+                            StitchText(label,11,if(index==selected)MaterialTheme.colorScheme.onPrimary else StitchMuted,FontWeight.Bold)
                         }
                     }
                 }

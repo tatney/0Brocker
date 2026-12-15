@@ -1,5 +1,7 @@
 package com.homeapp.features.services.map
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,11 +43,10 @@ internal class DiscoveryViewport {
 /** Shared real OSM viewport; all overlays use the same projected camera as its tiles. */
 @Composable
 internal fun DiscoveryMapCanvas(pins:List<DiscoveryPin>,selectedId:Long?,onSelect:(Long)->Unit,
-    accent:Color,modifier:Modifier=Modifier,center:GeoPoint=GeoPoint(0.3476,32.5825),userPoint:GeoPoint?=null,initialZoom:Int=14,headerInsetDp:Int=0,roadRoute:RoadRoute?=null,viewport:DiscoveryViewport=remember{DiscoveryViewport()}) {
+    accent:Color,modifier:Modifier=Modifier,center:GeoPoint=GeoPoint(0.3476,32.5825),userPoint:GeoPoint?=null,initialZoom:Int=14,headerInsetDp:Int=0,roadRoute:RoadRoute?=null,viewport:DiscoveryViewport=remember{DiscoveryViewport()},compactControls:Boolean=false,bottomInsetDp:Int=0) {
     val density=LocalDensity.current
     val uriHandler=LocalUriHandler.current
     val provider=MapProviders.selected
-    var providersOpen by remember { mutableStateOf(false) }
     var expandedClusterIds by remember { mutableStateOf<List<Long>>(emptyList()) }
     val expandedPins = pins.filter { it.id in expandedClusterIds }
     if (expandedPins.isNotEmpty()) AlertDialog(
@@ -95,15 +96,9 @@ internal fun DiscoveryMapCanvas(pins:List<DiscoveryPin>,selectedId:Long?,onSelec
             drawPath(path,Color.White,style=Stroke(width=7.dp.toPx()))
             drawPath(path,accent,style=Stroke(width=4.dp.toPx()))
         } }
-        Box(Modifier.align(Alignment.TopEnd).padding(top=(headerInsetDp+12).dp,end=12.dp)) {
-            Surface(onClick={providersOpen=true},shape=RoundedCornerShape(18.dp),color=Color.White,shadowElevation=2.dp) { StitchText(provider.label+"  ⌄",10,StitchInk,modifier=Modifier.padding(horizontal=12.dp,vertical=8.dp)) }
-            DropdownMenu(providersOpen,{providersOpen=false}) {
-                BasemapProvider.entries.forEach { choice -> DropdownMenuItem(text={Text(if(choice==BasemapProvider.MAPBOX && MapProviders.config.mapboxToken.isBlank()) "Mapbox · token needed" else choice.label)},enabled=choice!=BasemapProvider.MAPBOX||MapProviders.config.mapboxToken.isNotBlank(),onClick={MapProviders.select(choice);providersOpen=false}) }
-            }
-        }
-        if(tilesUnavailable || slowLoading) Surface(Modifier.align(Alignment.TopStart).padding(start=12.dp,top=(headerInsetDp+48).dp),shape=RoundedCornerShape(10.dp),color=Color.White) {
+        if(tilesUnavailable || slowLoading) Surface(Modifier.align(Alignment.TopStart).padding(start=12.dp,top=(headerInsetDp+48).dp),shape=RoundedCornerShape(10.dp),color=com.homeapp.core.theme.UiPalette.Surface) {
             Row(verticalAlignment=Alignment.CenterVertically) {
-                StitchText(if(tilesUnavailable) "Map tiles unavailable" else "Map is taking longer to load",10,StitchMuted,modifier=Modifier.padding(start=10.dp))
+                StitchText(if(tilesUnavailable) "Map tiles unavailable" else "Map is taking longer to load",10,ServicesBrand.Muted,modifier=Modifier.padding(start=10.dp))
                 TextButton(onClick={tilesUnavailable=false;tilesLoading=true;slowLoading=false;retryKey++}){StitchText("Retry map tiles",10,accent)}
             }
         }
@@ -134,8 +129,8 @@ internal fun DiscoveryMapCanvas(pins:List<DiscoveryPin>,selectedId:Long?,onSelec
                 if(pin.serviceCategory!=null) {
                     val markerHeight=if(isSelected)76.dp else if(pin.distanceLabel!=null)66.dp else 48.dp
                     Box(Modifier.offset{IntOffset((point.x-markerPx/2).roundToInt(),(point.y-with(density){markerHeight.toPx()}).roundToInt())}.size(markerWidth,markerHeight)) {
-                        val markerLabel=if(isSelected) pin.label else pin.distanceLabel
-                        if(markerLabel!=null) Surface(Modifier.align(Alignment.TopCenter),shape=RoundedCornerShape(18.dp),color=Color.White,shadowElevation=2.dp){StitchText(markerLabel,if(isSelected)10 else 9,StitchInk,androidx.compose.ui.text.font.FontWeight.Bold,Modifier.padding(horizontal=if(isSelected)8.dp else 4.dp,vertical=if(isSelected)5.dp else 3.dp),maxLines=1)}
+                        val markerLabel=if(isSelected) pin.label else if(compactControls)null else pin.distanceLabel
+                        if(markerLabel!=null) Surface(Modifier.align(Alignment.TopCenter),shape=RoundedCornerShape(18.dp),color=com.homeapp.core.theme.UiPalette.Surface,shadowElevation=2.dp){StitchText(markerLabel,if(isSelected)10 else 9,ServicesBrand.Ink,androidx.compose.ui.text.font.FontWeight.Bold,Modifier.padding(horizontal=if(isSelected)8.dp else 4.dp,vertical=if(isSelected)5.dp else 3.dp),maxLines=1)}
                         ServiceObjectMarker(pin.serviceCategory,isSelected,"${pin.serviceCategory.label}: ${pin.label}",{onSelect(pin.id)},Modifier.align(Alignment.BottomCenter))
                     }
                 } else {
@@ -150,19 +145,19 @@ internal fun DiscoveryMapCanvas(pins:List<DiscoveryPin>,selectedId:Long?,onSelec
             }
         }
         userPoint?.let{point->val anchor=camera.project(point);Box(Modifier.offset{IntOffset(anchor.x.roundToInt()-10,anchor.y.roundToInt()-10)}.size(16.dp).background(Color(0xFF2563EB),CircleShape))}
-        Column(Modifier.align(Alignment.CenterEnd).padding(end=14.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-            Surface(shape=CircleShape,color=Color.White,shadowElevation=3.dp){IconButton(onClick={hasInteracted=true;camera=camera.copy(center=userPoint?:center)}){Icon(IconFitToScreen,"Recenter map",tint=accent)}}
-            Surface(shape=CircleShape,color=Color.White,shadowElevation=3.dp){IconButton(onClick={hasInteracted=true;camera=camera.atZoom(camera.zoom+1)}){Icon(IconPlus,"Zoom in",tint=StitchInk)}}
-            Surface(shape=CircleShape,color=Color.White,shadowElevation=3.dp){IconButton(onClick={hasInteracted=true;camera=camera.atZoom(camera.zoom-1)}){Icon(IconMinus,"Zoom out",tint=StitchInk)}}
+        Column(Modifier.align(if(compactControls)Alignment.BottomEnd else Alignment.CenterEnd).padding(end=14.dp,bottom=if(compactControls)(bottomInsetDp+40).dp else 0.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Surface(shape=CircleShape,color=com.homeapp.core.theme.UiPalette.Surface,shadowElevation=3.dp){IconButton(onClick={hasInteracted=true;camera=camera.copy(center=userPoint?:center)}){Icon(IconFitToScreen,"Recenter map",tint=ServicesBrand.Ink)}}
+            if(!compactControls)Surface(shape=CircleShape,color=com.homeapp.core.theme.UiPalette.Surface,shadowElevation=3.dp){IconButton(onClick={hasInteracted=true;camera=camera.atZoom(camera.zoom+1)}){Icon(IconPlus,"Zoom in",tint=ServicesBrand.Primary)}}
+            if(!compactControls)Surface(shape=CircleShape,color=com.homeapp.core.theme.UiPalette.Surface,shadowElevation=3.dp){IconButton(onClick={hasInteracted=true;camera=camera.atZoom(camera.zoom-1)}){Icon(IconMinus,"Zoom out",tint=ServicesBrand.Primary)}}
         }
-        Surface(modifier=Modifier.align(Alignment.BottomStart).padding(start=8.dp,bottom=2.dp),color=Color.White.copy(alpha=.94f),shape=RoundedCornerShape(4.dp)) {
+        Surface(modifier=Modifier.align(Alignment.BottomStart).padding(start=8.dp,bottom=(bottomInsetDp+6).dp),color=com.homeapp.core.theme.UiPalette.Surface.copy(alpha=.94f),shape=RoundedCornerShape(4.dp)) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 if(provider==BasemapProvider.MAPBOX) {
                     Icon(com.homeapp.core.icons.MapboxLogo,"Mapbox",Modifier.size(58.dp,18.dp).clickable{uriHandler.openUri("https://www.mapbox.com/")},tint=Color(0xFF334155))
-                    StitchText("© Mapbox",9,StitchMuted,modifier=Modifier.clickable{uriHandler.openUri("https://www.mapbox.com/about/maps/")}.padding(3.dp))
+                    StitchText("© Mapbox",9,ServicesBrand.Muted,modifier=Modifier.clickable{uriHandler.openUri("https://www.mapbox.com/about/maps/")}.padding(3.dp))
                 }
-                StitchText("© OpenStreetMap contributors",9,StitchMuted,modifier=Modifier.clickable{uriHandler.openUri("https://www.openstreetmap.org/copyright")}.padding(3.dp))
-                if(provider==BasemapProvider.MAPBOX) StitchText("Improve map",9,StitchMuted,modifier=Modifier.clickable{uriHandler.openUri("https://apps.mapbox.com/feedback/")}.padding(3.dp))
+                StitchText("© OpenStreetMap contributors",9,ServicesBrand.Muted,modifier=Modifier.clickable{uriHandler.openUri("https://www.openstreetmap.org/copyright")}.padding(3.dp))
+                if(provider==BasemapProvider.MAPBOX) StitchText("Improve map",9,ServicesBrand.Muted,modifier=Modifier.clickable{uriHandler.openUri("https://apps.mapbox.com/feedback/")}.padding(3.dp))
             }
         }
     }

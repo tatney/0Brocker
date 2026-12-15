@@ -614,3 +614,89 @@ revokeArrivalInvitations:
 UPDATE arrival_invitations SET revoked=1 WHERE route_id = ? AND owner_id = ?;
 arrivalInvitationByCode:
 SELECT r.payload FROM arrival_invitations i JOIN arrival_routes r ON r.id=i.route_id WHERE i.code=? AND i.revoked=0 AND i.expires_at>?;
+
+
+CREATE TABLE app_settings (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE account_profile_details (user_id INTEGER NOT NULL PRIMARY KEY, photo_path TEXT NOT NULL DEFAULT '', nin_last4 TEXT NOT NULL DEFAULT '', identity_status TEXT NOT NULL DEFAULT 'NOT_SUBMITTED');
+CREATE TABLE deleted_preview_accounts (email TEXT NOT NULL PRIMARY KEY);
+
+settingByKey:
+SELECT value FROM app_settings WHERE key = ?;
+saveSetting:
+INSERT OR REPLACE INTO app_settings(key,value) VALUES (?,?);
+profileDetails:
+SELECT * FROM account_profile_details WHERE user_id = ?;
+saveProfileDetails:
+INSERT OR REPLACE INTO account_profile_details(user_id,photo_path,nin_last4,identity_status) VALUES (?,?,?,?);
+updateUserContact:
+UPDATE users SET full_name = ?, phone = ? WHERE id = ?;
+markDeletedPreviewAccount:
+INSERT OR IGNORE INTO deleted_preview_accounts(email) VALUES (?);
+isDeletedPreviewAccount:
+SELECT count(*) FROM deleted_preview_accounts WHERE email = ?;
+removeProfileDetails:
+DELETE FROM account_profile_details WHERE user_id = ?;
+removeUserRecord:
+DELETE FROM users WHERE id = ?;
+removeUserSessions:
+DELETE FROM auth_sessions WHERE user_id = ?;
+removeUserNotes:
+DELETE FROM resident_notes WHERE user_id = ?;
+removeUserSearches:
+DELETE FROM saved_searches WHERE user_id = ?;
+removeUserWorkspace:
+DELETE FROM workspace_preferences WHERE user_id = ?;
+removeUserBusiness:
+DELETE FROM business_records WHERE user_id = ?;
+removeUserManagement:
+DELETE FROM management_enquiries WHERE user_id = ?;
+removeUserPlanInterest:
+DELETE FROM plan_interest WHERE user_id = ?;
+removeUserTraining:
+DELETE FROM marketplace_training_sessions WHERE user_id = ?;
+removeUserVerifications:
+DELETE FROM verification_applications WHERE user_id = ?;
+removeUserSuggestions:
+DELETE FROM service_suggestions WHERE user_id = ?;
+removeUserWalletTransactions:
+DELETE FROM wallet_transactions WHERE account_id IN (SELECT id FROM wallet_accounts WHERE user_id = ?);
+removeUserWallets:
+DELETE FROM wallet_accounts WHERE user_id = ?;
+removeUserServiceBookings:
+DELETE FROM service_bookings WHERE user_id = ?;
+removeUserFeedback:
+DELETE FROM booking_customer_feedback WHERE user_id = ?;
+removeUserFeedbackEvents:
+DELETE FROM booking_feedback_events WHERE user_id = ?;
+removeUserReviews:
+DELETE FROM reviews WHERE customer_id = ?;
+removeUserBookingPhotos:
+DELETE FROM booking_photo_files WHERE booking_id IN (SELECT id FROM marketplace_bookings WHERE customer_id = ?);
+removeUserQuotes:
+DELETE FROM quotes WHERE booking_id IN (SELECT id FROM marketplace_bookings WHERE customer_id = ?);
+removeUserBookings:
+DELETE FROM marketplace_bookings WHERE customer_id = ?;
+removeUserMessages:
+DELETE FROM messages WHERE conversation_id IN (SELECT id FROM conversations WHERE local_user_id = ? OR local_owner_id = ?);
+removeUserConversations:
+DELETE FROM conversations WHERE local_user_id = ? OR local_owner_id = ?;
+removeUserInvitations:
+DELETE FROM arrival_invitations WHERE owner_id = ?;
+removeUserRoutes:
+DELETE FROM arrival_routes WHERE owner_id = ?;
+removeUserPropertyOwners:
+DELETE FROM property_owners WHERE owner_id = ?;
+
+ownedPropertyIds:
+SELECT property_id FROM property_owners WHERE owner_id = ?;
+bookingPhotosByUser:
+SELECT f.path FROM booking_photo_files f JOIN marketplace_bookings b ON b.id=f.booking_id WHERE b.customer_id=?;
+removeOwnedProperty:
+DELETE FROM properties WHERE id = ?;
+remainingTourReferences:
+SELECT (SELECT count(*) FROM properties WHERE tour_media LIKE '%' || :asset || '%') + (SELECT count(*) FROM verification_applications WHERE payload LIKE '%' || :asset || '%');
+removeLocalTourAsset:
+DELETE FROM property_tour_local_assets WHERE id = ?;
+
+removePersonalDetails:
+DELETE FROM app_settings WHERE key = ?;

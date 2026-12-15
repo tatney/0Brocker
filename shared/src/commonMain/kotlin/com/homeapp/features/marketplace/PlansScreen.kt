@@ -1,5 +1,7 @@
 package com.homeapp.features.marketplace
 
+import com.homeapp.core.theme.HiveBrand
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -63,9 +65,9 @@ fun PlansScreen(onBack:()->Unit,initialPropertyType:String="Residential") {
                 }
             }
             PlanPanel {
-                Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){StitchIcon(IconCrown,Color(0xFFD4A017),Color(0xFFFFF8DA),42);Spacer(Modifier.height(12.dp));StitchText("Explore tools for your next chapter",17,weight=FontWeight.ExtraBold);StitchText("Free during launch. Future plans are optional.",12,StitchMuted,modifier=Modifier.padding(top=6.dp))}
+                Column(Modifier.fillMaxWidth(),horizontalAlignment=Alignment.CenterHorizontally){StitchIcon(IconCrown,HiveBrand.Plum,HiveBrand.Cream,42);Spacer(Modifier.height(12.dp));StitchText("Explore tools for your next chapter",17,weight=FontWeight.ExtraBold);StitchText("Free during launch. Future plans are optional.",12,StitchMuted,modifier=Modifier.padding(top=6.dp))}
                 Spacer(Modifier.height(20.dp))
-                Row(Modifier.fillMaxWidth().background(Color(0xFFF1F5F9),RoundedCornerShape(10.dp)).padding(12.dp),verticalAlignment=Alignment.CenterVertically){
+                Row(Modifier.fillMaxWidth().background(HiveBrand.Soft,RoundedCornerShape(10.dp)).padding(12.dp),verticalAlignment=Alignment.CenterVertically){
                     StitchText("Features",12,weight=FontWeight.Bold,modifier=Modifier.weight(1.5f))
                     StitchText("Free",12,StitchMuted,FontWeight.Bold,Modifier.weight(1f))
                     StitchText("Future Plans",11,StitchTeal,FontWeight.Bold,Modifier.weight(1f))
@@ -76,7 +78,7 @@ fun PlansScreen(onBack:()->Unit,initialPropertyType:String="Residential") {
                         StitchText(free,10,StitchMuted,modifier=Modifier.weight(1f))
                         StitchText(future,10,StitchTeal,FontWeight.Bold,Modifier.weight(1f))
                     }
-                    HorizontalDivider(color=Color(0xFFF1F5F9))
+                    HorizontalDivider(color=HiveBrand.Soft)
                 }
                 Spacer(Modifier.height(16.dp))
                 StitchText(when(plan){"PROVIDER_PRO"->"Provider Pro";"OWNER_PORTFOLIO"->"Owner Portfolio";else->"House Search Pass"},16,weight=FontWeight.ExtraBold)
@@ -88,18 +90,18 @@ fun PlansScreen(onBack:()->Unit,initialPropertyType:String="Residential") {
                 if(notice.isNotBlank())StitchText(notice,12,StitchTeal)
             }
         }
-        Surface(color=Color.White,shadowElevation=4.dp){Button(onClick={scope.launch{scroll.animateScrollTo(scroll.maxValue)}},modifier=Modifier.fillMaxWidth().padding(10.dp),shape=RoundedCornerShape(8.dp),colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF00897B))){StitchText("Show $propertyType Plans",14,Color.White,FontWeight.ExtraBold,Modifier.padding(vertical=5.dp))}}
+        Surface(color=com.homeapp.core.theme.UiPalette.Surface,shadowElevation=4.dp){Button(onClick={scope.launch{scroll.animateScrollTo(scroll.maxValue)}},modifier=Modifier.fillMaxWidth().padding(10.dp),shape=RoundedCornerShape(8.dp),colors=ButtonDefaults.buttonColors(containerColor=HiveBrand.Plum)){StitchText("Show $propertyType Plans",14,Color.White,FontWeight.ExtraBold,Modifier.padding(vertical=5.dp))}}
     }
 }
 @Composable
-private fun PlanPanel(content:@Composable ColumnScope.()->Unit){Surface(shape=RoundedCornerShape(18.dp),color=Color.White,border=BorderStroke(1.dp,Color(0xFFF0F1F4)),shadowElevation=2.dp){Column(Modifier.fillMaxWidth().padding(16.dp),content=content)}}
+private fun PlanPanel(content:@Composable ColumnScope.()->Unit){Surface(shape=RoundedCornerShape(18.dp),color=com.homeapp.core.theme.UiPalette.Surface,border=BorderStroke(1.dp,HiveBrand.Border),shadowElevation=2.dp){Column(Modifier.fillMaxWidth().padding(16.dp),content=content)}}
 @Composable
 private fun PlanChoice(title:String,subtitle:String,icon:ImageVector,selected:Boolean,modifier:Modifier,onClick:()->Unit){
-    Surface(onClick=onClick,modifier=modifier.heightIn(min=96.dp),shape=RoundedCornerShape(12.dp),color=Color.White,border=BorderStroke(if(selected)2.dp else 1.dp,if(selected)Color(0xFF00897B) else Color(0xFFE2E8F0))){
+    Surface(onClick=onClick,modifier=modifier.heightIn(min=96.dp),shape=RoundedCornerShape(12.dp),color=com.homeapp.core.theme.UiPalette.Surface,border=BorderStroke(if(selected)2.dp else 1.dp,if(selected)HiveBrand.Plum else HiveBrand.Border)){
         Box(Modifier.padding(12.dp)){
-            if(selected)Icon(IconCheck,null,Modifier.align(Alignment.TopEnd).size(18.dp),tint=Color(0xFF00897B))
+            if(selected)Icon(IconCheck,null,Modifier.align(Alignment.TopEnd).size(18.dp),tint=HiveBrand.Plum)
             Column(Modifier.fillMaxWidth().padding(top=7.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(8.dp)){
-                Icon(icon,null,Modifier.size(28.dp),tint=Color(0xFFB8842B));StitchText(title,14,weight=if(selected)FontWeight.ExtraBold else FontWeight.Medium)
+                Icon(icon,null,Modifier.size(28.dp),tint=HiveBrand.Plum);StitchText(title,14,weight=if(selected)FontWeight.ExtraBold else FontWeight.Medium)
                 if(subtitle.isNotBlank())StitchText(subtitle,10,StitchMuted)
             }
         }

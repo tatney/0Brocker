@@ -28,9 +28,10 @@ object DatabaseProvider {
     fun initialize(driver: SqlDriver = createPlatformDriver()) {
         if (_database != null) return
         val db = HomeAppDatabase(driver)
-        if (db.homeAppDatabaseQueries.userCount().executeAsOne() == 0L) {
+        if (db.homeAppDatabaseQueries.userCount().executeAsOne() == 0L && db.homeAppDatabaseQueries.settingByKey("seeded").executeAsOneOrNull() != "true") {
             SeedData.seed(db)
         }
+        db.homeAppDatabaseQueries.saveSetting("seeded","true")
         SeedData.ensureTestAccount(db)
         SeedData.ensureRoleTestAccounts(db)
         _database = db

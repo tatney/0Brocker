@@ -24,6 +24,33 @@ Hive account and destination branding is committed and pushed (`09f51e8`). Tour 
 | Privacy compliance operations | Draft notice, off-by-default optional processing and rights-request queue implemented | Complete legal bases, retention/deletion schedules, actual request fulfilment, restriction/objection enforcement, processor/transfer review, applicable Uganda PDPO registration and GDPR scope review. No compliance certification claimed |
 | Production rollout | Production app left unchanged; Preview contains local changes | Complete staging and coordinated deployment, then production acceptance checks |
 
+## Requested features: tenant management and rent payments - 10 December 2026
+
+| Feature | Current state | Remaining work |
+| --- | --- | --- |
+| RENT-01: Owner tenant and rent management | Requested; not implemented | Tenancies linked to units, lease/deposit/rent schedules, balances/arrears, statements, reminders and tenant maintenance requests |
+| RENT-02: Tenant-to-owner payments and automatic receipts | Requested; not implemented; live payment collection inactive | Connect payment-provider settlement to owner accounts, confirm transactions server-side, update rent ledger and generate traceable receipts for both parties; handle partial payments, failures, reversals and reconciliation |
+
+See [scope, acceptance criteria, dependencies and open decisions](TENANCY-AND-RENT-FEATURES.md). These are future implementation items, not active paid features or a separate Owner APK release.
+
+## Requested features: pricing, service integrity and badges - 10 December 2026
+
+| Feature | Current state | Remaining work |
+| --- | --- | --- |
+| PRICE-01: Pricing and three-month trials | User decisions logged; inactive | 10% provider commission, UGX 240,000/property/year listings, USD 3/week or 10/month or 60/year search; define premium/trial boundaries and implement billing |
+| JOB-01: Completion evidence and commission safeguards | Requested; design proposed | Arrival/quote/completion records, disputed non-service claims, commission settlement, fair provider visibility restrictions and appeals |
+| TRUST-01: Earned provider badges | Requested and discussed; not implemented | Separate identity/trade verification from reliability, attribute cancellations fairly, define thresholds, notices, appeals and badge recovery |
+
+See [confirmed decisions, proposed designs and acceptance criteria](PRICING-SERVICE-TRUST-FEATURES.md). These commercial decisions replace conflicting earlier flat-fee proposals; they do not activate charges or imply the suggested details are all approved.
+
+## Requested feature: trusted materials marketplace - 10 December 2026
+
+| Feature | Current state | Remaining work |
+| --- | --- | --- |
+| MATERIALS-01: Trusted suppliers and in-app materials quotes | Requested; not implemented | Review partners, organise service-related materials catalogues, build itemised job quotes and customer approval; define stock/pricing, ordering, fulfilment and commission boundaries |
+
+See [scope, phased delivery, acceptance criteria and open decisions](TRUSTED-MATERIALS-MARKETPLACE.md). Ordering/payment integrations are proposed later phases; materials commission and partner fees are not agreed.
+
 ## Explicitly deferred
 
 - Background incoming-call notifications/ringing and lock-screen answering.
@@ -60,3 +87,13 @@ These remain open in earlier release notes; they have not been newly verified du
 ## Update convention
 
 For each item, record what remains, its dependency, verification evidence and whether deployment actually happened. Keep user-deferred work distinct from blocked or unimplemented work. Change status only when observed evidence supports it. Git records working-tree changes separately; this checklist does not imply those edits are committed or remotely backed up.
+
+## Source checkpoint: 15 December 2026
+
+Current Android Settings/profile, saved destinations, service-map navigation, shared palette and tracked APK build tooling were validated together before committing the pending source.
+
+- `:shared:jvmTest :androidApp:assembleDebug -PpreviewApp=true --offline --console=plain` succeeded; Gradle reused current task outputs. JVM XML results report 171 passed, one skipped, zero failures/errors.
+- Account endpoint and database tests: six passed, zero failures.
+- Commit preflight checked 112 candidate files: no secret findings or oversized files. `git diff --check` passed.
+- This is a source/build checkpoint, not a new distributed APK or fresh device acceptance. The latest recorded live map acceptance is build 24; version counter 25 is Preview.
+- Settings/account migrations and account-profile deployment remain pending according to the release records; hosted deployment was not attempted in this checkpoint. Encryption/privacy rollout, real multi-role acceptance, map hosting readiness and production signing remain outstanding.

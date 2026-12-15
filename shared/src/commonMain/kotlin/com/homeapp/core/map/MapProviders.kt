@@ -13,9 +13,11 @@ data class MapProviderConfig(
     val mapboxStyle: String = "mapbox/streets-v12",
     val osmTileTemplate: String = TileMath.OSM_TILE_URL,
     val valhallaBaseUrl: String = "https://valhalla1.openstreetmap.de",
+    val provider: BasemapProvider = BasemapProvider.OPENSTREETMAP,
 ) {
     init {
         require(mapboxToken.isBlank() || mapboxToken.startsWith("pk.")) { "Use a public Mapbox token" }
+        require(provider!=BasemapProvider.MAPBOX || mapboxToken.isNotBlank()) { "Configured Mapbox basemap needs a public token" }
         require(mapboxStyle.matches(Regex("[A-Za-z0-9_-]+/[A-Za-z0-9_-]+"))) { "Invalid Mapbox style" }
         require(osmTileTemplate.startsWith("https://") && listOf("{z}","{x}","{y}").all { it in osmTileTemplate })
         require(valhallaBaseUrl.isBlank() || valhallaBaseUrl.startsWith("https://"))
@@ -32,11 +34,7 @@ data class MapProviderConfig(
 object MapProviders {
     var config by mutableStateOf(MapProviderConfig())
         private set
-    var selected by mutableStateOf(BasemapProvider.OPENSTREETMAP)
-        private set
-    fun configure(config: MapProviderConfig) { this.config=config; selected=BasemapProvider.OPENSTREETMAP }
-    fun select(provider: BasemapProvider) {
-        require(provider != BasemapProvider.MAPBOX || config.mapboxToken.isNotBlank()) { "Mapbox is not configured" }
-        selected=provider
-    }
+    val selected get()=config.provider
+    // Controlled by platform bootstrap/deployment configuration, never a consumer map action.
+    fun configure(config: MapProviderConfig) { this.config=config }
 }

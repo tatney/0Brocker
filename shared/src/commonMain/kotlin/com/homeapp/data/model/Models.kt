@@ -33,6 +33,9 @@ data class User(
     val avatarEmoji: String,
     val isProfessional: Boolean,
     val passwordHash: String = "",
+    val photoUrl: String = "",
+    val ninLast4: String = "",
+    val identityStatus: String = "NOT_SUBMITTED",
 )
 
 sealed interface AuthState {

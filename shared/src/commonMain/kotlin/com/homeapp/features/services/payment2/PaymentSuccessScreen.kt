@@ -1,5 +1,7 @@
 package com.homeapp.features.services.payment2
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,8 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.homeapp.core.theme.kAccentTeal
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kRadiusLG
 import com.homeapp.core.theme.kSpaceLG
 import com.homeapp.core.theme.kSpaceMD
@@ -34,7 +34,6 @@ import com.homeapp.core.theme.kSpaceXL
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kSurface
 import com.homeapp.core.theme.kSurfaceGrey
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.CTAButton
 import com.homeapp.data.model.formatUgx
 
@@ -63,7 +62,7 @@ fun PaymentSuccessScreen(
                 Box(
                     modifier = Modifier
                         .size(100.dp)
-                        .background(kAccentTeal.copy(alpha = 0.12f), CircleShape),
+                        .background(ServicesBrand.Primary.copy(alpha = 0.12f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text("✅", fontSize = 48.sp)
@@ -83,7 +82,7 @@ fun PaymentSuccessScreen(
                 Text(
                     "${formatUgx(totalCost.toDouble())} paid successfully",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = kTextSecondary,
+                    color = ServicesBrand.Muted,
                 )
 
                 Spacer(Modifier.height(kSpaceLG))
@@ -107,13 +106,13 @@ fun PaymentSuccessScreen(
 
                 Spacer(Modifier.height(kSpaceXL))
 
-                CTAButton(text = "Rate Provider", onClick = onRateProvider, backgroundColor = kPrimaryRed)
+                CTAButton(text = "Rate Provider", onClick = onRateProvider, backgroundColor = ServicesBrand.Primary)
                 Spacer(Modifier.height(kSpaceSM))
                 CTAButton(
                     text = "View Booking",
                     onClick = onViewBooking,
                     backgroundColor = kSurface,
-                    textColor = kPrimaryRed,
+                    textColor = ServicesBrand.Primary,
                 )
             }
         }
@@ -126,7 +125,7 @@ private fun DetailRow(label: String, value: String) {
         modifier = Modifier.fillMaxWidth().padding(vertical = kSpaceXS),
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = kTextSecondary)
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = ServicesBrand.Muted)
         Text(value, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
     }
 }

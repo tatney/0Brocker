@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services
 
+import com.homeapp.core.theme.ServicesBrand
+
 import com.homeapp.core.time.formatRelativeAge
 
 import androidx.compose.foundation.background
@@ -47,13 +49,11 @@ import kotlinx.coroutines.flow.combine
 import com.homeapp.core.icons.IconCheck
 import com.homeapp.core.icons.IconClock
 import com.homeapp.core.icons.IconClose
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kStatusSuccess
 import com.homeapp.core.theme.kStatusWarning
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.theme.AppSpacing
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.AppIconTile
@@ -160,14 +160,14 @@ private fun BookingRow(booking: Booking, onClick: () -> Unit) {
                     Text(
                         text = "Booking #${booking.id}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = kTextSecondary,
+                        color = ServicesBrand.Muted,
                     )
                 }
             }
             Text(
                 text = formatRelativeAge(booking.createdAtEpoch),
                 style = MaterialTheme.typography.labelSmall,
-                color = kTextSecondary,
+                color = ServicesBrand.Muted,
             )
         }
     }
@@ -188,7 +188,7 @@ private data class BookingStatusStyle(
 private fun bookingStatusStyle(status: String): BookingStatusStyle = when (status.uppercase()) {
     "CONFIRMED" -> BookingStatusStyle(IconClock, "Confirmed", kStatusSuccess)
     "COMPLETED" -> BookingStatusStyle(IconCheck, "Completed", kStatusSuccess)
-    "CANCELLED" -> BookingStatusStyle(IconClose, "Cancelled", kPrimaryRed)
+    "CANCELLED" -> BookingStatusStyle(IconClose, "Cancelled", ServicesBrand.Primary)
     "PENDING" -> BookingStatusStyle(IconClock, "Pending", kStatusWarning)
-    else -> BookingStatusStyle(IconClock, status.ifBlank { "Unknown" }, kTextSecondary)
+    else -> BookingStatusStyle(IconClock, status.ifBlank { "Unknown" }, ServicesBrand.Muted)
 }

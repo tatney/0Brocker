@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import com.homeapp.core.theme.ServicesBrand
 import com.homeapp.core.theme.HiveBrand
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -83,7 +84,7 @@ fun HomeDashboardScreen(
                     }
                 }
             }
-            GradientTile(listOf(Color(0xFF2D2063),Color(0xFF3B2B85),Color(0xFF4C36A6)),Modifier.fillMaxWidth(),onServices) {
+            GradientTile(ServicesBrand.Gradient,Modifier.fillMaxWidth(),onServices) {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                     StitchText("Home Services",16,Color.White,FontWeight.ExtraBold)
                     Spacer(Modifier.width(7.dp));StitchPill("POPULAR",StitchInk,Color(0xFFFBBF24))
@@ -138,7 +139,7 @@ private fun IconLine(icon:ImageVector,text:String,color:Color) {
 }
 @Composable
 private fun HomeMicroService(title:String,subtitle:String,tag:String,icon:ImageVector,color:Color,modifier:Modifier,onClick:()->Unit) {
-    Surface(onClick=onClick,modifier=modifier.height(106.dp),shape=RoundedCornerShape(12.dp),color=Color.White.copy(alpha=.10f),border=BorderStroke(1.dp,Color.White.copy(alpha=.15f))) {
+    Surface(onClick=onClick,modifier=modifier.height(106.dp),shape=RoundedCornerShape(12.dp),color=com.homeapp.core.theme.UiPalette.Surface.copy(alpha=.10f),border=BorderStroke(1.dp,Color.White.copy(alpha=.15f))) {
         Column(Modifier.padding(9.dp)) {
             StitchText(title,11,Color.White,FontWeight.ExtraBold);StitchText(subtitle,9,color,modifier=Modifier.padding(top=3.dp),maxLines=1)
             Spacer(Modifier.weight(1f));Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically){StitchText(tag,9,color,FontWeight.Bold,Modifier.weight(1f));StitchIcon(icon,color,color.copy(alpha=.18f),28)}

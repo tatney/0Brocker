@@ -18,7 +18,6 @@ internal fun serviceQueryMatches(provider: ServiceProvider, query: String): Bool
 
 internal fun serviceMapResults(providers: List<ServiceProvider>,query: String,category: ServiceCategory,
     ratingOnly: Boolean,sort: SortOption): List<ServiceProvider> {
-    if(query.isBlank()) return emptyList()
     val matching=providers.filter {it.status==ProviderStatus.AVAILABLE && category.matches(it.category) && serviceQueryMatches(it,query) && (!ratingOnly || it.rating>=4.5)}
     return if(sort==SortOption.LOWEST_PRICE) matching.sortedWith(compareBy<ServiceProvider>{it.priceFrom}.thenBy{it.distanceKm})
     else matching.sortedWith(compareBy<ServiceProvider>{it.distanceKm}.thenBy{it.id})

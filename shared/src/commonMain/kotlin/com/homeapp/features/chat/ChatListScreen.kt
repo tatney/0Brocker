@@ -1,5 +1,7 @@
 package com.homeapp.features.chat
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -14,6 +16,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.homeapp.core.theme.HiveBrand
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -50,47 +53,47 @@ fun ChatListScreen(onOpenThread:(Long)->Unit,onBack:()->Unit={},viewModel:ChatLi
     val selectedSample=rows.firstOrNull{it.id==sampleThread}
     if(selectedSample!=null){androidx.compose.ui.backhandler.BackHandler{sampleThread=null};SampleInboxThread(selectedSample,{sampleThread=null},onBrowse);return}
     val visible=rows.filter{(query.isBlank()||"${it.name} ${it.message} ${it.context}".contains(query.trim(),true))&&when(filter){"Property Owners"->it.role=="Owner";"Service Pros"->it.role=="Partner";"Unread"->it.unread>0;else->true}}
-    Column(Modifier.fillMaxSize().background(StitchPage).navigationBarsPadding()) {
-        Surface(color=StitchPage){Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically){
+    Column(Modifier.fillMaxSize().background(ServicesBrand.Page).navigationBarsPadding().imePadding()) {
+        Surface(color=ServicesBrand.Page){Row(Modifier.fillMaxWidth().heightIn(min=64.dp).padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically){
             IconButton(onClick=onBack){Icon(IconBack,"Back")};StitchText("Inbox Messages",20,weight=FontWeight.Bold,modifier=Modifier.weight(1f))
             Box{IconButton(onClick={showMenu=true}){Icon(IconSliders,"Inbox options",Modifier.size(20.dp))};DropdownMenu(showMenu,{showMenu=false}){DropdownMenuItem(text={Text("Unread messages")},onClick={filter="Unread";tab=0;showMenu=false});DropdownMenuItem(text={Text("New inquiry")},onClick={showMenu=false;onBrowse()})}}
-            IconButton(onClick=onProfile){StitchIcon(IconPerson,Color.White,StitchTeal,32)}
+            IconButton(onClick=onProfile){StitchIcon(IconPerson,Color.White,ServicesBrand.Primary,32)}
         }}
         Row(Modifier.fillMaxWidth().background(Color.White)){
             listOf("Chat","Call","Feedback").forEachIndexed{index,label->Column(Modifier.weight(1f)){
-                TextButton(onClick={tab=index},modifier=Modifier.fillMaxWidth().height(48.dp)){StitchText(label,16,if(tab==index)StitchInk else StitchMuted,if(tab==index)FontWeight.Bold else FontWeight.Medium)}
-                Box(Modifier.fillMaxWidth().height(2.dp).background(if(tab==index)Color(0xFFBC1C26)else Color.Transparent))
+                TextButton(onClick={tab=index},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){StitchText(label,16,if(tab==index)ServicesBrand.Primary else ServicesBrand.Muted,if(tab==index)FontWeight.Bold else FontWeight.Medium)}
+                Box(Modifier.fillMaxWidth().height(2.dp).background(if(tab==index)ServicesBrand.Primary else Color.Transparent))
             }}
         }
         if(tab==0) {
             Column(Modifier.padding(horizontal=16.dp,vertical=14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                OutlinedTextField(query,{query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,shape=RoundedCornerShape(16.dp),placeholder={StitchText("Search chats, owners, or listing…",13,StitchMuted)},leadingIcon={Icon(IconSearch,null,Modifier.size(20.dp))},colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=Color.Transparent,focusedBorderColor=StitchTeal,unfocusedContainerColor=Color.White,focusedContainerColor=Color.White))
+                OutlinedTextField(query,{query=it},modifier=Modifier.fillMaxWidth(),singleLine=true,shape=RoundedCornerShape(16.dp),placeholder={StitchText("Search chats, owners, or listing…",13,ServicesBrand.Muted)},leadingIcon={Icon(IconSearch,null,Modifier.size(20.dp))},colors=OutlinedTextFieldDefaults.colors(unfocusedBorderColor=Color.Transparent,focusedBorderColor=ServicesBrand.Primary,unfocusedContainerColor=Color.White,focusedContainerColor=Color.White))
                 Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                    listOf("All Messages","Property Owners","Service Pros","Unread").forEach{label->Surface(onClick={filter=label},shape=RoundedCornerShape(10.dp),color=if(filter==label)StitchTeal else Color.White){StitchText(label,12,if(filter==label)Color.White else StitchMuted,FontWeight.SemiBold,Modifier.padding(horizontal=14.dp,vertical=10.dp))}}
+                    listOf("All Messages","Property Owners","Service Pros","Unread").forEach{label->Surface(onClick={filter=label},shape=RoundedCornerShape(10.dp),color=if(filter==label)ServicesBrand.Primary else Color.White){StitchText(label,12,if(filter==label)Color.White else ServicesBrand.Muted,FontWeight.SemiBold,Modifier.padding(horizontal=14.dp,vertical=10.dp))}}
                 }
-                if(rows.any{it.sample})StitchText("Sample conversations · offline preview",10,StitchMuted)
+                if(rows.any{it.sample})StitchText("Sample conversations · offline preview",10,ServicesBrand.Muted)
             }
             Box(Modifier.weight(1f)) {
                 LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(start=16.dp,end=16.dp,bottom=88.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                     if(visible.isEmpty())item{EmptyState("No matching conversations",subtitle="Try another search or start a property enquiry.",icon=IconChat,actionLabel="Browse properties",onAction=onBrowse)}
                     items(visible,key={it.id}){row->
-                        Surface(onClick={if(row.sample)sampleThread=row.id else onOpenThread(row.id)},shape=RoundedCornerShape(18.dp),color=Color.White,shadowElevation=1.dp){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+                        Surface(onClick={if(row.sample)sampleThread=row.id else onOpenThread(row.id)},shape=RoundedCornerShape(18.dp),color=com.homeapp.core.theme.UiPalette.Surface,shadowElevation=1.dp){Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
                             Row(horizontalArrangement=Arrangement.spacedBy(12.dp)){
-                                Surface(shape=RoundedCornerShape(14.dp),color=Color(0xFFCDE7ED)){Box(Modifier.size(46.dp),contentAlignment=Alignment.Center){if(row.role=="Partner")Icon(IconBroom,null,tint=StitchTeal)else if(row.role=="Preview")Icon(IconShieldCheck,null,tint=StitchTeal)else StitchText(row.name.split(" ").take(2).joinToString(""){it.take(1)},18,StitchTeal,FontWeight.Bold)}}
+                                Surface(shape=RoundedCornerShape(14.dp),color=ServicesBrand.Soft){Box(Modifier.size(46.dp),contentAlignment=Alignment.Center){if(row.role=="Partner")Icon(IconBroom,null,tint=ServicesBrand.Primary)else if(row.role=="Preview")Icon(IconShieldCheck,null,tint=ServicesBrand.Primary)else StitchText(row.name.split(" ").take(2).joinToString(""){it.take(1)},18,ServicesBrand.Ink,FontWeight.Bold)}}
                                 Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)){
-                                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){StitchText(row.name,15,weight=FontWeight.Bold,modifier=Modifier.weight(1f),maxLines=1);StitchPill(row.role,StitchTeal,Color(0xFFCDE7ED))}
-                                    StitchText(row.message,13,StitchInk,maxLines=2)
+                                    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(6.dp)){StitchText(row.name,15,weight=FontWeight.Bold,modifier=Modifier.weight(1f),maxLines=1);StitchPill(row.role,ServicesBrand.Primary,ServicesBrand.Soft)}
+                                    StitchText(row.message,13,ServicesBrand.Ink,maxLines=2)
                                 }
                             }
                             Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){
-                                Surface(Modifier.weight(1f),shape=RoundedCornerShape(8.dp),color=Color(0xFFF1F4F6)){StitchText(row.context,11,StitchTeal,FontWeight.SemiBold,Modifier.padding(8.dp),maxLines=1)}
-                                if(row.unread>0)Badge(containerColor=Color(0xFFBC1C26)){Text(row.unread.toString(),Modifier.padding(2.dp))}else StitchText(row.time,9,StitchMuted)
+                                Surface(Modifier.weight(1f),shape=RoundedCornerShape(8.dp),color=ServicesBrand.Soft){StitchText(row.context,11,ServicesBrand.Ink,FontWeight.SemiBold,Modifier.padding(8.dp),maxLines=1)}
+                                if(row.unread>0)Badge(containerColor=ServicesBrand.Primary){Text(row.unread.toString(),Modifier.padding(2.dp))}else StitchText(row.time,9,ServicesBrand.Muted)
                             }
                         }}
                     }
-                    item{Surface(shape=RoundedCornerShape(16.dp),color=Color(0xFFF1F4F6)){Row(Modifier.padding(16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){StitchIcon(IconShieldCheck,StitchTeal,Color.White);Column{StitchText("Your conversations, your choice",12,weight=FontWeight.Bold);StitchText("Share contact details only when you are comfortable.",11,StitchMuted)}}}}
+                    item{Surface(shape=RoundedCornerShape(16.dp),color=ServicesBrand.Soft){Row(Modifier.padding(16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)){StitchIcon(IconShieldCheck,ServicesBrand.Primary,Color.White);Column(Modifier.weight(1f)){StitchText("Your conversations, your choice",12,weight=FontWeight.Bold);StitchText("Share contact details only when you are comfortable.",11,ServicesBrand.Muted)}}}}
                 }
-                FloatingActionButton(onClick=onBrowse,modifier=Modifier.align(Alignment.BottomEnd).padding(16.dp),shape=RoundedCornerShape(30.dp),containerColor=StitchTeal){Row(Modifier.padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){Icon(IconChat,null,tint=Color.White);StitchText("New Inquiry",14,Color.White,FontWeight.Bold)}}
+                FloatingActionButton(onClick=onBrowse,modifier=Modifier.align(Alignment.BottomEnd).padding(16.dp),shape=RoundedCornerShape(30.dp),containerColor=ServicesBrand.Primary){Row(Modifier.padding(horizontal=18.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)){Icon(IconChat,null,tint=Color.White);StitchText("New Inquiry",14,Color.White,FontWeight.Bold)}}
             }
         }else if(tab==1) VoiceCallHistory(state.conversations,onOpenThread,Modifier.weight(1f))
         else Box(Modifier.weight(1f),contentAlignment=Alignment.Center){EmptyState("Your service feedback",subtitle="Open a booking to review completed work or report a problem.",icon=IconStar,actionLabel="Open my bookings",onAction=onBookings)}
@@ -101,10 +104,10 @@ fun ChatListScreen(onOpenThread:(Long)->Unit,onBack:()->Unit={},viewModel:ChatLi
 private fun SampleInboxThread(row:InboxCard,onBack:()->Unit,onBrowse:()->Unit) {
     var draft by rememberSaveable(row.id){mutableStateOf("")}
     var messages by rememberSaveable(row.id){mutableStateOf(listOf(row.message))}
-    Column(Modifier.fillMaxSize().background(StitchPage).navigationBarsPadding()){
+    Column(Modifier.fillMaxSize().background(ServicesBrand.Page).navigationBarsPadding().imePadding()){
         AppTopBar(row.name,onBack=onBack,subtitle="Offline sample thread")
-        LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){item{StitchPill("Sample only · no messages are delivered",StitchTeal)};items(messages.size){index->Surface(shape=RoundedCornerShape(14.dp),color=Color.White){StitchText(messages[index],14,modifier=Modifier.padding(14.dp))}}}
-        Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically){OutlinedTextField(draft,{draft=it},modifier=Modifier.weight(1f),placeholder={Text("Try a sample message")},shape=RoundedCornerShape(16.dp));IconButton(onClick={if(draft.isNotBlank()){messages=messages+"You: $draft";draft=""}},enabled=draft.isNotBlank()){Icon(IconSend,"Send sample message",tint=StitchTeal)}}
-        TextButton(onClick=onBrowse,modifier=Modifier.fillMaxWidth()){StitchText("Start an actual property enquiry",12,StitchTeal,FontWeight.Bold)}
+        LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){item{StitchPill("Sample only · no messages are delivered",ServicesBrand.Primary)};items(messages.size){index->Surface(shape=RoundedCornerShape(14.dp),color=com.homeapp.core.theme.UiPalette.Surface){StitchText(messages[index],14,modifier=Modifier.padding(14.dp))}}}
+        Row(Modifier.padding(12.dp),verticalAlignment=Alignment.CenterVertically){OutlinedTextField(draft,{draft=it},modifier=Modifier.weight(1f),placeholder={Text("Try a sample message")},shape=RoundedCornerShape(16.dp));IconButton(onClick={if(draft.isNotBlank()){messages=messages+"You: $draft";draft=""}},enabled=draft.isNotBlank()){Icon(IconSend,"Send sample message",tint=ServicesBrand.Primary)}}
+        TextButton(onClick=onBrowse,modifier=Modifier.fillMaxWidth()){StitchText("Start an actual property enquiry",12,ServicesBrand.Ink,FontWeight.Bold)}
     }
 }

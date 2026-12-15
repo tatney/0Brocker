@@ -38,3 +38,6 @@ content_path = "./supabase/templates/confirmation.html"
 
 [realtime]
 enabled = true
+
+[functions.account-profile]
+verify_jwt = false
