@@ -114,3 +114,5 @@ Requested registration fields, matching password validation, private profile see
 ## Brevo SMTP update: 15 December 2026
 
 Brevo SMTP is configured in Supabase using the verified sender and an SMTP key stored only in ignored local configuration and hosted secrets. Six-digit codes, one-hour expiry and code-only Hive confirmation/recovery templates are deployed and verified by configuration readback. Email confirmation remains mandatory. This supersedes the earlier free-plan template blocker. No delivery test email has been sent yet; inbox delivery and complete phone signup/code acceptance remain pending. The Gmail sender carries Brevo's freemail-domain deliverability recommendation. No paid plan was activated.
+
+15 December, build 31: disabled unreleased live calls and gated foreground call polling on onboarding completion. Call-history errors no longer reach unrelated screens. Build installed and launch checked; signed-in onboarding retry remains pending. Call backend rollout remains separate.

@@ -20,6 +20,8 @@ fun VoiceCallHost() {
 @Composable
 private fun VoiceCallContent() {
     val identity by SupabaseGateway.identity.collectAsState()
+    val auth by com.homeapp.data.AppContainer.authRepository.observeSession().collectAsState(com.homeapp.data.model.AuthState.SignedOut)
+    val onboarded=(auth as? com.homeapp.data.model.AuthState.SignedIn)?.isOnboarded==true
     val foreground by VoiceCalls.foreground.collectAsState()
     val current by VoiceCalls.current.collectAsState()
     val media=VoiceCalls.media
@@ -29,12 +31,12 @@ private fun VoiceCallContent() {
     var busy by remember {mutableStateOf(false)}
     val scope=rememberCoroutineScope()
     var joined by remember {mutableStateOf<String?>(null)}
-    LaunchedEffect(identity,foreground) {
-        if(identity==null || CloudRuntime.preview || !foreground) {
+    LaunchedEffect(identity,foreground,onboarded) {
+        if(identity==null || !VoiceCalls.available || !onboarded || !foreground) {
             joined=null
             media?.disconnect();VoiceCalls.ringing(false)
             incoming=null
-            if(identity==null) VoiceCalls.current.value=null
+            if(identity==null || !onboarded || !VoiceCalls.available) VoiceCalls.current.value=null
             return@LaunchedEffect
         }
         while(isActive) {

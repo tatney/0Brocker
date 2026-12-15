@@ -15,6 +15,10 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun VoiceCallHistory(conversations: List<ChatConversation>, onOpen: (Long)->Unit, modifier: Modifier = Modifier) {
+    if(!VoiceCalls.available && !CloudRuntime.preview) {
+        Column(modifier.padding(16.dp)) {Text("Voice calls",style=MaterialTheme.typography.titleLarge);Text("Voice calling is not available in this release.")}
+        return
+    }
     var calls by remember {mutableStateOf<List<VoiceCall>>(emptyList())}
     var error by remember {mutableStateOf<String?>(null)}
     LaunchedEffect(Unit) {

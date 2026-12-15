@@ -31,7 +31,7 @@ fun ChatSecurityControls(conversation: Long, showCallButton: Boolean = true) {
     }
     Row {
         TextButton(onClick={open=true;load()}) {Text("Chat security")}
-        if(showCallButton) TextButton(onClick={scope.launch {
+        if(showCallButton && VoiceCalls.available) TextButton(onClick={scope.launch {
             try {VoiceCalls.start(conversation)} catch(e: Exception) {error=e.message;open=true}
         }}) {Text("Voice call")}
     }

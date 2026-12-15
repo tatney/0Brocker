@@ -22,10 +22,16 @@ fun App() {
     val density=androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density,density.fontScale*com.homeapp.features.settings.AppSettings.textScale)) {
     HomeAppTheme(darkTheme=dark) {
+        val auth by com.homeapp.data.AppContainer.authRepository.observeSession().collectAsState(com.homeapp.data.model.AuthState.SignedOut)
+        val onboarded=(auth as? com.homeapp.data.model.AuthState.SignedIn)?.isOnboarded==true
+        LaunchedEffect(auth){com.homeapp.data.cloud.SupabaseGateway.error.value=null}
         val cloudError by com.homeapp.data.cloud.SupabaseGateway.error.collectAsState()
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).windowInsetsPadding(WindowInsets.statusBars)) {
             if(com.homeapp.data.cloud.CloudRuntime.preview) Text("OFFLINE TEST WORKSPACE - sample data",modifier=Modifier.fillMaxWidth().padding(8.dp),style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.onBackground)
-            cloudError?.let {Text(it,modifier=Modifier.fillMaxWidth().padding(8.dp),color=MaterialTheme.colorScheme.error)}
+            if(onboarded && cloudError!=null) Row(Modifier.fillMaxWidth().padding(8.dp)) {
+                Text("Could not refresh live data. Please try again.",modifier=Modifier.weight(1f),color=MaterialTheme.colorScheme.error)
+                TextButton(onClick={com.homeapp.data.cloud.SupabaseGateway.error.value=null}){Text("Dismiss")}
+            }
             Box(Modifier.weight(1f)) {AppNavHost()}
             com.homeapp.features.chat.VoiceCallHost()
         }

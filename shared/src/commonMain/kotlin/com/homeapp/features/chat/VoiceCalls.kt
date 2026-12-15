@@ -21,8 +21,13 @@ object VoiceCalls {
     val current = MutableStateFlow<VoiceCall?>(null)
     var requestMicrophone: suspend () -> Boolean = { false }
     private fun parse(r: JsonObject) = VoiceCall(r.string("id"),r.long("conversation_id"),r.string("caller_id"),r.string("status"),r.string("key_envelope"),r.epoch("expires_at"))
-    suspend fun refresh(): List<VoiceCall> = SupabaseGateway.rpc("my_voice_calls").rows().map(::parse)
+    val available get() = CloudRuntime.enabled && CloudRuntime.voiceCallsEnabled
+    suspend fun refresh(): List<VoiceCall> {
+        if(!available)return emptyList()
+        return SupabaseGateway.rpc("my_voice_calls",reportError=false).rows().map(::parse)
+    }
     suspend fun start(conversation: Long) {
+        check(available){"Voice calling is not available in this release."}
         require(media != null) { "Voice calling requires Android." }
         require(current.value == null) { "End the current call first." }
         SupabaseGateway.function("voice-token",json("check" to true))

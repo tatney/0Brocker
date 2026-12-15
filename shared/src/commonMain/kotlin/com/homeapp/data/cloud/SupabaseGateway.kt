@@ -16,13 +16,14 @@ object CloudRuntime {
     var url = ""; private set
     var key = ""; private set
     var preview = false; private set
+    var voiceCallsEnabled = false; private set
     var loadSession: () -> String? = { null }
     var saveSession: (String?) -> Unit = {}
     val enabled get() = url.isNotBlank() && key.isNotBlank() && !preview
-    fun configure(url: String, key: String, preview: Boolean = false) {
+    fun configure(url: String, key: String, preview: Boolean = false, voiceCallsEnabled: Boolean = false) {
         require(url.isBlank() || url.startsWith("https://")) { "Supabase requires HTTPS" }
         require(!key.startsWith("sb_secret_")) { "Never ship a Supabase secret key" }
-        this.url = url.trimEnd('/'); this.key = key; this.preview = preview
+        this.url = url.trimEnd('/'); this.key = key; this.preview = preview; this.voiceCallsEnabled = voiceCallsEnabled
     }
 }
 internal fun json(vararg values: Pair<String, Any?>): JsonObject = JsonObject(values.associate { (k,v) -> k to when(v) {
@@ -75,7 +76,7 @@ object SupabaseGateway {
     }
     suspend fun usernameAvailable(username:String):Boolean = (request("rest/v1/rpc/registration_username_available",HttpMethod.Post,json("p_username" to username),false) as? JsonPrimitive)?.booleanOrNull==true
     suspend fun logout() { request("auth/v1/logout",HttpMethod.Post) }
-    suspend fun rpc(name: String,payload: JsonObject = json()): JsonElement = request("rest/v1/rpc/$name",HttpMethod.Post,payload)
+    suspend fun rpc(name: String,payload: JsonObject = json(),reportError:Boolean=true): JsonElement = request("rest/v1/rpc/$name",HttpMethod.Post,payload,reportError=reportError)
     suspend fun function(name: String,payload: JsonObject): JsonElement = request("functions/v1/$name",HttpMethod.Post,payload)
     suspend fun catalog(name: String, payload: JsonObject = json()): JsonElement {
         require(name == "property_catalog" || name == "provider_catalog") { "Only discovery catalogs support guest reads" }
@@ -86,7 +87,7 @@ object SupabaseGateway {
     suspend fun read(path: String): JsonElement = request("rest/v1/$path",HttpMethod.Get)
     internal suspend fun serviceSearchCatalog(): JsonElement = request("rest/v1/rpc/service_search_catalog", HttpMethod.Post, json(), false)
     suspend fun write(path: String,payload: JsonElement,method: HttpMethod=HttpMethod.Post): JsonElement = request("rest/v1/$path",method,payload)
-    private suspend fun request(path: String,method: HttpMethod,payload: JsonElement?=null,authenticated: Boolean=true): JsonElement {
+    private suspend fun request(path: String,method: HttpMethod,payload: JsonElement?=null,authenticated: Boolean=true,reportError:Boolean=true): JsonElement {
         val bearer=if(authenticated) token() else null
         val response=client.request("${CloudRuntime.url}/$path") {
             this.method=method; header("apikey",CloudRuntime.key)
@@ -98,9 +99,9 @@ object SupabaseGateway {
         val body=response.bodyAsText()
         if(response.status.value !in 200..299) {
             val message=runCatching {Json.parseToJsonElement(body).jsonObject.let {it.string("msg",it.string("message",it.string("error_description","Cloud request failed (${response.status.value})")))}}.getOrDefault("Cloud request failed (${response.status.value})")
-            error.value=message; throw IllegalStateException(message)
+            if(reportError)error.value=message; throw IllegalStateException(message)
         }
-        error.value=null
+        if(reportError)error.value=null
         return if(body.isBlank()) JsonNull else Json.parseToJsonElement(body)
     }
     suspend fun uploadAvatar(photo: ServicePhoto): String {

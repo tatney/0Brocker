@@ -38,3 +38,9 @@ Build 29, 15 December: added a calendar/date-input selector with year selection 
 
 
 Location fix, build 30: phone inspection confirmed approximate permission granted and device location enabled. The previous signup wait began before consent and rejected cached fixes older than one minute, while Android accepted them up to five minutes. Lookup now waits for consent before its 60-second acquisition deadline, accepts fixes up to five minutes old, reports actual denial/provider errors and subscribes to available permitted providers instead of only network. Regression tests cover delayed consent, two-minute cached fixes and denial reasons; shared JVM tests and Android build passed. Build 30 installed successfully on Samsung, version and launch confirmed. Successful physical device area lookup still needs a retry after consent.
+
+## Call backend isolation: build 31, 15 December 2026
+
+Live calls are disabled by default through `CloudRuntime.voiceCallsEnabled`; enabling requires an explicit coordinated release. Call history makes no RPC while disabled, call start fails locally with an availability message, and the call button is hidden. Call polling also requires a completed onboarding session and foreground state. Call-history errors no longer write to app-wide error state. The global banner is suppressed before onboarding and shows a dismissible generic refresh message afterward; detailed action errors remain local.
+
+Shared JVM tests and Android compilation/build passed, including a regression asserting disabled calls do not access the network or overwrite unrelated errors. Build 31 installed on Samsung; package manager verified version 1.0.0-live.20261215.31 and app launch passed with no backend banner. App reopened at welcome; signed-in onboarding completion has not been re-tested. No chat/call database migration was deployed.

@@ -944,5 +944,24 @@
     "untrackedSourceFiles": [
       "shared/src/jvmTest/kotlin/com/homeapp/SignupLocationTest.kt"
     ]
+  },
+  {
+    "versionCode": 31,
+    "versionName": "1.0.0-live.20261215.31",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T15:31:34.475Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "11cd814a74f66deb2acf785068030efc303ddbed",
+    "dirty": true,
+    "notes": "Disable unreleased calling, gate call polling until onboarding completes and isolate call errors from signup screens",
+    "apk": "apk/archive/2026-12-15-build-31-live/Hive-live-2026-12-15-build-31.apk",
+    "sha256": "aa3a0dd829289c8404d535a8b5a330e3d1d2ebd629a308997e03ff23baec0cf9",
+    "sourcePatch": "apk/archive/2026-12-15-build-31-live/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/jvmTest/kotlin/com/homeapp/VoiceReleaseGateTest.kt"
+    ]
   }
 ]
