@@ -1,5 +1,6 @@
 package com.homeapp.features.auth
 
+import kotlinx.datetime.toLocalDateTime
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -103,6 +104,7 @@ internal fun SignInStep(state:AuthUiState,viewModel:AuthViewModel,onDone:()->Uni
  }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SignUpStep(state:AuthUiState,viewModel:AuthViewModel,onDone:()->Unit,onPrivacy:()->Unit) {
  val keyboardOpen=WindowInsets.ime.getBottom(LocalDensity.current)>0
@@ -116,17 +118,26 @@ internal fun SignUpStep(state:AuthUiState,viewModel:AuthViewModel,onDone:()->Uni
    AuthField(state.firstName,viewModel::onFirstNameChange,"First name",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
    AuthField(state.lastName,viewModel::onLastNameChange,"Last name",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
    AuthField(state.username,viewModel::onUsernameChange,"Username",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
-   Text("3�24 letters, numbers or underscores. Sign in with your email.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
-   AuthField(state.dateOfBirth,viewModel::onBirthChange,"Date of birth (YYYY-MM-DD)",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
+   Text("3-24 letters, numbers or underscores. Sign in with your email.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+   var birthPicker by remember {mutableStateOf(false)}
+   OutlinedButton(onClick={birthPicker=true},enabled=!state.isBusy,modifier=Modifier.fillMaxWidth()) {Text(if(state.dateOfBirth.isBlank()) "Select date of birth" else "Date of birth: "+state.dateOfBirth)}
+   if(birthPicker) {
+    val today=kotlinx.datetime.Instant.fromEpochSeconds(com.homeapp.core.time.currentTimeEpochSeconds()).toLocalDateTime(kotlinx.datetime.TimeZone.UTC).date
+    val picker=rememberDatePickerState(initialSelectedDateMillis=runCatching{kotlinx.datetime.LocalDate.parse(state.dateOfBirth).toEpochDays().toLong()*86400000L}.getOrNull(),yearRange=1900..today.year,selectableDates=object:SelectableDates {
+     override fun isSelectableDate(utcTimeMillis:Long)=utcTimeMillis<=com.homeapp.core.time.currentTimeEpochSeconds()*1000L
+    })
+    DatePickerDialog(onDismissRequest={birthPicker=false},confirmButton={TextButton(enabled=picker.selectedDateMillis!=null,onClick={picker.selectedDateMillis?.let{viewModel.onBirthChange(kotlinx.datetime.Instant.fromEpochMilliseconds(it).toLocalDateTime(kotlinx.datetime.TimeZone.UTC).date.toString())};birthPicker=false}){Text("Use date")}},dismissButton={TextButton(onClick={birthPicker=false}){Text("Cancel")}}){DatePicker(state=picker)}
+   }
    Text("Sex",style=MaterialTheme.typography.labelLarge,color=AuthAccent)
    var sexMenu by remember{mutableStateOf(false)}
    Box {
     OutlinedButton(onClick={sexMenu=true},enabled=!state.isBusy,modifier=Modifier.fillMaxWidth()){Text(state.sex.ifBlank{"Select sex"})}
     DropdownMenu(expanded=sexMenu,onDismissRequest={sexMenu=false}) {
-     listOf("Female","Male","Other","Prefer not to say").forEach{value->DropdownMenuItem(text={Text(value)},onClick={viewModel.onSexChange(value);sexMenu=false})}
+     listOf("Male","Female").forEach{value->DropdownMenuItem(text={Text(value)},onClick={viewModel.onSexChange(value);sexMenu=false})}
     }
    }
    AuthField(state.locationPreferences,viewModel::onLocationsChange,"Preferred towns or areas",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
+   OutlinedButton(onClick=viewModel::useCurrentLocation,enabled=!state.isBusy && !state.locating,modifier=Modifier.fillMaxWidth()){Text(if(state.locating) "Finding your area..." else "Use current location")}
    Text("Enter up to five areas, separated by commas, e.g. Kampala, Entebbe.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
    AuthField(state.email,viewModel::onEmailChange,"Email address",KeyboardType.Email,enabled=!state.isBusy,imeAction=ImeAction.Next)
    AuthField(state.password,viewModel::onPasswordChange,"Create a password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy,imeAction=ImeAction.Next)
@@ -136,7 +147,7 @@ internal fun SignUpStep(state:AuthUiState,viewModel:AuthViewModel,onDone:()->Uni
     Text("Use at least 8 characters. A longer, unique password is better.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
    }
    AuthFeedback(state,viewModel)
-   AuthSubmit(if(state.isBusy)"Creating account..." else "Create account",state.isBusy,state.email.contains('@') && state.firstName.isNotBlank() && state.lastName.isNotBlank() && state.username.isNotBlank() && state.dateOfBirth.isNotBlank() && state.sex.isNotBlank() && state.locationPreferences.isNotBlank() && state.password.length>=8 && state.password==state.passwordConfirmation && !state.isBusy){viewModel.signUp(onDone)}
+   AuthSubmit(if(state.isBusy)"Creating account..." else "Create account",state.isBusy,state.email.contains('@') && state.firstName.isNotBlank() && state.lastName.isNotBlank() && state.username.isNotBlank() && state.dateOfBirth.isNotBlank() && state.sex.isNotBlank() && state.locationPreferences.isNotBlank() && state.password.length>=8 && state.password==state.passwordConfirmation && !state.isBusy && !state.locating){viewModel.signUp(onDone)}
    if(CloudRuntime.enabled)Text("We will email you a 6-digit verification code. Enter it in Hive to confirm your address.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
   }
   ToggleLink("Already part of Hive?","Sign in",viewModel::toggleMode,!state.isBusy)

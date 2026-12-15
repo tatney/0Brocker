@@ -36,6 +36,14 @@ class ProfileAndroidSupport(private val activity: ComponentActivity) {
     }
     private fun accountDir(id: Long)=File(activity.filesDir,"profiles/$id")
     fun configure() {
+        com.homeapp.features.auth.RegistrationLocation.areaName={lat,lng->withContext(Dispatchers.IO){
+            if(!android.location.Geocoder.isPresent()) null else {
+                @Suppress("DEPRECATION")
+                val address=android.location.Geocoder(activity,java.util.Locale.getDefault()).getFromLocation(lat,lng,1)?.firstOrNull()
+                listOfNotNull(address?.locality,address?.subAdminArea,address?.adminArea).firstOrNull{it.isNotBlank()}
+            }
+        }}
+
         ProfilePlatform.pickPhoto={done->if(callback!=null)done(null,"Finish the current photo selection first") else {callback=done;picker.launch("image/*")}}
         ProfilePlatform.savePhoto={id,photo->withContext(Dispatchers.IO){
             val dir=accountDir(id).apply{mkdirs()}

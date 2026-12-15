@@ -906,5 +906,24 @@
     "untrackedSourceFiles": [
       "docs/HIVE-SENDER-DELIVERY-TEST.json"
     ]
+  },
+  {
+    "versionCode": 29,
+    "versionName": "1.0.0-live.20261215.29",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T14:47:44.734Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "9031b7ae26e079410e3bcc4cd46aeef884d40d50",
+    "dirty": true,
+    "notes": "Signup date selector, Male/Female choices and permission-based current town or area lookup",
+    "apk": "apk/archive/2026-12-15-build-29-live/Hive-live-2026-12-15-build-29.apk",
+    "sha256": "7ba33deb84df9d6759362ab0a611136b853ea106136818e2da083405be53b5bd",
+    "sourcePatch": "apk/archive/2026-12-15-build-29-live/source.patch",
+    "untrackedSourceFiles": [
+      "supabase/migrations/20261215001000_registration_sex_choices.sql"
+    ]
   }
 ]

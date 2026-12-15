@@ -11,5 +11,6 @@ class RegistrationDetailsTest {
   assertFails{details.copy(dateOfBirth="1999-02-30").validated()}
   assertFails{details.copy(locationPreferences=emptyList()).validated()}
   assertFails{details.copy(sex="").validated()}
+  assertFails{details.copy(sex="Other").validated()}
  }
 }

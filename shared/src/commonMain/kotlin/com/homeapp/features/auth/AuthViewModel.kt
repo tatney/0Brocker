@@ -23,6 +23,7 @@ data class AuthUiState(
     val dateOfBirth:String="", val sex:String="", val locationPreferences:String="",
     val avatarEmoji: String = DEFAULT_AVATAR,
     val isBusy: Boolean = false,
+    val locating:Boolean=false,
     val error: String? = null,
     val emailCode: String = "",
     val passwordConfirmation: String = "",
@@ -56,6 +57,20 @@ class AuthViewModel : ViewModel() {
     fun onUsernameChange(value:String)=_uiState.update{it.copy(username=value.trim().take(24),error=null)}
     fun onBirthChange(value:String)=_uiState.update{it.copy(dateOfBirth=value.take(10),error=null)}
     fun onSexChange(value:String)=_uiState.update{it.copy(sex=value,error=null)}
+    fun useCurrentLocation() {
+        if(_uiState.value.locating || _uiState.value.isBusy)return
+        _uiState.update{it.copy(locating=true,error=null)}
+        viewModelScope.launch {
+            runCatching {
+                val location=com.homeapp.features.services.map.UserLocation
+                val requested=com.homeapp.core.time.currentTimeEpochSeconds()
+                location.request()
+                val point=kotlinx.coroutines.withTimeout(25000L){kotlinx.coroutines.flow.combine(location.point,location.fixEpoch){point,time->point?.takeIf{time>=requested-60}}.first{it!=null}}!!
+                val area=RegistrationLocation.areaName(point.lat,point.lng)?.trim()?.takeIf{it.length in 2..80}?:error("Could not find your town or area. Enter it manually.")
+                _uiState.update{current->val areas=(current.locationPreferences.split(',').map{it.trim()}.filter{it.isNotBlank()}+area).distinct();require(areas.size<=5){"You can select up to five areas"};current.copy(locationPreferences=areas.joinToString(", "),locating=false)}
+            }.onFailure{e->_uiState.update{it.copy(locating=false,error=if(e is kotlinx.coroutines.TimeoutCancellationException) "Location was unavailable. Allow location access or enter your area manually." else e.message?:"Enter your area manually.")}}
+        }
+    }
     fun onLocationsChange(value:String)=_uiState.update{it.copy(locationPreferences=value.take(404),error=null)}
     fun onEmailChange(value: String) {
         _uiState.update { it.copy(email = value.trim(), error = null) }

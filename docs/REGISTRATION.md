@@ -32,3 +32,6 @@ Sender update, 15 December: Hive <hiveapp.ug@gmail.com> was visibly Verified in 
 
 
 App SMTP handoff, 15 December: live build 28 was installed over build 24 on Samsung SM-A805F, preserving app data. Package manager confirmed version 1.0.0-live.20261215.28. Signup opens with first/last names, username, birth date, sex and preferred areas visible. Supabase readback confirms Brevo SMTP, six-digit OTP and code email template. Real signup, inbox code receipt and successful verification remain pending user entry.
+
+
+Build 29, 15 December: added a calendar/date-input selector with year selection and future dates disabled; new signup sex choices are Male/Female in client and deployed server validation. Use current location invokes the existing consent/permission flow, waits for a recent device fix and reverse-geocodes a town/area with Android Geocoder off the UI thread. Only the area name is copied to registration preferences. Manual entry remains available on denied permission, timeout or unavailable geocoding. JVM tests and Android build passed. Build 29 installed on Samsung; date dialog, exact two-choice sex menu and current-location consent prompt verified. Consent was left to the user; successful location resolution remains unverified. No registration or personal details were submitted.
