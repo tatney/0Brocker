@@ -16,6 +16,8 @@ test('registration claims usernames atomically, validates profile and keeps pers
  alter table account_personal_details enable row level security;revoke all on account_personal_details from anon,authenticated;
  create table account_deletions(user_id uuid primary key,completed_at timestamptz);`);
  await pg.exec(await readFile(new URL('../../supabase/migrations/20261215000000_registration_profiles.sql',import.meta.url),'utf8'));
+ await pg.exec("create function public.my_account_active() returns boolean language sql as $$select auth.uid() is not null$$;");
+ await pg.exec(await readFile(new URL('../../supabase/migrations/20261215002000_profile_username.sql',import.meta.url),'utf8'));
  await insert(a,profile);
  assert.equal((await pg.query('select username from account_usernames')).rows[0].username,'hive_qa');
  await assert.rejects(insert(b,{...profile,username:'HIVE_QA'}),/unique/);
@@ -28,6 +30,13 @@ test('registration claims usernames atomically, validates profile and keeps pers
  assert.equal((await pg.query('select ensure_my_profile() p')).rows[0].p.full_name,'Test Person');
  await pg.query("update account_personal_details set details=jsonb_set(details,'{username}','\"stolen\"') where user_id=$1",[a]);
  assert.equal((await pg.query('select details from account_personal_details')).rows[0].details.username,'hive_qa');
+ await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[a]);
+ await pg.query("select set_my_username('updated_name')");
+ assert.equal((await pg.query('select username from account_usernames')).rows[0].username,'updated_name');
+ await pg.query("insert into auth.users(id,email) values($1,'other@example.invalid')",[b]);
+ await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[b]);
+ await assert.rejects(pg.query("select set_my_username('UPDATED_NAME')"),/already taken/);
+ await pg.query("select set_config('request.jwt.claim.sub',$1,false)",[a]);
  await pg.query('insert into account_deletions(user_id) values($1)',[a]);await pg.query('update account_deletions set completed_at=now() where user_id=$1',[a]);
  assert.equal((await pg.query('select count(*)::int n from account_usernames')).rows[0].n,0);
  assert.equal((await pg.query('select raw_user_meta_data from auth.users where id=$1',[a])).rows[0].raw_user_meta_data.signup_profile,undefined);

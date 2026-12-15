@@ -36,7 +36,9 @@ internal fun StorefrontDrawer(onDismiss:()->Unit,onProfile:()->Unit,onPost:()->U
     val auth by remember{AppContainer.authRepository.observeSession()}.collectAsState(AuthState.SignedOut)
     val wallet by remember{AppContainer.walletRepository.observePrimaryAccount()}.collectAsState(null)
     val user=(auth as? AuthState.SignedIn)?.user
-    val name=user?.fullName?:"Guest"
+    var username by remember(user?.id){mutableStateOf("")}
+    LaunchedEffect(user?.id){if(user!=null)runCatching{com.homeapp.features.profile.PersonalDetailsStore.load(user.id).username}.onSuccess{username=it}}
+    val name=username.ifBlank{user?.fullName?:"Guest"}
     val initials=name.split(" ").filter{it.isNotBlank()}.take(2).joinToString(""){it.take(1).uppercase()}
     var more by rememberSaveable{mutableStateOf(false)}
     var expanded by rememberSaveable{mutableStateOf<String?>(null)}
@@ -49,8 +51,8 @@ internal fun StorefrontDrawer(onDismiss:()->Unit,onProfile:()->Unit,onPost:()->U
                     Surface(shape=RoundedCornerShape(bottomStart=28.dp,bottomEnd=28.dp),color=ServicesBrand.Primary,shadowElevation=3.dp) {
                         Column(Modifier.background(Brush.linearGradient(ServicesBrand.Gradient)).padding(16.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
                             Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                                Surface(onClick={onDismiss();onProfile()},shape=CircleShape,color=com.homeapp.core.theme.UiPalette.Surface){Box(Modifier.size(46.dp),contentAlignment=Alignment.Center){if(!user?.photoUrl.isNullOrBlank()) AsyncImage(model=user?.photoUrl,contentDescription="Your profile picture",modifier=Modifier.size(46.dp).clip(CircleShape),contentScale=ContentScale.Crop) else StitchText(initials,20,ServicesBrand.Ink,FontWeight.Bold)}}
-                                Column(Modifier.weight(1f).clickable{onDismiss();onProfile()}){StitchText(name,18,Color.White,FontWeight.Bold,maxLines=1);StitchText(user?.phone?.ifBlank{"Your account"}?:"Sign in to personalise",10,ServicesBrand.OnPrimary,maxLines=1)}
+                                Surface(onClick={go("settings")},shape=CircleShape,color=com.homeapp.core.theme.UiPalette.Surface){Box(Modifier.size(46.dp),contentAlignment=Alignment.Center){if(!user?.photoUrl.isNullOrBlank()) AsyncImage(model=user?.photoUrl,contentDescription="Your profile picture",modifier=Modifier.size(46.dp).clip(CircleShape),contentScale=ContentScale.Crop) else StitchText(initials,20,ServicesBrand.Ink,FontWeight.Bold)}}
+                                Column(Modifier.weight(1f).clickable{go("settings")}){StitchText(name,18,Color.White,FontWeight.Bold,maxLines=1);StitchText(user?.phone?.ifBlank{"Your account"}?:"Sign in to personalise",10,ServicesBrand.OnPrimary,maxLines=1)}
                                 IconButton(onClick={go("settings")}){Icon(IconSliders,"Settings",tint=Color.White)}
                                 IconButton(onClick=onDismiss){Icon(IconClose,"Close menu",tint=Color.White)}
                             }
@@ -86,7 +88,7 @@ internal fun StorefrontDrawer(onDismiss:()->Unit,onProfile:()->Unit,onPost:()->U
                             Triple("Hive Cash Wallet",IconWallet,listOf("Wallet & Rewards" to "wallet","Transactions" to "transactions")),
                             Triple("Tenant & Owner Plans",IconCrown,listOf("Residential Plans" to "plans","Commercial Plans" to "commercialPlans")),
                             Triple("My Workspace",IconList,listOf("Workspace & Activity Hub" to "workspace","Leads & Meetings" to "activity")),
-                            Triple("Account & Security",IconShieldCheck,listOf("Settings" to "settings","My Profile" to "profile","Verification Centre" to "verification","Welcome & Onboarding" to "welcome"))
+                            Triple("Account & Security",IconShieldCheck,listOf("Settings" to "settings","Verification Centre" to "verification","Welcome & Onboarding" to "welcome"))
                         )
                         groups.forEach{(title,icon,children)->Surface(shape=RoundedCornerShape(14.dp),color=com.homeapp.core.theme.UiPalette.Surface){Column{
                             Row(Modifier.fillMaxWidth().clickable{expanded=if(expanded==title)null else title}.padding(14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)){StitchIcon(icon,ServicesBrand.Ink,ServicesBrand.Soft,32);StitchText(title,15,weight=FontWeight.Bold,modifier=Modifier.weight(1f));if(title=="Hive Cash Wallet")StitchText(wallet?.formatBalance()?:"UGX 0",11,ServicesBrand.Ink,FontWeight.Bold);Icon(if(expanded==title)IconMinus else IconChevronRight,null,Modifier.size(16.dp),tint=ServicesBrand.Ink)}

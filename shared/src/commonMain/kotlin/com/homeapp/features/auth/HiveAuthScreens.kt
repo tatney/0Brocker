@@ -47,7 +47,7 @@ private fun AuthHero(signUp:Boolean) {
 
 @Composable
 private fun AuthFormCard(content:@Composable ColumnScope.()->Unit) {
- Surface(shape=RoundedCornerShape(24.dp),color=com.homeapp.core.theme.UiPalette.Surface,border=BorderStroke(1.dp,HiveBrand.Border)) {
+ Surface(shape=RoundedCornerShape(24.dp),color=if(com.homeapp.features.settings.AppSettings.dark) HiveBrand.Input else Color(0xFFFFF5DC),border=BorderStroke(1.dp,HiveBrand.Border)) {
   Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp),content=content)
  }
 }
@@ -119,15 +119,7 @@ internal fun SignUpStep(state:AuthUiState,viewModel:AuthViewModel,onDone:()->Uni
    AuthField(state.lastName,viewModel::onLastNameChange,"Last name",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
    AuthField(state.username,viewModel::onUsernameChange,"Username",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
    Text("3-24 letters, numbers or underscores. Sign in with your email.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
-   var birthPicker by remember {mutableStateOf(false)}
-   OutlinedButton(onClick={birthPicker=true},enabled=!state.isBusy,modifier=Modifier.fillMaxWidth()) {Text(if(state.dateOfBirth.isBlank()) "Select date of birth" else "Date of birth: "+state.dateOfBirth)}
-   if(birthPicker) {
-    val today=kotlinx.datetime.Instant.fromEpochSeconds(com.homeapp.core.time.currentTimeEpochSeconds()).toLocalDateTime(kotlinx.datetime.TimeZone.UTC).date
-    val picker=rememberDatePickerState(initialSelectedDateMillis=runCatching{kotlinx.datetime.LocalDate.parse(state.dateOfBirth).toEpochDays().toLong()*86400000L}.getOrNull(),yearRange=1900..today.year,selectableDates=object:SelectableDates {
-     override fun isSelectableDate(utcTimeMillis:Long)=utcTimeMillis<=com.homeapp.core.time.currentTimeEpochSeconds()*1000L
-    })
-    DatePickerDialog(onDismissRequest={birthPicker=false},confirmButton={TextButton(enabled=picker.selectedDateMillis!=null,onClick={picker.selectedDateMillis?.let{viewModel.onBirthChange(kotlinx.datetime.Instant.fromEpochMilliseconds(it).toLocalDateTime(kotlinx.datetime.TimeZone.UTC).date.toString())};birthPicker=false}){Text("Use date")}},dismissButton={TextButton(onClick={birthPicker=false}){Text("Cancel")}}){DatePicker(state=picker)}
-   }
+   AccountBirthDateField(state.dateOfBirth,viewModel::onBirthChange,!state.isBusy)
    Text("Sex",style=MaterialTheme.typography.labelLarge,color=AuthAccent)
    var sexMenu by remember{mutableStateOf(false)}
    Box {
@@ -172,4 +164,19 @@ private fun AuthEnvironmentNotice() {
    Text(when {CloudRuntime.preview->"Offline test build. Accounts stay on this device; live account logins are separate.";CloudRuntime.enabled->"Use your Hive account. If you just registered, confirm your email before signing in.";else->"Offline workspace. Accounts are saved on this device."},style=MaterialTheme.typography.bodySmall,color=AuthMuted)
   }
  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun AccountBirthDateField(value:String,onChange:(String)->Unit,enabled:Boolean=true) {
+   var birthPicker by remember {mutableStateOf(false)}
+   OutlinedButton(onClick={birthPicker=true},enabled=enabled,modifier=Modifier.fillMaxWidth()) {Text(if(value.isBlank()) "Select date of birth" else "Date of birth: "+value)}
+   if(birthPicker) {
+    val today=kotlinx.datetime.Instant.fromEpochSeconds(com.homeapp.core.time.currentTimeEpochSeconds()).toLocalDateTime(kotlinx.datetime.TimeZone.UTC).date
+    val picker=rememberDatePickerState(initialSelectedDateMillis=runCatching{kotlinx.datetime.LocalDate.parse(value).toEpochDays().toLong()*86400000L}.getOrNull(),yearRange=1900..today.year,selectableDates=object:SelectableDates {
+     override fun isSelectableDate(utcTimeMillis:Long)=utcTimeMillis<=com.homeapp.core.time.currentTimeEpochSeconds()*1000L
+    })
+    DatePickerDialog(onDismissRequest={birthPicker=false},confirmButton={TextButton(enabled=picker.selectedDateMillis!=null,onClick={picker.selectedDateMillis?.let{onChange(kotlinx.datetime.Instant.fromEpochMilliseconds(it).toLocalDateTime(kotlinx.datetime.TimeZone.UTC).date.toString())};birthPicker=false}){Text("Use date")}},dismissButton={TextButton(onClick={birthPicker=false}){Text("Cancel")}}){DatePicker(state=picker)}
+   }
+
 }

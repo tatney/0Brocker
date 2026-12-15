@@ -63,14 +63,15 @@ fun ProfileScreen(onSignOut: ()->Unit,onBack: ()->Unit={},viewModel: ProfileView
             if(editing){
                 OutlinedTextField(personal.firstName,{personal=personal.copy(firstName=it.take(40))},label={Text("First name")},modifier=Modifier.fillMaxWidth(),enabled=!busy)
                 OutlinedTextField(personal.lastName,{personal=personal.copy(lastName=it.take(40))},label={Text("Last name")},modifier=Modifier.fillMaxWidth(),enabled=!busy)
-                OutlinedTextField(personal.dateOfBirth,{personal=personal.copy(dateOfBirth=it.take(10))},label={Text("Date of birth (YYYY-MM-DD)")},modifier=Modifier.fillMaxWidth(),enabled=!busy)
+                com.homeapp.features.auth.AccountBirthDateField(personal.dateOfBirth,{personal=personal.copy(dateOfBirth=it)},!busy)
+                OutlinedTextField(personal.username,{personal=personal.copy(username=it.trim().lowercase().take(24))},label={Text("Username")},supportingText={Text("Shown in your menu. 3-24 letters, numbers or underscores.")},modifier=Modifier.fillMaxWidth(),enabled=!busy,singleLine=true)
                 Text("Gender",style=MaterialTheme.typography.titleSmall)
-                listOf("Female","Male","Other","Prefer not to say").forEach{gender->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=personal.gender==gender,onClick={personal=personal.copy(gender=gender)},enabled=!busy);Text(gender)}}
+                listOf("Male","Female").forEach{gender->Row(verticalAlignment=Alignment.CenterVertically){RadioButton(selected=personal.gender==gender,onClick={personal=personal.copy(gender=gender)},enabled=!busy);Text(gender)}}
                 OutlinedTextField(personal.emailAddress,{personal=personal.copy(emailAddress=it.trim().take(254))},label={Text("Email address")},supportingText={Text("Contact email. Your sign-in email is managed separately.")},modifier=Modifier.fillMaxWidth(),enabled=!busy,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Email))
                 SavedPlacesEditor(personal.places,{personal=personal.copy(places=it)})
                 OutlinedTextField(phone,{phone=it.take(24)},label={Text("Phone number")},modifier=Modifier.fillMaxWidth(),enabled=!busy,singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Phone))
                 Text("Sign-in email: "+user?.email.orEmpty(),style=MaterialTheme.typography.bodyMedium)
-                Button(enabled=!busy,onClick={action{PersonalDetailsStore.validate(personal);AppContainer.authRepository.updateProfile((personal.firstName.trim()+" "+personal.lastName.trim()).trim(),phone).getOrThrow();PersonalDetailsStore.save(user!!.id,personal);baseline=personal;editing=false;notice="Profile changes saved"}},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Save profile")}
+                Button(enabled=!busy,onClick={action{PersonalDetailsStore.validate(personal);AppContainer.authRepository.updateProfile((personal.firstName.trim()+" "+personal.lastName.trim()).trim(),phone).getOrThrow();PersonalDetailsStore.save(user!!.id,personal);AppContainer.authRepository.refreshProfile();baseline=personal;editing=false;notice="Profile changes saved"}},modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Save profile")}
                 OutlinedButton(enabled=!busy,onClick={personal=baseline;editing=false},modifier=Modifier.fillMaxWidth()){Text("Cancel")}
             }else{
                 com.homeapp.features.settings.SettingsCard("Contact details") {
@@ -83,7 +84,6 @@ fun ProfileScreen(onSignOut: ()->Unit,onBack: ()->Unit={},viewModel: ProfileView
                 }
                 com.homeapp.features.settings.SettingsCard("Your account") {
                     Text(when(user?.identityStatus){"VERIFIED"->"Identity verified";"SUBMITTED"->"Identity awaiting review";"PREVIEW_PENDING"->"Preview identity saved ? not verified";else->"Identity not verified"},style=MaterialTheme.typography.bodyMedium)
-                    com.homeapp.features.settings.SettingsButton("Settings","Appearance, accessibility, privacy and account management",onSettings)
                     com.homeapp.features.settings.SettingsButton("NIN & account verification","Add or update your NIN and review verification",{identity=true})
                     com.homeapp.features.settings.SettingsButton("Saved locations","Edit Home, Work and other service addresses",{editing=true})
                     com.homeapp.features.settings.SettingsButton("Your workspaces","Customer, provider and owner tools",onWorkspace)

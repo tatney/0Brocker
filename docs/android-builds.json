@@ -1001,5 +1001,24 @@
     "untrackedSourceFiles": [
       "shared/src/jvmTest/kotlin/com/homeapp/CloudProfilePhotoTest.kt"
     ]
+  },
+  {
+    "versionCode": 34,
+    "versionName": "1.0.0-live.20261215.34",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T16:13:31.829Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "83c2577a68a13db4cecd3ad1a689241f32758fd4",
+    "dirty": true,
+    "notes": "Profile calendar, Male/Female gender, editable unique username and Settings-first account menu; warmer plum and cream account/auth UI",
+    "apk": "apk/archive/2026-12-15-build-34-live/Hive-live-2026-12-15-build-34.apk",
+    "sha256": "8cf36c8dcde3ce21943cd0869e9e86207d64e472faf1b976e6e236d2762938a8",
+    "sourcePatch": "apk/archive/2026-12-15-build-34-live/source.patch",
+    "untrackedSourceFiles": [
+      "supabase/migrations/20261215002000_profile_username.sql"
+    ]
   }
 ]
