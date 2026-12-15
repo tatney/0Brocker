@@ -19,3 +19,8 @@ Current builds: 26 live (prior to the final offline-persistence fix; not install
 Validation: 174 JVM tests passed, one skipped, zero failures/errors; seven Node account/registration tests passed; Android live-QA APK built. Phone acceptance for the expanded form, new account submission, real delivery, invalid/expired code handling and resend remain pending. No actual email was sent during these tests.
 
 See [deployment evidence](REGISTRATION-RELEASE.json). Configuration reference: [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates).
+
+
+## Brevo SMTP update: 15 December 2026
+
+Brevo SMTP is configured in Supabase using the verified sender and an SMTP key stored only in ignored local configuration and hosted secrets. Six-digit codes, one-hour expiry and code-only Hive confirmation/recovery templates are deployed and verified by configuration readback. Email confirmation remains mandatory. This supersedes the earlier free-plan template blocker. No delivery test email has been sent yet; inbox delivery and complete phone signup/code acceptance remain pending. The Gmail sender carries Brevo's freemail-domain deliverability recommendation. No paid plan was activated.

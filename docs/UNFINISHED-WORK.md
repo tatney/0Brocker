@@ -109,3 +109,8 @@ See [release evidence](SETTINGS-BACKEND-RELEASE.json). This supersedes earlier c
 ## Expanded signup: 15 December 2026
 
 Requested registration fields, matching password validation, private profile seeding and unique usernames are implemented; registration schema is deployed. JVM/backend checks and live-QA build 27 passed. Numeric email confirmation is prepared but blocked: Supabase rejected template changes on the free plan's default sender. Configure custom SMTP or explicitly authorize a plan change, apply six-digit templates/configuration and verify actual delivery before main-app rollout. Phone disconnected before installing the QA build. See [registration status](REGISTRATION.md).
+
+
+## Brevo SMTP update: 15 December 2026
+
+Brevo SMTP is configured in Supabase using the verified sender and an SMTP key stored only in ignored local configuration and hosted secrets. Six-digit codes, one-hour expiry and code-only Hive confirmation/recovery templates are deployed and verified by configuration readback. Email confirmation remains mandatory. This supersedes the earlier free-plan template blocker. No delivery test email has been sent yet; inbox delivery and complete phone signup/code acceptance remain pending. The Gmail sender carries Brevo's freemail-domain deliverability recommendation. No paid plan was activated.

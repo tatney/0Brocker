@@ -1,15 +1,16 @@
 {
-  "releasedAt": "2026-12-15T13:37:48.286Z",
+  "releasedAt": "2026-12-15T14:21:16.108Z",
   "migration": "20261215000000_registration_profiles.sql",
   "sha256": "be05af0ff92977f90bede0383f3fbd0b9ee67f0a7b1fc3d55ec439863cc19e01",
-  "otpLength": 8,
+  "otpLength": 6,
   "otpExpirySeconds": 3600,
   "confirmationRequired": true,
-  "confirmationTemplateUsesCode": false,
-  "emailTemplateDeploymentStatus": "blocked_entitlement_requires_custom_smtp_or_paid_plan",
-  "recoveryTemplateUsesCode": false,
-  "customSmtpConfigured": false,
+  "confirmationTemplateUsesCode": true,
+  "emailTemplateDeploymentStatus": "deployed_with_brevo_smtp",
+  "recoveryTemplateUsesCode": true,
+  "customSmtpConfigured": true,
   "hostedProfileBootstrapPassed": true,
   "syntheticRecordsRolledBack": true,
-  "emailDeliveryVerified": false
+  "emailDeliveryVerified": false,
+  "smtpProvider": "Brevo"
 }
