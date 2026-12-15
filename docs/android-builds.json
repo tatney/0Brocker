@@ -1020,5 +1020,43 @@
     "untrackedSourceFiles": [
       "supabase/migrations/20261215002000_profile_username.sql"
     ]
+  },
+  {
+    "versionCode": 35,
+    "versionName": "1.0.0-live.20261215.35",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T16:55:59.467Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "c1536b60dda0064907f7c21386b5c092a50eb7a8",
+    "dirty": true,
+    "notes": "Refine account palette: warm neutral backgrounds, soft white surfaces, plum branding and gold primary actions",
+    "apk": "apk/archive/2026-12-15-build-35-live/Hive-live-2026-12-15-build-35.apk",
+    "sha256": "f8ce80d013b6e6df768de5f5da1008f285085088dd7b0677fc8223634c6fff2b",
+    "sourcePatch": "apk/archive/2026-12-15-build-35-live/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/commonMain/kotlin/com/homeapp/core/theme/AccountPalette.kt"
+    ]
+  },
+  {
+    "versionCode": 36,
+    "versionName": "1.0.0-live.20261215.36",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T16:56:51.027Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "c1536b60dda0064907f7c21386b5c092a50eb7a8",
+    "dirty": true,
+    "notes": "Finalize neutral account palette with plum headers in both themes and gold only for primary actions",
+    "apk": "apk/archive/2026-12-15-build-36-live/Hive-live-2026-12-15-build-36.apk",
+    "sha256": "a10f13760b30de29c4abd083c229444e21721da86ebfd1da54cfa8124d56b68d",
+    "sourcePatch": "apk/archive/2026-12-15-build-36-live/source.patch",
+    "untrackedSourceFiles": [
+      "shared/src/commonMain/kotlin/com/homeapp/core/theme/AccountPalette.kt"
+    ]
   }
 ]

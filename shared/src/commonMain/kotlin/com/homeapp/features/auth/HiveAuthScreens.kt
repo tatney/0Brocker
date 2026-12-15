@@ -25,13 +25,13 @@ import com.homeapp.core.icons.*
 import com.homeapp.core.widgets.HiveMark
 import com.homeapp.data.cloud.CloudRuntime
 
-internal val AuthAccent=HiveBrand.Plum
-internal val AuthMuted=HiveBrand.Muted
-internal val AuthCanvas=HiveBrand.Page
+internal val AuthAccent get()=if(com.homeapp.features.settings.AppSettings.dark) Color(0xFFE5CEE9) else HiveBrand.Plum
+internal val AuthMuted get()=com.homeapp.core.theme.AccountPalette.Muted
+internal val AuthCanvas get()=com.homeapp.core.theme.AccountPalette.Page
 
 @Composable
 private fun AuthHero(signUp:Boolean) {
- Surface(shape=RoundedCornerShape(26.dp),color=AuthAccent,modifier=Modifier.fillMaxWidth()) {
+ Surface(shape=RoundedCornerShape(26.dp),color=HiveBrand.Plum,modifier=Modifier.fillMaxWidth()) {
   Column(Modifier.padding(22.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
     HiveMark(Modifier.size(40.dp))
@@ -47,7 +47,7 @@ private fun AuthHero(signUp:Boolean) {
 
 @Composable
 private fun AuthFormCard(content:@Composable ColumnScope.()->Unit) {
- Surface(shape=RoundedCornerShape(24.dp),color=if(com.homeapp.features.settings.AppSettings.dark) HiveBrand.Input else Color(0xFFFFF5DC),border=BorderStroke(1.dp,HiveBrand.Border)) {
+ Surface(shape=RoundedCornerShape(24.dp),color=com.homeapp.core.theme.AccountPalette.Surface,border=BorderStroke(1.dp,com.homeapp.core.theme.AccountPalette.Border)) {
   Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(16.dp),content=content)
  }
 }
@@ -67,8 +67,8 @@ private fun AuthFeedback(state:AuthUiState,viewModel:AuthViewModel) {
 
 @Composable
 private fun AuthSubmit(text:String,busy:Boolean,enabled:Boolean,onClick:()->Unit) {
- Button(onClick=onClick,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),shape=RoundedCornerShape(15.dp),colors=ButtonDefaults.buttonColors(containerColor=HiveBrand.Gold,contentColor=HiveBrand.Plum,disabledContainerColor=HiveBrand.Disabled,disabledContentColor=HiveBrand.Muted)) {
-  if(busy){CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp,color=AuthAccent);Spacer(Modifier.width(10.dp))}
+ Button(onClick=onClick,enabled=enabled,modifier=Modifier.fillMaxWidth().heightIn(min=54.dp),shape=RoundedCornerShape(15.dp),colors=ButtonDefaults.buttonColors(containerColor=HiveBrand.Gold,contentColor=HiveBrand.Plum,disabledContainerColor=com.homeapp.core.theme.AccountPalette.Row,disabledContentColor=HiveBrand.Muted)) {
+  if(busy){CircularProgressIndicator(Modifier.size(18.dp),strokeWidth=2.dp,color=HiveBrand.Plum);Spacer(Modifier.width(10.dp))}
   Text(text,fontWeight=FontWeight.Bold)
   if(!busy){Spacer(Modifier.width(10.dp));Icon(IconArrowForward,null,Modifier.size(18.dp))}
  }
@@ -158,7 +158,7 @@ private fun ToggleLink(prompt:String,action:String,onClick:()->Unit,enabled:Bool
 
 @Composable
 private fun AuthEnvironmentNotice() {
- Surface(shape=RoundedCornerShape(14.dp),color=HiveBrand.Soft,modifier=Modifier.fillMaxWidth()) {
+ Surface(shape=RoundedCornerShape(14.dp),color=com.homeapp.core.theme.AccountPalette.Row,modifier=Modifier.fillMaxWidth()) {
   Row(Modifier.padding(13.dp),horizontalArrangement=Arrangement.spacedBy(9.dp)) {
    Icon(IconShieldCheck,null,Modifier.size(18.dp),tint=AuthMuted)
    Text(when {CloudRuntime.preview->"Offline test build. Accounts stay on this device; live account logins are separate.";CloudRuntime.enabled->"Use your Hive account. If you just registered, confirm your email before signing in.";else->"Offline workspace. Accounts are saved on this device."},style=MaterialTheme.typography.bodySmall,color=AuthMuted)

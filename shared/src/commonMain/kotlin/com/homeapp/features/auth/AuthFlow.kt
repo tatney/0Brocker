@@ -85,7 +85,7 @@ private fun AuthFlowContent(onDone: () -> Unit, onBrowse: () -> Unit) {
     var privacy by remember {mutableStateOf(false)}
     if(privacy){com.homeapp.features.privacy.PrivacyCentre {privacy=false};return}
     Scaffold(
-        containerColor = if(com.homeapp.features.settings.AppSettings.dark) AuthCanvas else Color(0xFFE7D8EB),
+        containerColor = AuthCanvas,
         topBar = { Row(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),verticalAlignment=Alignment.CenterVertically) {
             IconButton(enabled=!state.value.isBusy,onClick={when(state.value.step){AuthStep.SIGN_IN->onBrowse();AuthStep.ONBOARDING->viewModel.backToSignUp();else->viewModel.backToSignIn()}}){Icon(IconBack,"Back",tint=AuthAccent)}
             Spacer(Modifier.weight(1f))
@@ -188,9 +188,9 @@ internal fun AuthField(
             focusedLeadingIconColor = AuthAccent,
             focusedLabelColor = AuthAccent,
             unfocusedLabelColor = AuthMuted,
-            unfocusedBorderColor = HiveBrand.Border,
-            focusedContainerColor = HiveBrand.Input,
-            unfocusedContainerColor = HiveBrand.Input,
+            unfocusedBorderColor = com.homeapp.core.theme.AccountPalette.Border,
+            focusedContainerColor = com.homeapp.core.theme.AccountPalette.Input,
+            unfocusedContainerColor = com.homeapp.core.theme.AccountPalette.Input,
             cursorColor = AuthAccent,
         ),
         textStyle = MaterialTheme.typography.bodyLarge,

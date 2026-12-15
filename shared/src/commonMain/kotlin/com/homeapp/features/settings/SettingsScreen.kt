@@ -30,11 +30,11 @@ private fun SettingsContent(onBack:()->Unit,onProfile:()->Unit,onVerification:()
     var privacy by rememberSaveable {mutableStateOf(false)}
     if(account){AccountSettingsScreen(onBack={account=false},onVerification=onVerification,onDeleted=onDeleted);return}
     if(privacy){com.homeapp.features.privacy.PrivacyCentre {privacy=false};return}
-    Column(Modifier.fillMaxSize().background(if(AppSettings.dark) com.homeapp.core.theme.HiveBrand.Page else androidx.compose.ui.graphics.Color(0xFFEADFEB))) {
+    Column(Modifier.fillMaxSize().background(com.homeapp.core.theme.AccountPalette.Page)) {
         AppTopBar("Settings",onBack=onBack)
         Column(Modifier.weight(1f).widthIn(max=720.dp).fillMaxWidth().align(Alignment.CenterHorizontally).verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
             Surface(color=com.homeapp.core.theme.HiveBrand.Plum,shape=androidx.compose.foundation.shape.RoundedCornerShape(22.dp)) {
-                Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){Text("Make Hive yours",style=MaterialTheme.typography.headlineSmall,color=com.homeapp.core.theme.HiveBrand.Cream);Text("Your profile, preferences and privacy",style=MaterialTheme.typography.bodyMedium,color=com.homeapp.core.theme.HiveBrand.OnPlum)}
+                Column(Modifier.fillMaxWidth().padding(20.dp),verticalArrangement=Arrangement.spacedBy(6.dp)){Text("Make Hive yours",style=MaterialTheme.typography.headlineSmall,color=androidx.compose.ui.graphics.Color.White);Text("Your profile, preferences and privacy",style=MaterialTheme.typography.bodyMedium,color=com.homeapp.core.theme.HiveBrand.OnPlum)}
             }
             SettingsCard("Account") {
                 SettingsButton("Profile","Photo, username and personal details",onProfile)
@@ -75,7 +75,7 @@ object BuildInformation { var version="Development" }
 
 @Composable
 internal fun SettingsCard(title: String,content: @Composable ColumnScope.()->Unit) {
-    OutlinedCard(Modifier.fillMaxWidth(),shape=androidx.compose.foundation.shape.RoundedCornerShape(20.dp),colors=CardDefaults.outlinedCardColors(containerColor=if(AppSettings.dark) com.homeapp.core.theme.HiveBrand.Input else androidx.compose.ui.graphics.Color(0xFFFFF3D8))) {
+    OutlinedCard(Modifier.fillMaxWidth(),shape=androidx.compose.foundation.shape.RoundedCornerShape(20.dp),border=androidx.compose.foundation.BorderStroke(1.dp,com.homeapp.core.theme.AccountPalette.Border),colors=CardDefaults.outlinedCardColors(containerColor=com.homeapp.core.theme.AccountPalette.Surface)) {
         Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             Text(title,style=MaterialTheme.typography.titleMedium)
             content()
@@ -85,7 +85,7 @@ internal fun SettingsCard(title: String,content: @Composable ColumnScope.()->Uni
 
 @Composable
 internal fun SettingsButton(title: String,description: String,onClick: ()->Unit) {
-    FilledTonalButton(onClick=onClick,modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=androidx.compose.foundation.shape.RoundedCornerShape(14.dp),contentPadding=PaddingValues(14.dp)) {
+    FilledTonalButton(onClick=onClick,colors=ButtonDefaults.filledTonalButtonColors(containerColor=com.homeapp.core.theme.AccountPalette.Row,contentColor=MaterialTheme.colorScheme.onSurface),modifier=Modifier.fillMaxWidth().heightIn(min=64.dp),shape=androidx.compose.foundation.shape.RoundedCornerShape(14.dp),contentPadding=PaddingValues(14.dp)) {
         Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Text(title,style=MaterialTheme.typography.labelLarge)
             Text(description,style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
