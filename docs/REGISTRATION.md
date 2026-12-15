@@ -1,0 +1,21 @@
+# Expanded registration and email verification
+
+Updated 15 December 2026.
+
+Signup now collects first name, last name, username, date of birth, sex, preferred towns/areas, email, password and confirmation. Email remains the sign-in/verification address. Names are trimmed; usernames are normalized to lowercase, 3–24 letters/numbers/underscores and unique. Birth date is required, valid and not in the future. Sex offers Female, Male, Other and Prefer not to say. Users enter one to five preferred areas separated by commas; these are preferences, not geocoded service addresses. Password requires at least eight characters and matching confirmation.
+
+Registration metadata seeds private personal details and an atomic username claim on account creation. The server validates incoming registration independently, allowlists stored fields, preserves claimed usernames during profile edits and removes the registration metadata/claim on completed account closure. Existing installed apps can still register using the previous payload and finish onboarding. A username availability check is advisory; the database uniqueness constraint is authoritative.
+
+The app confirmation/recovery UI and checked-in Hive email templates are prepared for six-digit codes. Numeric confirmation returns the user to sign-in. This release does not enable username-based sign-in.
+
+## Deployment and blocker
+
+`20261215000000_registration_profiles.sql` is deployed. Hosted transaction tests passed registration capture, profile bootstrap and private details retrieval; synthetic accounts were rolled back and confirmed absent.
+
+Supabase rejected the attempted email configuration update with HTTP 400 `entitlement_required`: free-tier projects using the default sender cannot change email templates. No paid plan was enabled and no SMTP provider was configured. Live email configuration remains the default link template with eight-digit underlying OTP length, so the new six-digit code UI must not be treated as an accepted live verification flow. Complete custom SMTP/sender verification (or an explicitly authorized plan upgrade), deploy the code templates and six-digit configuration, then test actual email delivery and confirmation before replacing the main live app.
+
+Current builds: 26 live (prior to the final offline-persistence fix; not installed) and 27 live-QA (final source; debug-signed). Build 27 is archived in `apk/archive/2026-12-15-build-27-live-qa/`. Wireless ADB disconnected before installation; no updated APK was installed. Main phone app remains the previously observed build 24. Do not distribute build 26 as final.
+
+Validation: 174 JVM tests passed, one skipped, zero failures/errors; seven Node account/registration tests passed; Android live-QA APK built. Phone acceptance for the expanded form, new account submission, real delivery, invalid/expired code handling and resend remain pending. No actual email was sent during these tests.
+
+See [deployment evidence](REGISTRATION-RELEASE.json). Configuration reference: [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates).

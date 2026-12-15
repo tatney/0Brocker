@@ -27,13 +27,15 @@ enable_signup = true
 enable_signup = true
 double_confirm_changes = true
 enable_confirmations = true
+otp_length = 6
+otp_expiry = 3600
 
 [auth.email.template.recovery]
-subject = "Reset your 0Brocker password"
+subject = "Reset your Hive password"
 content_path = "./supabase/templates/recovery.html"
 
 [auth.email.template.confirmation]
-subject = "Confirm your 0Brocker email"
+subject = "Confirm your Hive email"
 content_path = "./supabase/templates/confirmation.html"
 
 [realtime]

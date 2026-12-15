@@ -17,6 +17,17 @@ class AccountProfileTest {
         val driver=JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY);HomeAppDatabase.Schema.create(driver)
         return HomeAppDatabase(driver).also {SeedData.seed(it);SeedData.ensureTestAccount(it)}
     }
+    @Test fun registrationPersistsLocallyAndRejectsDuplicateUsername()=runBlocking {
+        val db=db();val repo=AuthRepositoryImpl(db)
+        val details=com.homeapp.features.auth.RegistrationDetails("Alice","Example","alice_qa","1998-01-02","Female",listOf("Kampala"))
+        repo.signUp("registration@example.invalid","Password123!",details).getOrThrow()
+        val user=(repo.observeSession().first() as AuthState.SignedIn).user
+        assertEquals("Alice Example",user.fullName)
+        val stored=db.homeAppDatabaseQueries.settingByKey("personal:"+user.id).executeAsOne()
+        assertTrue(stored.contains("Kampala"));assertTrue(stored.contains("alice_qa"))
+        repo.signOut()
+        assertTrue(repo.signUp("other@example.invalid","Password123!",details.copy(username="ALICE_QA")).isFailure)
+    }
     @Test fun editsPersistAndNeverChangeAnotherAccount()=runBlocking {
         val db=db();val original=db.homeAppDatabaseQueries.selectAllUsers().executeAsList().first()
         val repo=AuthRepositoryImpl(db);repo.signUp("profile@example.invalid","MyPassword123!").getOrThrow();repo.completeOnboarding("New Person","??")

@@ -1,0 +1,15 @@
+{
+  "releasedAt": "2026-12-15T13:37:48.286Z",
+  "migration": "20261215000000_registration_profiles.sql",
+  "sha256": "be05af0ff92977f90bede0383f3fbd0b9ee67f0a7b1fc3d55ec439863cc19e01",
+  "otpLength": 8,
+  "otpExpirySeconds": 3600,
+  "confirmationRequired": true,
+  "confirmationTemplateUsesCode": false,
+  "emailTemplateDeploymentStatus": "blocked_entitlement_requires_custom_smtp_or_paid_plan",
+  "recoveryTemplateUsesCode": false,
+  "customSmtpConfigured": false,
+  "hostedProfileBootstrapPassed": true,
+  "syntheticRecordsRolledBack": true,
+  "emailDeliveryVerified": false
+}

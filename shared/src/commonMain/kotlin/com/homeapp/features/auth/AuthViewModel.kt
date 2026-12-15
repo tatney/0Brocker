@@ -19,6 +19,8 @@ data class AuthUiState(
     val email: String = "",
     val password: String = "",
     val fullName: String = "",
+    val firstName:String="", val lastName:String="", val username:String="",
+    val dateOfBirth:String="", val sex:String="", val locationPreferences:String="",
     val avatarEmoji: String = DEFAULT_AVATAR,
     val isBusy: Boolean = false,
     val error: String? = null,
@@ -49,6 +51,12 @@ class AuthViewModel : ViewModel() {
         )}
         signIn(onDone)
     }
+    fun onFirstNameChange(value:String)=_uiState.update{it.copy(firstName=value.take(40),error=null)}
+    fun onLastNameChange(value:String)=_uiState.update{it.copy(lastName=value.take(40),error=null)}
+    fun onUsernameChange(value:String)=_uiState.update{it.copy(username=value.trim().take(24),error=null)}
+    fun onBirthChange(value:String)=_uiState.update{it.copy(dateOfBirth=value.take(10),error=null)}
+    fun onSexChange(value:String)=_uiState.update{it.copy(sex=value,error=null)}
+    fun onLocationsChange(value:String)=_uiState.update{it.copy(locationPreferences=value.take(404),error=null)}
     fun onEmailChange(value: String) {
         _uiState.update { it.copy(email = value.trim(), error = null) }
     }
@@ -60,7 +68,7 @@ class AuthViewModel : ViewModel() {
     fun openRecovery(confirmation: Boolean = false) {
         _uiState.update { it.copy(step=if(confirmation) AuthStep.CONFIRM_EMAIL else AuthStep.RECOVERY,password="",passwordConfirmation="",emailCode="",error=null,notice=null) }
     }
-    fun onEmailCodeChange(value: String) = _uiState.update {it.copy(emailCode=value.trim().take(4096),error=null)}
+    fun onEmailCodeChange(value: String) = _uiState.update {it.copy(emailCode=value.filter{it in '0'..'9'}.take(6),error=null)}
     fun onPasswordConfirmationChange(value: String) = _uiState.update {it.copy(passwordConfirmation=value,error=null)}
     fun sendEmailCode() {
         val s=_uiState.value
@@ -68,13 +76,14 @@ class AuthViewModel : ViewModel() {
         _uiState.update {it.copy(isBusy=true,error=null,notice=null)}
         viewModelScope.launch {
             repo.sendEmailCode(s.email,s.step==AuthStep.CONFIRM_EMAIL)
-                .onSuccess {_uiState.update {it.copy(isBusy=false,notice="If this address is eligible, an email has been sent. Copy its verification link without opening it, or enter the code if provided. Check your spam folder too.")}}
+                .onSuccess {_uiState.update {it.copy(isBusy=false,notice="If this address is eligible, a 6-digit code has been sent. Check your spam folder too.")}}
                 .onFailure {e->_uiState.update {it.copy(isBusy=false,error=e.message?:"Unable to send code")}}
         }
     }
     fun finishEmailCode() {
         val s=_uiState.value
         if(s.isBusy) return
+        if(!Regex("[0-9]{6}").matches(s.emailCode)){_uiState.update{it.copy(error="Enter the 6-digit code from your email")};return}
         if(s.step==AuthStep.RECOVERY && (s.password.length<8 || s.password!=s.passwordConfirmation)) {
             _uiState.update {it.copy(error="Use at least 8 characters and enter the same new password twice")};return
         }
@@ -124,20 +133,15 @@ class AuthViewModel : ViewModel() {
     fun signUp(onDone: () -> Unit) {
         val state = _uiState.value
         val email = state.email.trim()
-        if (email.isBlank() || !email.contains("@")) {
-            _uiState.update { it.copy(error = "Please enter a valid email address") }
-            return
-        }
-        if (state.password.length < 6) {
-            _uiState.update { it.copy(error = "Password must be at least 6 characters") }
-            return
-        }
+        val details=runCatching{validateRegistration(email,state.password,state.passwordConfirmation,RegistrationDetails(state.firstName,state.lastName,state.username,state.dateOfBirth,state.sex,state.locationPreferences.split(',')))}
+            .getOrElse{e->_uiState.update{it.copy(error=e.message)};return}
         _uiState.update { it.copy(isBusy = true, error = null) }
         viewModelScope.launch {
-            repo.signUp(email, state.password)
+            repo.signUp(email, state.password,details)
                 .onSuccess {
                     val signedIn=repo.observeSession().first() is com.homeapp.data.model.AuthState.SignedIn
-                    _uiState.update { it.copy(isBusy = false, step = if(signedIn) AuthStep.ONBOARDING else AuthStep.CONFIRM_EMAIL,password="",notice=if(signedIn) null else "Copy the verification link from your email without opening it, or enter its code if provided.") }
+                    _uiState.update { it.copy(isBusy = false, step = if(signedIn) AuthStep.SIGN_IN else AuthStep.CONFIRM_EMAIL,password="",passwordConfirmation="",fullName=details.fullName,notice=if(signedIn) null else "Enter the 6-digit code sent to your email address.") }
+                    if(signedIn) onDone()
                 }
                 .onFailure { e ->
                     _uiState.update { it.copy(isBusy = false, error = e.message ?: "Unable to create account") }

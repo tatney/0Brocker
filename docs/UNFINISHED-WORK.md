@@ -105,3 +105,7 @@ Deployed privacy-controls dependency `20261205000000` and account migrations `20
 All seven account/privacy tables have RLS; anonymous and invalid-token function calls return 401. Hosted rollback-only role tests passed profile roundtrip/isolation, denied direct identity access and client deletion, blocked draft marketing opt-in, server cleanup without chat tables and erasure queue creation. Synthetic Auth users were confirmed absent after rollback. No real NIN was submitted or real account deleted.
 
 See [release evidence](SETTINGS-BACKEND-RELEASE.json). This supersedes earlier credential-blocked account deployment status. Device acceptance of live profile/photo/NIN/account closure remains outstanding. Privacy notice and operational fulfilment remain incomplete; verification-extract deployment/consent checks are separate pending work. No new APK was distributed.
+
+## Expanded signup: 15 December 2026
+
+Requested registration fields, matching password validation, private profile seeding and unique usernames are implemented; registration schema is deployed. JVM/backend checks and live-QA build 27 passed. Numeric email confirmation is prepared but blocked: Supabase rejected template changes on the free plan's default sender. Configure custom SMTP or explicitly authorize a plan change, apply six-digit templates/configuration and verify actual delivery before main-app rollout. Phone disconnected before installing the QA build. See [registration status](REGISTRATION.md).

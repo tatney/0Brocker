@@ -73,6 +73,7 @@ object SupabaseGateway {
         check(response.status.value in 200..299) { if(response.status.value==429) "Please wait before requesting another code" else "Unable to verify this request. Check the email code or request a new one." }
         return if(body.isBlank()) json() else Json.parseToJsonElement(body).jsonObject
     }
+    suspend fun usernameAvailable(username:String):Boolean = (request("rest/v1/rpc/registration_username_available",HttpMethod.Post,json("p_username" to username),false) as? JsonPrimitive)?.booleanOrNull==true
     suspend fun logout() { request("auth/v1/logout",HttpMethod.Post) }
     suspend fun rpc(name: String,payload: JsonObject = json()): JsonElement = request("rest/v1/rpc/$name",HttpMethod.Post,payload)
     suspend fun function(name: String,payload: JsonObject): JsonElement = request("functions/v1/$name",HttpMethod.Post,payload)

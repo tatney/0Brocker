@@ -202,16 +202,16 @@ private fun EmailCodeStep(state: AuthUiState, viewModel: AuthViewModel) {
     val confirmation=state.step==AuthStep.CONFIRM_EMAIL
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical=24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         TextButton(onClick=viewModel::backToSignIn,enabled=!state.isBusy){Text("Back to sign in")}
-        AuthTitle(if(confirmation) "Confirm your email" else "Reset your password","Request an email, then paste its original verification link without opening it, or enter its code. Links and codes expire and can only be used once.")
+        AuthTitle(if(confirmation) "Confirm your email" else "Reset your password","Enter the 6-digit code from your email. Codes expire and can only be used once.")
         AuthField(state.email,viewModel::onEmailChange,"Email address",KeyboardType.Email,enabled=!state.isBusy)
-        OutlinedButton(onClick=viewModel::sendEmailCode,enabled=!state.isBusy && state.email.contains('@')){Text("Send verification email")}
+        OutlinedButton(onClick=viewModel::sendEmailCode,enabled=!state.isBusy && state.email.contains('@')){Text("Send verification code")}
         state.notice?.let {Text(it,style=MaterialTheme.typography.bodyMedium)}
-        AuthField(state.emailCode,viewModel::onEmailCodeChange,"Email code or verification link",KeyboardType.Text,enabled=!state.isBusy)
+        AuthField(state.emailCode,viewModel::onEmailCodeChange,"6-digit email code",KeyboardType.Number,enabled=!state.isBusy)
         if(!confirmation) {
             AuthField(state.password,viewModel::onPasswordChange,"New password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy)
             AuthField(state.passwordConfirmation,viewModel::onPasswordConfirmationChange,"Confirm new password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy)
         }
-        CTAButton(if(confirmation) "Confirm email" else "Change password",viewModel::finishEmailCode,enabled=!state.isBusy && state.emailCode.length>=6)
+        CTAButton(if(confirmation) "Confirm email" else "Change password",viewModel::finishEmailCode,enabled=!state.isBusy && state.emailCode.length==6)
         if(state.isBusy) LinearProgressIndicator(Modifier.fillMaxWidth())
     }
 }

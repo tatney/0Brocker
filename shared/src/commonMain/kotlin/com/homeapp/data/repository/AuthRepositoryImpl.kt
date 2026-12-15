@@ -51,6 +51,16 @@ internal class AuthRepositoryImpl(
         return Result.success(Unit)
     }
 
+    override suspend fun signUp(email:String,password:String,details:com.homeapp.features.auth.RegistrationDetails):Result<Unit> = runCatching {
+        val clean=details.validated()
+        require(queries.settingByKey("username:"+clean.username).executeAsOneOrNull()==null){"This username is already taken"}
+        signUp(email,password).getOrThrow()
+        completeOnboarding(clean.fullName,"??")
+        val user=currentUser()
+        queries.saveSetting("personal:"+user.id,kotlinx.serialization.json.Json.encodeToString(com.homeapp.features.profile.PersonalDetails.serializer(),clean.personal(email.trim())))
+        queries.saveSetting("username:"+clean.username,user.id.toString())
+    }
+
     override suspend fun completeOnboarding(fullName: String, avatarEmoji: String) {
         val session = queries.selectActiveSession().executeAsOneOrNull() ?: return
         val email = session.email ?: return
@@ -104,6 +114,7 @@ internal class AuthRepositoryImpl(
     override suspend fun deleteAccount(password: String): Result<Unit> = runCatching {
         val user=currentUser()
         require(password.isNotBlank() && PasswordHasher.hash(password,user.email.orEmpty())==user.passwordHash) { "Enter your current password to delete this account" }
+        val registration=runCatching{kotlinx.serialization.json.Json.decodeFromString(com.homeapp.features.profile.PersonalDetails.serializer(),queries.settingByKey("personal:"+user.id).executeAsOneOrNull()?:"{}")}.getOrNull()
         val ownedProperties=queries.ownedPropertyIds(user.id).executeAsList()
         val ownTourContent=queries.selectAllProperties().executeAsList().filter{it.id in ownedProperties}.map{it.tour_media} + queries.verificationByUser(user.id).executeAsList().map{it.payload}
         val tourIds=ownTourContent.flatMap{value->Regex("local:([a-f0-9-]{36})").findAll(value).map{it.groupValues[1]}.toList()}.distinct()
@@ -121,6 +132,7 @@ internal class AuthRepositoryImpl(
             queries.removeUserInvitations(id);queries.removeUserRoutes(id);queries.removeUserPropertyOwners(id)
             ownedProperties.forEach{propertyId->queries.deleteFavorite(propertyId);queries.removeOwnedProperty(propertyId)}
             tourIds.forEach{asset->if(queries.remainingTourReferences(asset).executeAsOne()==0L)queries.removeLocalTourAsset(asset)}
+            registration?.username?.takeIf{it.isNotBlank()}?.let{queries.removePersonalDetails("username:"+it)}
             queries.removePersonalDetails("personal:"+id);queries.removeProfileDetails(id);queries.removeUserSessions(id)
             queries.markDeletedPreviewAccount(deletedPreviewMarker(user.email.orEmpty()));queries.removeUserRecord(id)
         }

@@ -111,17 +111,33 @@ internal fun SignUpStep(state:AuthUiState,viewModel:AuthViewModel,onDone:()->Uni
   AuthFormCard {
    Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
     Text("Create your account",style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold,color=AuthAccent)
-    Text("Start with your email and a password.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+    Text("Tell us about yourself and choose your account details.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
    }
+   AuthField(state.firstName,viewModel::onFirstNameChange,"First name",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
+   AuthField(state.lastName,viewModel::onLastNameChange,"Last name",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
+   AuthField(state.username,viewModel::onUsernameChange,"Username",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
+   Text("3�24 letters, numbers or underscores. Sign in with your email.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+   AuthField(state.dateOfBirth,viewModel::onBirthChange,"Date of birth (YYYY-MM-DD)",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
+   Text("Sex",style=MaterialTheme.typography.labelLarge,color=AuthAccent)
+   var sexMenu by remember{mutableStateOf(false)}
+   Box {
+    OutlinedButton(onClick={sexMenu=true},enabled=!state.isBusy,modifier=Modifier.fillMaxWidth()){Text(state.sex.ifBlank{"Select sex"})}
+    DropdownMenu(expanded=sexMenu,onDismissRequest={sexMenu=false}) {
+     listOf("Female","Male","Other","Prefer not to say").forEach{value->DropdownMenuItem(text={Text(value)},onClick={viewModel.onSexChange(value);sexMenu=false})}
+    }
+   }
+   AuthField(state.locationPreferences,viewModel::onLocationsChange,"Preferred towns or areas",KeyboardType.Text,enabled=!state.isBusy,imeAction=ImeAction.Next)
+   Text("Enter up to five areas, separated by commas, e.g. Kampala, Entebbe.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
    AuthField(state.email,viewModel::onEmailChange,"Email address",KeyboardType.Email,enabled=!state.isBusy,imeAction=ImeAction.Next)
-   AuthField(state.password,viewModel::onPasswordChange,"Create a password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy,onSubmit={if(!state.isBusy)viewModel.signUp(onDone)})
+   AuthField(state.password,viewModel::onPasswordChange,"Create a password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy,imeAction=ImeAction.Next)
+   AuthField(state.passwordConfirmation,viewModel::onPasswordConfirmationChange,"Confirm password",KeyboardType.Password,PasswordVisualTransformation(),enabled=!state.isBusy,onSubmit={if(!state.isBusy)viewModel.signUp(onDone)})
    Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(7.dp)) {
-    Icon(IconCheck,null,Modifier.size(16.dp),tint=if(state.password.length>=6)AuthAccent else AuthMuted)
-    Text("Use at least 6 characters. A longer, unique password is better.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+    Icon(IconCheck,null,Modifier.size(16.dp),tint=if(state.password.length>=8)AuthAccent else AuthMuted)
+    Text("Use at least 8 characters. A longer, unique password is better.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
    }
    AuthFeedback(state,viewModel)
-   AuthSubmit(if(state.isBusy)"Creating account..." else "Create account",state.isBusy,state.email.contains('@') && state.password.length>=6 && !state.isBusy){viewModel.signUp(onDone)}
-   if(CloudRuntime.enabled)Text("We may send you an email to confirm your address before you sign in.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
+   AuthSubmit(if(state.isBusy)"Creating account..." else "Create account",state.isBusy,state.email.contains('@') && state.firstName.isNotBlank() && state.lastName.isNotBlank() && state.username.isNotBlank() && state.dateOfBirth.isNotBlank() && state.sex.isNotBlank() && state.locationPreferences.isNotBlank() && state.password.length>=8 && state.password==state.passwordConfirmation && !state.isBusy){viewModel.signUp(onDone)}
+   if(CloudRuntime.enabled)Text("We will email you a 6-digit verification code. Enter it in Hive to confirm your address.",style=MaterialTheme.typography.bodySmall,color=AuthMuted)
   }
   ToggleLink("Already part of Hive?","Sign in",viewModel::toggleMode,!state.isBusy)
   AuthEnvironmentNotice()

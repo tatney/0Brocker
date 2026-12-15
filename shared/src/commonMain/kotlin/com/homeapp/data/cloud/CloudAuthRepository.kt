@@ -33,6 +33,14 @@ class CloudAuthRepository(private val db: HomeAppDatabase): AuthRepository {
         if(result.string("access_token").isNotBlank()) {SupabaseGateway.acceptSession(result);profile()}
         Unit
     }
+    override suspend fun signUp(email:String,password:String,details:com.homeapp.features.auth.RegistrationDetails):Result<Unit> = runCatching {
+        val clean=details.validated()
+        check(SupabaseGateway.usernameAvailable(clean.username)){"This username is already taken"}
+        val personal=kotlinx.serialization.json.Json.encodeToJsonElement(com.homeapp.features.profile.PersonalDetails.serializer(),clean.personal(email.trim()))
+        val result=SupabaseGateway.auth("signup",json("email" to email.trim(),"password" to password,"data" to json("signup_profile" to personal))).jsonObject
+        if(result.string("access_token").isNotBlank()){SupabaseGateway.acceptSession(result);profile()}
+        Unit
+    }
     override suspend fun completeOnboarding(fullName: String,avatarEmoji: String) {
         SupabaseGateway.rpc("update_my_profile",json("p_name" to fullName,"p_avatar" to avatarEmoji));profile()
     }

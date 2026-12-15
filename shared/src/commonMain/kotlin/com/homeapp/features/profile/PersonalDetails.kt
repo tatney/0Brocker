@@ -8,7 +8,7 @@ import com.homeapp.data.database.DatabaseProvider
 import com.homeapp.data.cloud.*
 
 @Serializable data class SavedPlace(val id:String,val label:String,val address:String,val latitude:Double,val longitude:Double)
-@Serializable data class PersonalDetails(val firstName:String="",val lastName:String="",val dateOfBirth:String="",val gender:String="Prefer not to say",val emailAddress:String="",val places:List<SavedPlace> = emptyList())
+@Serializable data class PersonalDetails(val firstName:String="",val lastName:String="",val dateOfBirth:String="",val gender:String="Prefer not to say",val emailAddress:String="",val places:List<SavedPlace> = emptyList(),val username:String="",val locationPreferences:List<String> = emptyList())
 object PersonalDetailsStore {
  private val codec=Json{ignoreUnknownKeys=true}
  fun local(id:Long):PersonalDetails = runCatching{codec.decodeFromString<PersonalDetails>(DatabaseProvider.database.homeAppDatabaseQueries.settingByKey("personal:"+id).executeAsOneOrNull()?:"{}")}.getOrDefault(PersonalDetails())

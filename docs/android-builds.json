@@ -842,5 +842,50 @@
       "supabase/migrations/20261210002000_account_settings.sql",
       "supabase/migrations/20261210003000_personal_profiles.sql"
     ]
+  },
+  {
+    "versionCode": 26,
+    "versionName": "1.0.0-live.20261215.26",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T13:37:18.624Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "fbfa9c2122cddc93f0e0c057522a010a3c1b6c6a",
+    "dirty": true,
+    "notes": "Expanded signup with names, username, birth date, sex, preferred areas and confirm password; numeric code UI prepared, SMTP configuration pending",
+    "apk": "apk/archive/2026-12-15-build-26-live/Hive-live-2026-12-15-build-26.apk",
+    "sha256": "22c049bf7f60c18e01ad727711918a6958cce284f2c28a483b74cea6c4c316ab",
+    "sourcePatch": "apk/archive/2026-12-15-build-26-live/source.patch",
+    "untrackedSourceFiles": [
+      "admin/tests/registration-profile.test.mjs",
+      "shared/src/commonMain/kotlin/com/homeapp/features/auth/RegistrationDetails.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/RegistrationDetailsTest.kt",
+      "supabase/migrations/20261215000000_registration_profiles.sql"
+    ]
+  },
+  {
+    "versionCode": 27,
+    "versionName": "1.0.0-live-qa.20261215.27",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T13:38:54.303Z",
+    "channel": "live-qa",
+    "buildType": "debug",
+    "applicationId": "com.homeapp.liveqa",
+    "commit": "fbfa9c2122cddc93f0e0c057522a010a3c1b6c6a",
+    "dirty": true,
+    "notes": "Signup acceptance build: requested registration fields and numeric email-code screen; live email template blocked pending SMTP",
+    "apk": "apk/archive/2026-12-15-build-27-live-qa/Hive-live-qa-2026-12-15-build-27.apk",
+    "sha256": "7545de35c816e0a9ed0317385296bf61699f26b46436b3f57281520da82974d1",
+    "sourcePatch": "apk/archive/2026-12-15-build-27-live-qa/source.patch",
+    "untrackedSourceFiles": [
+      "admin/tests/registration-profile.test.mjs",
+      "docs/REGISTRATION-RELEASE.json",
+      "shared/src/commonMain/kotlin/com/homeapp/features/auth/RegistrationDetails.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/RegistrationDetailsTest.kt",
+      "supabase/migrations/20261215000000_registration_profiles.sql"
+    ]
   }
 ]
