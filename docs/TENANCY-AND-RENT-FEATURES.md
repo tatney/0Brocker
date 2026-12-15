@@ -62,3 +62,18 @@ Implement RENT-01 tenancy/access/ledger foundations, then RENT-02 provider integ
 ## Subsequent commercial decisions
 
 See [PRICE-01 pricing and premium requirements](PRICING-SERVICE-TRUST-FEATURES.md): UGX 240,000 per property per year for listing, premium direct payments/receipts (price and boundaries unresolved), and a three-month trial. Rental/property management remains a separately requested service. These decisions do not activate payment collection.
+
+
+## RENT-03 - Hive IDs and paying for another tenant (requested 2026-12-15)
+
+Product direction: Payments is the parent hub; Wallet is its balance section. Rent payments are tenancy-linked payments, not an unallocated wallet transfer.
+
+Each authenticated account already has a unique internal authentication ID. Introduce one permanent public Hive ID per account, independent of customer/tenant, owner/landlord and provider roles. Keep usernames editable and do not use a phone number, email address or internal authentication UUID as the public payment reference. Public IDs need a database uniqueness constraint, server-side generation, collision handling and no account enumeration endpoint. They are identifiers, never authorization credentials. A role switch must keep the same Hive ID.
+
+Give each tenancy a separate, shareable rent reference. Tenant A may pay for Tenant B, and vice versa, using a valid tenancy reference or an approved payment request. Before confirmation show the authorized landlord, masked tenant name, property/unit reference, rent period, amount, currency and any fee. Merely knowing a Hive ID must not expose another person's tenancy, arrears, contact details or payment history. Allow the tenant to share a scoped payment request rather than making tenancy lookup public.
+
+Record separate immutable references for payer account, beneficiary tenant, tenancy, landlord/settlement account, rent charge/period, provider transaction and confirmed ledger allocation. The payer must not replace the tenant on the tenancy record. Only authoritative provider confirmation credits the beneficiary's rent ledger; the payer's ledger records the corresponding debit once. Protect request expiry, wrong-tenancy selection, partial payments, overpayments, duplicate webhooks and retries. Refund to the original payer/payment source under the agreed provider rules, preserving the beneficiary ledger corrections and audit trail.
+
+Receipts should distinguish Paid by from Rent credited to and be scoped appropriately for the payer, beneficiary tenant and authorized landlord. Test both A-to-B and B-to-A, role changes, unrelated account isolation, expired/revoked requests, tampered tenant/landlord references, duplicate confirmations, failures and reversals.
+
+Status: design recorded; public Hive IDs, tenancy references, payment requests and live rent collection are not implemented or enabled. Dependencies remain RENT-01 and RENT-02. The current UI makes rent availability explicit and does not treat a demo wallet transfer as rent payment.

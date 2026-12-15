@@ -1058,5 +1058,49 @@
     "untrackedSourceFiles": [
       "shared/src/commonMain/kotlin/com/homeapp/core/theme/AccountPalette.kt"
     ]
+  },
+  {
+    "versionCode": 37,
+    "versionName": "1.0.0-live.20261215.37",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T17:19:02.406Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "f405127bf2c522439557ee85e13a93c680511ed1",
+    "dirty": true,
+    "notes": "Unified Payments hub with wallet, redesigned top-up, transfer and history screens; explicit availability for inactive live payment features",
+    "apk": "apk/archive/2026-12-15-build-37-live/Hive-live-2026-12-15-build-37.apk",
+    "sha256": "2788f8c2ef833e104467708d6bef4b6e9724049d78fd5d8abd152a010687827e",
+    "sourcePatch": "apk/archive/2026-12-15-build-37-live/source.patch",
+    "untrackedSourceFiles": [
+      "docs/PAYMENTS-UI.md",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/PaymentComponents.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/WalletTransferForm.kt"
+    ]
+  },
+  {
+    "versionCode": 38,
+    "versionName": "1.0.0-live.20261215.38",
+    "date": "2026-12-15",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-15T17:33:03.586Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "f405127bf2c522439557ee85e13a93c680511ed1",
+    "dirty": true,
+    "notes": "Payments hub and wallet layout refresh; working subpage navigation; explicit inactive payment states; whole-UGX validation",
+    "apk": "apk/archive/2026-12-15-build-38-live/Hive-live-2026-12-15-build-38.apk",
+    "sha256": "2729ed50fca97b877bea4462dbb86a8d221984110e783c9297204db85c9702e7",
+    "sourcePatch": "apk/archive/2026-12-15-build-38-live/source.patch",
+    "untrackedSourceFiles": [
+      "docs/PAYMENTS-UI.md",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/PaymentComponents.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/WalletAmount.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/WalletTransferForm.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/WalletAmountTest.kt"
+    ]
   }
 ]

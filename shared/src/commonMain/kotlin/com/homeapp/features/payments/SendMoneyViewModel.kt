@@ -29,6 +29,8 @@ data class SendMoneyUiState(
 class SendMoneyViewModel : ViewModel() {
 
     private val repo = AppContainer.walletRepository
+    val previewTransfers = repo.supportsPreviewTransfers
+    init { viewModelScope.launch { repo.ensurePreviewAccount() } }
 
     val account: StateFlow<WalletAccount?> =
         repo.observePrimaryAccount()
@@ -40,8 +42,9 @@ class SendMoneyViewModel : ViewModel() {
     fun onRecipientChange(value: String) = _ui.update { it.copy(recipient = value.take(40), error = null) }
 
     fun onAmountChange(rupeesText: String) {
-        val rupees = rupeesText.filter { it.isDigit() }.toLongOrNull() ?: 0L
-        _ui.update { it.copy(amountPaise = if(rupees in 0..1000000000L) rupees * 100L else 0L, error = null) }
+        val amount = walletAmountMinorUnits(rupeesText)
+        _ui.update { it.copy(amountPaise = amount ?: 0L,
+            error = if (amount == null) "Enter a whole UGX amount up to 1,000,000,000." else null) }
     }
 
     fun send() {
@@ -55,7 +58,14 @@ class SendMoneyViewModel : ViewModel() {
             _ui.update { it.copy(error = "Enter an amount") }
             return
         }
-        val current = account.value ?: return
+        if (!previewTransfers) {
+            _ui.update { it.copy(error = "Sending money is not available yet. No money was moved.") }
+            return
+        }
+        val current = account.value ?: run {
+            _ui.update { it.copy(error = "Wallet is unavailable. Go back and reopen Send money.") }
+            return
+        }
         if (state.amountPaise > current.balancePaise) {
             _ui.update { it.copy(error = "Insufficient balance") }
             return

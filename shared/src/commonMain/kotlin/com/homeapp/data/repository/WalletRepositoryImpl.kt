@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.map
 internal class WalletRepositoryImpl(
     private val db: HomeAppDatabase,
 ) : WalletRepository {
+    override val supportsPreviewTransfers = true
 
     private val queries get() = db.homeAppDatabaseQueries
 

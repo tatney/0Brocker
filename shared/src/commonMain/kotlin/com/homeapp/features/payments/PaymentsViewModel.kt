@@ -19,6 +19,7 @@ data class PaymentsUiState(
 class PaymentsViewModel : ViewModel() {
 
     private val repo = AppContainer.walletRepository
+    val previewTransfers = repo.supportsPreviewTransfers
 
     init {viewModelScope.launch {repo.ensurePreviewAccount()}}
     val uiState: StateFlow<PaymentsUiState> =

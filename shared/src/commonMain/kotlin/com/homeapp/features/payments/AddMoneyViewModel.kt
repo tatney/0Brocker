@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-val quickAmountsPaise: List<Long> = listOf(50000L, 100000L, 200000L, 500000L, 1000000L)
+val quickAmountsPaise: List<Long> = listOf(1000000L, 2000000L, 5000000L, 10000000L)
 
 data class AddMoneyUiState(
     val amountPaise: Long = 0L,
@@ -30,6 +30,8 @@ data class AddMoneyUiState(
 class AddMoneyViewModel : ViewModel() {
 
     private val repo = AppContainer.walletRepository
+    val previewTransfers = repo.supportsPreviewTransfers
+    init { viewModelScope.launch { repo.ensurePreviewAccount() } }
 
     val account: StateFlow<WalletAccount?> =
         repo.observePrimaryAccount()
@@ -40,8 +42,9 @@ class AddMoneyViewModel : ViewModel() {
 
     fun selectAmount(paise: Long) = _ui.update { it.copy(amountPaise = paise, error = null) }
     fun onAmountChange(rupeesText: String) {
-        val rupees = rupeesText.filter { it.isDigit() }.toLongOrNull() ?: 0L
-        _ui.update { it.copy(amountPaise = if(rupees in 0..1000000000L) rupees * 100L else 0L, error = null) }
+        val amount = walletAmountMinorUnits(rupeesText)
+        _ui.update { it.copy(amountPaise = amount ?: 0L,
+            error = if (amount == null) "Enter a whole UGX amount up to 1,000,000,000." else null) }
     }
 
     fun addMoney() {
@@ -51,7 +54,14 @@ class AddMoneyViewModel : ViewModel() {
             _ui.update { it.copy(error = "Enter an amount") }
             return
         }
-        val current = account.value ?: return
+        if (!previewTransfers) {
+            _ui.update { it.copy(error = "Add money is not available yet. No money was charged.") }
+            return
+        }
+        val current = account.value ?: run {
+            _ui.update { it.copy(error = "Wallet is unavailable. Go back and reopen Add money.") }
+            return
+        }
         _ui.update { it.copy(isBusy = true, error = null) }
         viewModelScope.launch {
             runCatching {repo.recordPreviewTransfer(current.id,state.amountPaise,true,"Added to Hive Cash","Preview top-up")}

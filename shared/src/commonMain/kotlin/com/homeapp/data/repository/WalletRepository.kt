@@ -5,6 +5,8 @@ import com.homeapp.data.model.WalletTransaction
 import kotlinx.coroutines.flow.Flow
 
 interface WalletRepository {
+    /** Only the offline simulator supports transfers until live collection is connected. */
+    val supportsPreviewTransfers: Boolean get() = false
     suspend fun ensurePreviewAccount()
     suspend fun recordPreviewTransfer(accountId: Long,amount: Long,isCredit: Boolean,title: String,meta: String)
     fun observePrimaryAccount(): Flow<WalletAccount?>
