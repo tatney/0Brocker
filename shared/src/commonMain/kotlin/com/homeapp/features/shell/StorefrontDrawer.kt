@@ -27,7 +27,7 @@ import com.homeapp.data.model.ServiceCategory
 import homeapp.shared.generated.resources.*
 import org.jetbrains.compose.resources.painterResource
 
-internal val LocalOpenPayments=staticCompositionLocalOf<()->Unit>{{}}
+internal val LocalOpenWalletBalance=staticCompositionLocalOf<()->Unit>{{}}
 internal val LocalOpenStorefrontMenu=staticCompositionLocalOf<()->Unit>{{}}
 
 @OptIn(ExperimentalLayoutApi::class)

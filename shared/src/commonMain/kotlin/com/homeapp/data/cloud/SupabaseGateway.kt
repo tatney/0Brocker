@@ -90,6 +90,17 @@ object SupabaseGateway {
         request("rest/v1/rpc/"+if(name=="property_catalog")"launch_area_properties" else "launch_area_providers",
             HttpMethod.Post,json("p_area" to area),identity.value!=null,reportError=false)
     suspend fun read(path: String): JsonElement = request("rest/v1/$path",HttpMethod.Get)
+    suspend fun paymentBalance(): JsonObject? =
+        request("rest/v1/wallet_accounts?select=balance_minor,currency&limit=1",HttpMethod.Get,reportError=false).rows().firstOrNull()
+    suspend fun verifyPaymentRecoveryPassword(expectedUser: String,password: String) {
+        require(identity.value==expectedUser && password.isNotBlank()) { "Sign in to your account first" }
+        val user=request("auth/v1/user",HttpMethod.Get,reportError=false).jsonObject
+        check(user.string("id")==expectedUser) { "Your account changed. Please try again." }
+        val session=request("auth/v1/token?grant_type=password",HttpMethod.Post,
+            json("email" to user.string("email"),"password" to password),authenticated=false,reportError=false).jsonObject
+        check((session["user"] as? JsonObject)?.string("id")==expectedUser && identity.value==expectedUser) { "Your account changed. Please try again." }
+        acceptSession(session)
+    }
     internal suspend fun serviceSearchCatalog(): JsonElement = request("rest/v1/rpc/service_search_catalog", HttpMethod.Post, json(), false)
     suspend fun write(path: String,payload: JsonElement,method: HttpMethod=HttpMethod.Post): JsonElement = request("rest/v1/$path",method,payload)
     private suspend fun request(path: String,method: HttpMethod,payload: JsonElement?=null,authenticated: Boolean=true,reportError:Boolean=true): JsonElement {

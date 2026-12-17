@@ -18,7 +18,7 @@ import com.homeapp.data.model.WalletTransaction
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TransactionsScreen(onBack: () -> Unit,
-    viewModel: TransactionsViewModel = viewModel { TransactionsViewModel() }) {
+    viewModel: TransactionsViewModel = viewModel(key=com.homeapp.features.payments.security.paymentViewModelKey("Transactions")) { TransactionsViewModel() }) {
     val all by viewModel.transactions.collectAsState()
     val selected by viewModel.selectedFilter.collectAsState()
     val transactions = remember(selected, all) { viewModel.applyFilter(all) }

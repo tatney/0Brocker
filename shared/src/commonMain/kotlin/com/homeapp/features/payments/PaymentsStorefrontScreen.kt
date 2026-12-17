@@ -54,7 +54,7 @@ fun PaymentsStorefrontScreen(
     onChat: () -> Unit = {},
     onProfile: () -> Unit = {},
     onSaved: () -> Unit = {},
-    viewModel: PaymentsViewModel = viewModel { PaymentsViewModel() },
+    viewModel: PaymentsViewModel = viewModel(key=com.homeapp.features.payments.security.paymentViewModelKey("Payments")) { PaymentsViewModel() },
 ) {
     val state by viewModel.uiState.collectAsState()
     val listState = rememberLazyListState()
@@ -80,6 +80,7 @@ fun PaymentsStorefrontScreen(
             TextButton(onClick = { openRewards("My Rewards") }) { Text("My Rewards") }
             TextButton(onClick = onViewAll) { Text("Payment history") }
         }
+        com.homeapp.features.payments.security.PaymentSecurityButton()
         LazyColumn(Modifier.weight(1f).imePadding(), state = listState, contentPadding = PaddingValues(bottom = 20.dp)) {
             item {
                 Row(Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 7.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1293,5 +1293,30 @@
       "supabase/migrations/20261217000000_area_rollout.sql",
       "supabase/migrations/20261217001000_area_provider_reach.sql"
     ]
+  },
+  {
+    "versionCode": 48,
+    "versionName": "1.0.0-live.20261217.48",
+    "date": "2026-12-17",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-17T17:39:31.455Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "f9465e50a5ecf192899a3e660cfbcb12209878f6",
+    "dirty": true,
+    "notes": "Balance-only header shortcut; account-scoped payment PIN and optional strong fingerprint unlock, lifecycle relocking and recovery",
+    "apk": "apk/archive/2026-12-17-build-48-live/Hive-live-2026-12-17-build-48.apk",
+    "sha256": "ccc4fa3ccd781170e0e9ce0f2ed8ca115a54e7d1b436b9baa5fb53cc1383e991",
+    "sourcePatch": "apk/archive/2026-12-17-build-48-live/source.patch",
+    "untrackedSourceFiles": [
+      "androidApp/src/androidTest/kotlin/com/homeapp/PaymentSecurityDeviceTest.kt",
+      "androidApp/src/main/kotlin/com/homeapp/AndroidPaymentSecurity.kt",
+      "docs/PAYMENT-SECURITY.md",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/WalletBalanceDialog.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/security/PaymentAccessGate.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/payments/security/PaymentSecurity.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/PaymentSecurityTest.kt"
+    ]
   }
 ]

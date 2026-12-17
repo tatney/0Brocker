@@ -67,7 +67,7 @@ private data class PaymentMethod(
 fun ServicePaymentScreen(
     onBack: () -> Unit,
     onPay: () -> Unit,
-    viewModel: ServicePaymentViewModel = viewModel(),
+    viewModel: ServicePaymentViewModel = viewModel(key=com.homeapp.features.payments.security.paymentViewModelKey("ServicePayment")),
 ) {
     val state by viewModel.uiState.collectAsState()
     val booking by viewModel.booking.collectAsState()

@@ -52,7 +52,7 @@ fun PaymentsHubScreen(
     onAddMoney: () -> Unit = {},
     onSendMoney: () -> Unit = {},
     onViewAll: () -> Unit = {},
-    viewModel: PaymentsViewModel = viewModel { PaymentsViewModel() },
+    viewModel: PaymentsViewModel = viewModel(key=com.homeapp.features.payments.security.paymentViewModelKey("Payments")) { PaymentsViewModel() },
     onBack: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()

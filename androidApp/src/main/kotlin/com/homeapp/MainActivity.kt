@@ -3,14 +3,15 @@ package com.homeapp
 import android.os.Bundle
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancel
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.SystemBarStyle
 import com.homeapp.data.database.AndroidDriverFactory
 import com.homeapp.data.database.DatabaseProvider
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+    private lateinit var paymentSecurity: AndroidPaymentSecurity
     private val profileSupport = ProfileAndroidSupport(this)
     private val arrivalHost = com.homeapp.arrival.ArrivalAndroidHost(this)
     override fun onNewIntent(intent: android.content.Intent) {super.onNewIntent(intent);setIntent(intent);arrivalHost.acceptIntent(intent)}
@@ -37,7 +38,7 @@ class MainActivity : ComponentActivity() {
     }
     private fun openPermissionSettings() {startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")))}
     private var callRingtone: android.media.Ringtone? = null
-    override fun onStart() { super.onStart();com.homeapp.features.chat.VoiceCalls.foreground.value=true }
+    override fun onStart() { super.onStart();com.homeapp.features.chat.VoiceCalls.foreground.value=true;com.homeapp.features.payments.security.PaymentSecurity.access.foreground(true) }
     private var microphoneResult: kotlinx.coroutines.CancellableContinuation<Boolean>? = null
     private val microphonePermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
         microphoneResult?.let { if(it.isActive) it.resumeWith(Result.success(granted)) };microphoneResult=null
@@ -96,6 +97,8 @@ class MainActivity : ComponentActivity() {
     private val requestLocationPermission: () -> Unit = { deviceLocation.request(false) }
     private val requestPreciseLocation: () -> Unit = { deviceLocation.request(true) }
     override fun onStop() {
+        com.homeapp.features.payments.security.PaymentSecurity.access.foreground(false)
+        if(::paymentSecurity.isInitialized)paymentSecurity.cancelPrompt()
         arrivalHost.stop()
         com.homeapp.features.chat.VoiceCalls.foreground.value=false
         callRingtone?.stop()
@@ -106,6 +109,11 @@ class MainActivity : ComponentActivity() {
         super.onStop()
     }
     override fun onDestroy() {
+        com.homeapp.features.payments.security.PaymentSecurity.access.lock()
+        if(::paymentSecurity.isInitialized) {
+            paymentSecurity.cancelPrompt()
+            if(com.homeapp.features.payments.security.PaymentSecurity.device===paymentSecurity)com.homeapp.features.payments.security.PaymentSecurity.device=null
+        }
         microphoneResult?.cancel();microphoneResult=null
         com.homeapp.features.chat.VoiceCalls.media?.disconnect()
         deviceLocation.stop()
@@ -123,6 +131,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
 
         AndroidDriverFactory.setAndroidContext(this)
+        paymentSecurity=AndroidPaymentSecurity(this)
+        com.homeapp.features.payments.security.PaymentSecurity.monotonicSeconds={android.os.SystemClock.elapsedRealtime()/1000}
+        com.homeapp.features.payments.security.PaymentSecurity.device=paymentSecurity
         val secureSession=SecureCloudSession(this)
         com.homeapp.features.chat.SecureMessaging.crypto=androidChatCrypto(this)
         com.homeapp.features.chat.VoiceCalls.media=AndroidVoiceMedia(this)

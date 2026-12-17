@@ -41,7 +41,7 @@ import com.homeapp.data.model.formatUgx
 fun PaymentSuccessScreen(
     onViewBooking: () -> Unit,
     onRateProvider: () -> Unit,
-    viewModel: PaymentSuccessViewModel = viewModel(),
+    viewModel: PaymentSuccessViewModel = viewModel(key=com.homeapp.features.payments.security.paymentViewModelKey("PaymentSuccess")),
 ) {
     val booking by viewModel.booking.collectAsState()
     val totalCost = booking?.totalCost ?: 37000

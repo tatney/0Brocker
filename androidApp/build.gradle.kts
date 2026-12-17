@@ -13,6 +13,7 @@ kotlin {
     }
 }
 dependencies {
+    implementation("androidx.biometric:biometric:1.4.0")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
     implementation("com.google.crypto.tink:tink-android:1.21.0")

@@ -41,7 +41,7 @@ import com.homeapp.core.widgets.*
 import com.homeapp.core.theme.DmSansFontFamily
 import com.homeapp.data.AppContainer
 import com.homeapp.data.model.ServiceCategory
-import com.homeapp.features.shell.LocalOpenPayments
+import com.homeapp.features.shell.LocalOpenWalletBalance
 import com.homeapp.features.shell.LocalOpenStorefrontMenu
 import com.homeapp.features.shell.BrandMark
 import homeapp.shared.generated.resources.*
@@ -234,7 +234,7 @@ fun PropertyHubScreen(
 
 @Composable
 internal fun StorefrontHeader(onChat: () -> Unit, onProfile: () -> Unit, onSaved: () -> Unit) {
-    StitchHeader(LocalOpenStorefrontMenu.current, onChat, LocalOpenPayments.current)
+    StitchHeader(LocalOpenStorefrontMenu.current, onChat, LocalOpenWalletBalance.current)
 }
 
 @Composable

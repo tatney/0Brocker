@@ -5,7 +5,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun SendMoneyScreen(onBack: () -> Unit, onDone: () -> Unit,
-    viewModel: SendMoneyViewModel = viewModel { SendMoneyViewModel() }) {
+    viewModel: SendMoneyViewModel = viewModel(key=com.homeapp.features.payments.security.paymentViewModelKey("SendMoney")) { SendMoneyViewModel() }) {
     val state by viewModel.ui.collectAsState()
     val account by viewModel.account.collectAsState()
     WalletTransferForm(sending = true, account = account, preview = viewModel.previewTransfers,

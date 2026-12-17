@@ -95,7 +95,10 @@ fun AppShell(
         if(destination==ShellTab.SETTINGS && tabName!=ShellTab.SETTINGS.name)settingsReturn=tabName
         if(destination!=ShellTab.ARRIVAL)com.homeapp.features.arrival.ArrivalRuntime.incomingInvite.value=null
         val public = destination in setOf(ShellTab.HOME, ShellTab.PROPERTY, ShellTab.SERVICES, ShellTab.PLANS, ShellTab.ARRIVAL, ShellTab.SETTINGS)
-        if (!signedIn && !public) onRequestSignIn(destination.name) else tabName = destination.name
+        if (!signedIn && !public) onRequestSignIn(destination.name) else {
+            if(destination!=ShellTab.PAYMENTS)com.homeapp.features.payments.security.PaymentSecurity.access.lock()
+            tabName = destination.name
+        }
     }
     LaunchedEffect(requestedTab, signedIn) {
         if (requestedTab != null) {
@@ -114,6 +117,11 @@ fun AppShell(
     }
 
     var menuOpen by rememberSaveable { mutableStateOf(false) }
+    var balanceOpen by rememberSaveable { mutableStateOf(false) }
+    val accountAction=com.homeapp.core.widgets.LocalAccountAction.current
+    if(balanceOpen && signedIn)com.homeapp.features.payments.WalletBalanceDialog {balanceOpen=false}
+    LaunchedEffect(signedIn) {if(!signedIn)balanceOpen=false}
+    androidx.compose.runtime.SideEffect { com.homeapp.features.payments.security.PaymentSecurity.shellPayments.value=tab==ShellTab.PAYMENTS }
     var planPropertyType by rememberSaveable {mutableStateOf("Residential")}
     var planInfo by rememberSaveable { mutableStateOf<String?>(null) }
     if (planInfo != null) AlertDialog(onDismissRequest = { planInfo = null }, title = { Text(planInfo!!) }, text = { Text("Contact our team to discuss available plans for your property.") }, confirmButton = { TextButton(onClick = { planInfo = null; selectTab(ShellTab.CHAT) }) { Text("Contact team") } }, dismissButton = { TextButton(onClick = { planInfo = null }) { Text("Close") } })
@@ -141,7 +149,7 @@ fun AppShell(
             "commercialPlans" -> {planPropertyType="Commercial";selectTab(ShellTab.PLANS)}
         }
     }) }
-    CompositionLocalProvider(LocalOpenStorefrontMenu provides { menuOpen = true }, LocalOpenPayments provides { selectTab(ShellTab.PAYMENTS) }) {
+    CompositionLocalProvider(LocalOpenStorefrontMenu provides { menuOpen = true }, LocalOpenWalletBalance provides { accountAction("view your wallet balance") { balanceOpen=true } }) {
     com.homeapp.core.theme.SectionTheme(when (tab) {
         ShellTab.PROPERTY, ShellTab.WORKSPACES, ShellTab.LISTINGS, ShellTab.ACTIVITY -> com.homeapp.core.theme.AppSection.PROPERTY
         ShellTab.SERVICES, ShellTab.CHAT -> com.homeapp.core.theme.AppSection.SERVICES
@@ -222,7 +230,7 @@ fun AppShell(
                         onOpenMap = onHomeServices,
                     )
 
-                    ShellTab.PAYMENTS -> PaymentsStorefrontScreen(
+                    ShellTab.PAYMENTS -> com.homeapp.features.payments.security.PaymentAccessGate(onCancel={selectTab(ShellTab.HOME)}) { PaymentsStorefrontScreen(
                         onHome = { selectTab(ShellTab.HOME) },
                         onProperty = { selectTab(ShellTab.PROPERTY) },
                         onServices = { selectTab(ShellTab.SERVICES) },
@@ -235,7 +243,7 @@ fun AppShell(
                         onRentPayment = onRentPayment,
                         onSendMoney = onSendMoney,
                         onViewAll = onViewAllTransactions,
-                    )
+                    ) }
 
                     ShellTab.RESIDENT -> ResidentHubScreen(
                         onServices = onHomeServices,

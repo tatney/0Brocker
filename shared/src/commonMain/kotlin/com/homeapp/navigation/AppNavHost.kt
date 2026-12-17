@@ -93,6 +93,15 @@ fun AppNavHost() {
     }
     val entry by navController.currentBackStackEntryAsState()
     val route = entry?.destination?.route.orEmpty().lowercase()
+    val paymentTab by com.homeapp.features.payments.security.PaymentSecurity.shellPayments.collectAsState()
+    val paymentIdentity by com.homeapp.data.cloud.SupabaseGateway.identity.collectAsState()
+    androidx.compose.runtime.LaunchedEffect(auth,paymentIdentity) {
+        com.homeapp.features.payments.security.PaymentSecurity.access.bind(com.homeapp.features.payments.security.paymentOwner(auth,paymentIdentity))
+    }
+    androidx.compose.runtime.LaunchedEffect(route,paymentTab) {
+        if(!com.homeapp.features.payments.security.isPaymentRoute(route) && !(route==Routes.MAIN && paymentTab))
+            com.homeapp.features.payments.security.PaymentSecurity.access.lock()
+    }
     val section = when {
         // Payment forms supply their own theme. Keep the shell's NavHost mounted so Back
         // restores the originating Payments or Property tab and its scroll position.
@@ -224,34 +233,48 @@ fun AppNavHost() {
             )
         }
         composable(Routes.PAYMENTS_HUB) {
+            com.homeapp.features.payments.security.PaymentAccessGate(onCancel={navController.navigateUp()}) {
             PaymentsHubScreen(onBack={navController.navigateUp()},onAddMoney = { navController.navigate(Routes.ADD_MONEY) }, onSendMoney = { navController.navigate(Routes.SEND_MONEY) }, onViewAll = { navController.navigate(Routes.TRANSACTIONS) })
+            }
         }
         composable(Routes.ADD_MONEY) {
+            com.homeapp.features.payments.security.PaymentAccessGate(onCancel={navController.navigateUp()}) {
             AddMoneyScreen(
                 onBack = { navController.navigateUp() },
                 onDone = { navController.popBackStack(Routes.MAIN, inclusive = false) },
             )
+            }
         }
         composable(Routes.WITHDRAW) {
+            com.homeapp.features.payments.security.PaymentAccessGate(onCancel={navController.navigateUp()}) {
             WithdrawMoneyScreen(
                 onBack = { navController.navigateUp() },
                 onAddMoney = { navigateAccount(Routes.ADD_MONEY, "add money") },
             )
+            }
         }
         composable(Routes.PAY_PROVIDER) {
+            com.homeapp.features.payments.security.PaymentAccessGate(onCancel={navController.navigateUp()}) {
             PayProviderScreen(onBack = { navController.navigateUp() })
+            }
         }
         composable(Routes.RENT_PAYMENT) {
+            com.homeapp.features.payments.security.PaymentAccessGate(onCancel={navController.navigateUp()}) {
             RentPaymentScreen(onBack = { navController.navigateUp() })
+            }
         }
         composable(Routes.SEND_MONEY) {
+            com.homeapp.features.payments.security.PaymentAccessGate(onCancel={navController.navigateUp()}) {
             SendMoneyScreen(
                 onBack = { navController.navigateUp() },
                 onDone = { navController.popBackStack(Routes.MAIN, inclusive = false) },
             )
+            }
         }
         composable(Routes.TRANSACTIONS) {
+            com.homeapp.features.payments.security.PaymentAccessGate(onCancel={navController.navigateUp()}) {
             TransactionsScreen(onBack = { navController.navigateUp() })
+            }
         }
         composable(
             route = Routes.CHAT_THREAD,
@@ -353,20 +376,24 @@ fun AppNavHost() {
             arguments = listOf(navArgument("bookingId") { type = NavType.LongType }),
         ) {
             val bookingId = it.arguments?.read { getLong("bookingId") } ?: 0L
+            com.homeapp.features.payments.security.PaymentAccessGate(onCancel={navController.navigateUp()}) {
             ServicePaymentScreen(
                 onBack = { navController.navigateUp() },
                 onPay = { navController.navigate(Routes.paymentSuccess(bookingId)) },
             )
+            }
         }
         composable(
             route = Routes.PAYMENT_SUCCESS,
             arguments = listOf(navArgument("bookingId") { type = NavType.LongType }),
         ) {
             val bookingId = it.arguments?.read { getLong("bookingId") } ?: 0L
+            com.homeapp.features.payments.security.PaymentAccessGate(onCancel={navController.navigateUp()}) {
             PaymentSuccessScreen(
                 onViewBooking = { navController.popBackStack(Routes.MAIN, inclusive = false) },
                 onRateProvider = { navController.navigate(Routes.rateProvider(bookingId)) },
             )
+            }
         }
         composable(
             route = Routes.RATE_PROVIDER,
