@@ -42,5 +42,17 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/download",
+      "destination": "https://github.com/tatney/0Brocker/releases/download/hive-live-build-52/Hive-live-2026-12-17-build-52.apk",
+      "permanent": false
+    },
+    {
+      "source": "/downloads/Hive-latest.apk",
+      "destination": "https://github.com/tatney/0Brocker/releases/download/hive-live-build-52/Hive-live-2026-12-17-build-52.apk",
+      "permanent": false
+    }
   ]
 }

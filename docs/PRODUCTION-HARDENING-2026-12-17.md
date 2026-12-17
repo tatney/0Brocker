@@ -42,7 +42,7 @@ Recovery remains a launch gate: restore database/schema/Auth and separately Stor
 - Four discovery checks returned 200; public catalogues were empty, so populated privacy behavior is covered by fixtures rather than this live check.
 - All three deployed Edge functions returned 401 without authentication. No paid AI call or real account deletion was used for validation.
 - Release signing validation failed with the intended missing-credentials message.
-- The initial build-51 installation command was declined. Final build 52 was archived with the area/distance detail-query correction; this update was not installed on a device during this task.
+- Build 52 includes the area/distance detail-query correction. After the phone was reconnected and installation authorized, it was installed with `adb install -r` on the Samsung SM-A805F. Package version 52 and a successful cold launch were verified; existing app data was preserved. This is launch acceptance, not a full device regression test.
 
 Local evidence: `.scratch/hardening-release.json`, `.scratch/hardening-*.txt`, and the build-52 archive. Secrets are excluded from source control.
 
