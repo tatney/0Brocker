@@ -1,0 +1,91 @@
+{
+  "generator": "image_gen",
+  "style": "Photorealistic 3D equipment, upper-left studio lighting, transparent background",
+  "format": "PNG with alpha; packaged originals, decoded to display size by Coil",
+  "visibleSizeDp": {
+    "normal": 28,
+    "selected": 34
+  },
+  "assets": [
+    {
+      "category": "PLUMBING",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/plumbing.png",
+      "generatedSource": "exec-e2943fcb-ac91-497f-af68-cc1b8d5f2fed.png"
+    },
+    {
+      "category": "ELECTRICAL",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/electrical.png",
+      "generatedSource": "exec-27757994-bd00-488c-a358-51ecc7a567ea.png"
+    },
+    {
+      "category": "REPAIRS",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/repairs.png",
+      "generatedSource": "exec-2c74f850-7758-4790-a85d-f3d0cedeb9fa.png"
+    },
+    {
+      "category": "CLEANING",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/cleaning.png",
+      "generatedSource": "exec-0f0ea7c2-2ae5-42ac-8751-ea954dc56764.png"
+    },
+    {
+      "category": "PAINTING",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/painting.png",
+      "generatedSource": "exec-35691ca6-06b4-4d27-bd5e-936498351d59.png"
+    },
+    {
+      "category": "CARPENTRY",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/carpentry.png",
+      "generatedSource": "exec-6b209f7f-09b4-495c-af9b-0de119a8d6a5.png"
+    },
+    {
+      "category": "MOVING",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/moving.png",
+      "generatedSource": "exec-c876172e-3ea3-4256-a4a0-17059a810900.png"
+    },
+    {
+      "category": "GARDENING",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/gardening.png",
+      "generatedSource": "exec-43ec6ec9-0a2d-4c89-a869-1b09efbbd1d9.png"
+    },
+    {
+      "category": "WELDING",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/welding.png",
+      "generatedSource": "exec-957cda7a-8637-44ef-bae2-ebfe22edbab2.png"
+    },
+    {
+      "category": "BEAUTY",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/beauty.png",
+      "generatedSource": "exec-02bb4ef3-48b8-41a3-9564-a3f21b69ca59.png"
+    },
+    {
+      "category": "AUTOMOTIVE",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/automotive.png",
+      "generatedSource": "exec-3c93e20c-a9fb-4e88-bb94-f429b6cfb5a6.png"
+    },
+    {
+      "category": "AC_REPAIR",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/ac_repair.png",
+      "generatedSource": "exec-3139391d-e9ee-424d-93f5-6fd968389c57.png"
+    },
+    {
+      "category": "APPLIANCE",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/appliance.png",
+      "generatedSource": "exec-da93de23-092f-41b3-b34a-00b439dde726.png"
+    },
+    {
+      "category": "INTERIOR_DESIGN",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/interior_design.png",
+      "generatedSource": "exec-49bf7cd3-9e35-4b22-90d7-8926c2de8f37.png"
+    },
+    {
+      "category": "CHEF",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/chef.png",
+      "generatedSource": "exec-6b1359c3-c007-4b65-b13b-3c8004a95fa6.png"
+    },
+    {
+      "category": "PEST_CONTROL",
+      "resource": "shared/src/commonMain/composeResources/files/service-map-objects/pest_control.png",
+      "generatedSource": "exec-f93ba3bb-cc66-4f13-ab9a-2ab5c8009214.png"
+    }
+  ]
+}

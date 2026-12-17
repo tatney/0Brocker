@@ -1,0 +1,24 @@
+{
+  "application": "Hive",
+  "versionName": "1.0.0-live.20261217.52",
+  "versionCode": 52,
+  "packageId": "com.homeapp",
+  "minimumAndroidApi": 24,
+  "channel": "live",
+  "buildType": "debug",
+  "signature": "Development signing; not a Play Store production release",
+  "file": "Hive-live-2026-12-17-build-52.apk",
+  "bytes": 111528041,
+  "sha256": "5e4d2c3335f6694edd748b458499ff13d4767de2b3702cbef91cd876f313c38b",
+  "sourceCommit": "4270339",
+  "builtAt": "2026-12-17T18:55:22.126Z",
+  "releaseUrl": "https://github.com/tatney/0Brocker/releases/tag/hive-live-build-52",
+  "apkUrl": "https://github.com/tatney/0Brocker/releases/download/hive-live-build-52/Hive-live-2026-12-17-build-52.apk",
+  "dataMode": "Live Supabase accounts; merchant payments remain unavailable",
+  "verification": {
+    "backendTestsPassed": 55,
+    "jvmTestsPassed": 209,
+    "jvmTestsSkipped": 1,
+    "device": "Installed as an update on Samsung SM-A805F; version 52 and successful launch verified"
+  }
+}

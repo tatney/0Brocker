@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0-live.20261211.16",
+  "versionCode": 16,
+  "applicationId": "com.homeapp",
+  "apk": "apk/HiveV16Live.apk",
+  "sha256": "b9b4532803d08548d59e519de8a4be50c75f8bc6f0083276c0a10f5158c8ef7c",
+  "preview": false,
+  "buildType": "debug",
+  "signing": "Android debug key; direct-install live-backend build, not a production-signed store release",
+  "backendChecks": {
+    "properties": {
+      "http": 200,
+      "publishedRecords": 0
+    },
+    "providers": {
+      "http": 200,
+      "publishedRecords": 0
+    }
+  },
+  "limitations": [
+    "No published properties/providers returned by public catalogue checks",
+    "New account settings, identity and personal details APIs await backend deployment",
+    "Live payments and new commercial entitlements are not activated"
+  ],
+  "validation": [
+    "Android build passed",
+    "Generated BuildConfig verified applicationId com.homeapp and IS_PREVIEW false",
+    "Live HTTPS endpoint and public key configured",
+    "Short filename checksum matches immutable archive"
+  ],
+  "installedOnPhone": false
+}

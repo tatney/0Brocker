@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -36,15 +38,12 @@ import com.homeapp.core.icons.IconCheck
 import com.homeapp.core.model.categoryIcon
 import com.homeapp.core.model.serviceCategory
 import com.homeapp.core.widgets.AppAvatar
-import com.homeapp.core.theme.kPrimaryRed
-import com.homeapp.core.theme.kPrimaryRedLight
 import com.homeapp.core.theme.kRadiusMD
 import com.homeapp.core.theme.kSpaceLG
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kStatusSuccess
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.AppStateIcon
 import com.homeapp.core.widgets.CTAButton
@@ -87,6 +86,7 @@ fun ServiceBookingScreen(
                     fontWeight = FontWeight.SemiBold,
                 )
             }
+            com.homeapp.core.widgets.BookingSteps(0)
             if (p != null) {
                 AppCard(modifier = Modifier.fillMaxWidth()) {
                     Row(Modifier.padding(kSpaceMD), verticalAlignment = Alignment.CenterVertically) {
@@ -103,9 +103,9 @@ fun ServiceBookingScreen(
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold,
                             )
-                            Text(p.category, style = MaterialTheme.typography.labelMedium, color = kTextSecondary)
+                            Text(p.category, style = MaterialTheme.typography.labelMedium, color = ServicesBrand.Muted)
                         }
-                        TagBadge(text = p.formatPrice(), foreground = kPrimaryRed)
+                        TagBadge(text = p.formatPrice(), foreground = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
@@ -124,7 +124,7 @@ fun ServiceBookingScreen(
                     Box(
                         modifier = Modifier
                             .clip(kRadiusMD)
-                            .background(if (selected) kPrimaryRed else kPrimaryRedLight)
+                            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer)
                             .clickable { viewModel.selectDate(date) }
                             .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                     ) {
@@ -132,7 +132,7 @@ fun ServiceBookingScreen(
                             text = date,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (selected) kSurface else kPrimaryRed,
+                            color = if (selected) kSurface else MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -152,7 +152,7 @@ fun ServiceBookingScreen(
                     Box(
                         modifier = Modifier
                             .clip(kRadiusMD)
-                            .background(if (selected) kPrimaryRed else kPrimaryRedLight)
+                            .background(if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer)
                             .clickable { viewModel.selectTime(time) }
                             .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
                     ) {
@@ -160,7 +160,7 @@ fun ServiceBookingScreen(
                             text = time,
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = if (selected) kSurface else kPrimaryRed,
+                            color = if (selected) kSurface else MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
@@ -174,23 +174,27 @@ fun ServiceBookingScreen(
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(Modifier.height(kSpaceSM))
+            val account by com.homeapp.data.AppContainer.authRepository.observeSession().collectAsState(com.homeapp.data.model.AuthState.SignedOut)
+            val accountId=(account as? com.homeapp.data.model.AuthState.SignedIn)?.user?.id
+            val savedPlaces=accountId?.let{com.homeapp.features.profile.PersonalDetailsStore.local(it).places}.orEmpty()
+            savedPlaces.forEach{place->androidx.compose.material3.OutlinedButton(onClick={viewModel.onAddressChange(place.address)}){Text("Use "+place.label+": "+place.address)}}
             OutlinedTextField(
                 value = state.address,
                 onValueChange = viewModel::onAddressChange,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("Flat / door, street, landmark", color = kTextSecondary) },
+                placeholder = { Text("Flat / door, street, landmark", color = ServicesBrand.Muted) },
                 shape = kRadiusMD,
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = kPrimaryRed,
-                    cursorColor = kPrimaryRed,
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    cursorColor = MaterialTheme.colorScheme.primary,
                 ),
                 textStyle = MaterialTheme.typography.bodyLarge,
             )
 
             state.error?.let { msg ->
                 Spacer(Modifier.height(kSpaceSM))
-                Text(text = msg, color = kPrimaryRed, style = MaterialTheme.typography.labelMedium)
+                Text(text = msg, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
             }
 
             Spacer(Modifier.weight(1f))
@@ -223,7 +227,7 @@ private fun BookingSuccess(onDone: () -> Unit) {
             Text(
                 text = "Your service professional will contact you shortly to confirm the arrival time.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = kTextSecondary,
+                color = ServicesBrand.Muted,
             )
             Spacer(Modifier.height(kSpaceLG))
             CTAButton(text = "Back to services", onClick = onDone)

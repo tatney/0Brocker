@@ -2,7 +2,13 @@ package com.homeapp.data.database
 
 import app.cash.sqldelight.db.SqlDriver
 
-actual fun isDatabaseSupported(): Boolean = false
+/**
+ * The JS target uses [SqlJsDriver], which needs an asynchronously-loaded
+ * SQL.js runtime. It cannot be created by the synchronous
+ * [createPlatformDriver] hook; the browser entry point calls
+ * [initializeWebDatabase] instead.
+ */
+actual fun isDatabaseSupported(): Boolean = true
 
 actual fun createPlatformDriver(): SqlDriver =
-    error("Web/Js has no SQLDelight SQLite driver in 2.3.2; render with demo data only.")
+    error("JS uses SqlJsDriver through initializeWebDatabase().")

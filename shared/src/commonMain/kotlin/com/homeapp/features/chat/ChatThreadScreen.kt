@@ -1,5 +1,7 @@
 package com.homeapp.features.chat
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -38,15 +41,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.homeapp.core.icons.IconArrowForward
 import com.homeapp.core.icons.IconBack
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kRadiusLGSize
 import com.homeapp.core.theme.kRadiusMD
 import com.homeapp.core.theme.kRadiusSMSize
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTextSecondary
-import com.homeapp.core.theme.kTileGrey
 import com.homeapp.data.model.ChatMessage
 
 @Composable
@@ -64,7 +64,7 @@ fun ChatThreadScreen(
     }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+        Column(modifier = Modifier.fillMaxSize().padding(innerPadding).imePadding()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -77,7 +77,7 @@ fun ChatThreadScreen(
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .background(kTileGrey, CircleShape),
+                        .background(ServicesBrand.Input, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) { Text(state.conversation?.avatarEmoji ?: "💬", fontSize = 20.sp) }
                 Spacer(Modifier.width(kSpaceSM))
@@ -92,6 +92,8 @@ fun ChatThreadScreen(
                 }
             }
 
+            state.conversation?.let { ChatSecurityControls(it.id) }
+            state.error?.let {Text(it,color=MaterialTheme.colorScheme.error,modifier=Modifier.padding(kSpaceSM))}
             LazyColumn(
                 state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -113,23 +115,23 @@ fun ChatThreadScreen(
                     value = state.draft,
                     onValueChange = viewModel::onDraftChange,
                     modifier = Modifier.weight(1f),
-                    placeholder = { Text("Type a message", color = kTextSecondary) },
+                    placeholder = { Text("Type a message", color = ServicesBrand.Muted) },
                     maxLines = 3,
                     shape = kRadiusMD,
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = kPrimaryRed,
-                        cursorColor = kPrimaryRed,
+                        focusedBorderColor = ServicesBrand.Primary,
+                        cursorColor = ServicesBrand.Primary,
                     ),
                 )
                 Spacer(Modifier.width(kSpaceSM))
                 IconButton(
                     onClick = viewModel::send,
-                    enabled = state.draft.isNotBlank(),
+                    enabled = state.draft.isNotBlank() && !state.sending,
                     modifier = Modifier
                         .clip(CircleShape)
-                        .background(kPrimaryRed),
+                        .background(if (state.draft.isNotBlank() && !state.sending) ServicesBrand.Primary else ServicesBrand.Input),
                 ) {
-                    Icon(IconArrowForward, contentDescription = "Send", tint = kSurface)
+                    Icon(IconArrowForward, contentDescription = "Send", tint = if (state.draft.isNotBlank() && !state.sending) kSurface else ServicesBrand.Muted)
                 }
             }
         }
@@ -152,7 +154,7 @@ private fun MessageBubble(message: ChatMessage) {
                     bottomEnd = kRadiusLGSize,
                     bottomStart = kRadiusLGSize,
                 ))
-                .background(if (mine) kPrimaryRed else kTileGrey)
+                .background(if (mine) ServicesBrand.Primary else ServicesBrand.Input)
                 .padding(horizontal = kSpaceMD, vertical = kSpaceSM),
         ) {
             Text(

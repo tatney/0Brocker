@@ -1,0 +1,2 @@
+CREATE TABLE arrival_routes (id TEXT NOT NULL PRIMARY KEY, owner_id INTEGER NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE arrival_invitations (code TEXT NOT NULL PRIMARY KEY, route_id TEXT NOT NULL REFERENCES arrival_routes(id) ON DELETE CASCADE, owner_id INTEGER NOT NULL, expires_at INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0);

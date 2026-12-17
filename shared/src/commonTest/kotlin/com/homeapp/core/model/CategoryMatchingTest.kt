@@ -119,9 +119,9 @@ class CategoryMatchingTest {
     }
 
     @Test
-    fun `every category resolves a distinct accent`() {
+    fun `categories use the shared brand accent`() {
         val accents = ServiceCategory.entries.map { it.colors.accent }
-        assertEquals(ServiceCategory.entries.size, accents.distinct().size)
+        assertEquals(listOf(com.homeapp.core.theme.HiveBrand.Plum), accents.distinct())
     }
 
     @Test

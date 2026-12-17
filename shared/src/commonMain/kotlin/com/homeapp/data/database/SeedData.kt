@@ -8,6 +8,46 @@ internal object SeedData {
     private const val DEMO_EMAIL = "arjun@homeapp.in"
     private const val DEMO_PASSWORD = "password123"
 
+    fun ensureTestAccount(db: HomeAppDatabase) {
+        val q = db.homeAppDatabaseQueries
+        val email = "tester@0brocker.app"
+        if (q.isDeletedPreviewAccount(com.homeapp.data.repository.deletedPreviewMarker(email)).executeAsOne()==0L && q.selectUserByEmail(email).executeAsOneOrNull() == null) {
+            q.insertUser(q.userMaxId().executeAsOne() + 1, "Alex Tester", "", email, "TEST", 0,
+                PasswordHasher.hash("HomeTest!2026", email))
+        }
+        val testEmail = com.homeapp.data.PreviewTestAccount.EMAIL
+        if(q.isDeletedPreviewAccount(com.homeapp.data.repository.deletedPreviewMarker(testEmail)).executeAsOne()>0) return
+        val hash = PasswordHasher.hash(com.homeapp.data.PreviewTestAccount.PASSWORD, testEmail)
+        val testUser = q.selectUserByEmail(testEmail).executeAsOneOrNull()
+        if (testUser == null) {
+            val id = q.userMaxId().executeAsOne() + 1
+            q.insertUser(id, "Test User", "", testEmail, "TEST", 0, hash)
+            q.saveWorkspace(id, "CUSTOMER", 0, 0)
+        } else if (testUser.password_hash != hash) {
+            q.updateUserPassword(hash, testUser.id)
+        }
+    }
+
+    fun ensureRoleTestAccounts(db: HomeAppDatabase) {
+        val q=db.homeAppDatabaseQueries
+        for ((email,name,role) in listOf(
+            Triple("customer@test.0brocker.app","Test Customer","CUSTOMER"),
+            Triple("owner@test.0brocker.app","Test Owner","OWNER"),
+            Triple("provider@test.0brocker.app","Test Technician","PROVIDER")
+        )) {
+            if(q.isDeletedPreviewAccount(com.homeapp.data.repository.deletedPreviewMarker(email)).executeAsOne()>0) continue
+            if(q.selectUserByEmail(email).executeAsOneOrNull()==null) {
+                val id=q.userMaxId().executeAsOne()+1
+                q.insertUser(id,name,"",email,"TEST",0,PasswordHasher.hash("HomeTest!2026",email))
+                q.saveWorkspace(id,role,0,0)
+            }
+        }
+        if(com.homeapp.data.cloud.CloudRuntime.preview) {
+            val owner=q.selectUserByEmail("owner@test.0brocker.app").executeAsOneOrNull() ?: return
+            q.selectAllProperties().executeAsList().forEach {q.insertPropertyOwner(it.id,owner.id,owner.full_name,1)}
+        }
+    }
+
     fun seed(db: HomeAppDatabase) {
         val q = db.homeAppDatabaseQueries
 
@@ -158,7 +198,7 @@ internal object SeedData {
         // ─── Wallet ───
         q.insertAccount(
             id = 1, user_id = 1, balance_paise = 12_47_50_50, currency = "UGX",
-            card_last4 = "4521", card_type = "VISA", card_name = "0Brocker Platinum Card",
+            card_last4 = "4521", card_type = "VISA", card_name = "Hive Platinum Card",
         )
 
         val nowEpoch = 1_752_678_000L
@@ -170,7 +210,7 @@ internal object SeedData {
             amount_paise = 18_50_00, is_credit = 0, created_at_epoch = nowEpoch - day)
         q.insertTransaction(id = 3, account_id = 1, title = "AC Repair", meta = "Service Booking",
             amount_paise = 1_25_00, is_credit = 0, created_at_epoch = nowEpoch - 2 * day)
-        q.insertTransaction(id = 4, account_id = 1, title = "Cashback", meta = "0Brocker Rewards",
+        q.insertTransaction(id = 4, account_id = 1, title = "Cashback", meta = "Hive Rewards",
             amount_paise = 2_50_00, is_credit = 1, created_at_epoch = nowEpoch - 3 * day)
 
         // ─── Chat ───

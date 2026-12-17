@@ -6,40 +6,41 @@ import androidx.compose.ui.graphics.lerp
 // ─────────────────────────────────────────────────────────────────────────────
 // BRAND
 // ─────────────────────────────────────────────────────────────────────────────
-val kPrimaryRed = Color(0xFFCB3549)
-val kPrimaryDark = Color(0xFF242B35)
-val kAccentTeal = Color(0xFF087F72)
-val kAccentPurple = Color(0xFF6C3FC5)
-val kAccentGold = Color(0xFFD4A017)
-val kWalletNavy = Color(0xFF0D1B4B)
+// Compatibility names share Hive's palette while older screens migrate to HiveBrand.
+val kPrimaryRed = HiveBrand.Plum
+val kPrimaryDark = HiveBrand.Plum
+val kAccentTeal = HiveBrand.Plum
+val kAccentPurple = HiveBrand.Plum
+val kAccentGold = HiveBrand.Gold
+val kWalletNavy = HiveBrand.Plum
 
 // ─────────────────────────────────────────────────────────────────────────────
 // NEUTRALS
 // ─────────────────────────────────────────────────────────────────────────────
-val kBackground = Color(0xFFF6F5F2)
+val kBackground get() = HiveBrand.Page
 val kSurface = Color(0xFFFFFFFF)
-val kTextPrimary = Color(0xFF252B33)
-val kTextSecondary = Color(0xFF68717C)
-val kDivider = Color(0xFFE5E5E1)
-val kBadgeOrange = Color(0xFFF5A623)
+val kTextPrimary get() = UiPalette.Text
+val kTextSecondary get() = HiveBrand.Muted
+val kDivider get() = HiveBrand.Border
+val kBadgeOrange = HiveBrand.Gold
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SEMANTIC VARIANTS
 // ─────────────────────────────────────────────────────────────────────────────
-val kPrimaryRedLight = Color(0xFFFDEBEE)
-val kTealLight = Color(0xFFDFF7F2)
-val kPurpleLight = Color(0xFFEFE7FB)
-val kGoldLight = Color(0xFFFBF3DD)
-val kBrownDark = Color(0xFF2D1B0E)
+val kPrimaryRedLight = HiveBrand.Soft
+val kTealLight = HiveBrand.Soft
+val kPurpleLight = HiveBrand.Soft
+val kGoldLight = HiveBrand.Cream
+val kBrownDark = HiveBrand.Plum
 val kDarkSurface = Color(0xFF1C1C24)
 val kDarkSurfaceVariant = Color(0xFF232330)
 val kDarkBackground = Color(0xFF16161E)
 val kSuccessLight = Color(0xFFF0F8F0)
-val kTileGrey = Color(0xFFF5F5F5)
-val kIconGrey = Color(0xFFE0E0E0)
-val kSurfaceGrey = Color(0xFFF8F8F8)
-val kWalletNavyLight = Color(0xFF2A3E78)
-val kTealDark = Color(0xFF00564D)
+val kTileGrey get() = HiveBrand.Input
+val kIconGrey = HiveBrand.Border
+val kSurfaceGrey get() = HiveBrand.Page
+val kWalletNavyLight = HiveBrand.Plum
+val kTealDark = HiveBrand.Plum
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SURFACE / ELEVATION TINTS
@@ -48,16 +49,16 @@ val kTealDark = Color(0xFF00564D)
 // ─────────────────────────────────────────────────────────────────────────────
 
 /** Page-level plane. */
-val kSurfacePage = Color(0xFFF6F5F2)
+val kSurfacePage get() = HiveBrand.Page
 
 /** Standard card plane. */
-val kSurfaceCard = Color(0xFFFFFFFF)
+val kSurfaceCard get() = UiPalette.Surface
 
 /** Nested plane inside a card (rows, stat blocks). */
-val kSurfaceRaised = Color(0xFFFAF9F6)
+val kSurfaceRaised get() = HiveBrand.Input
 
 /** Recessed plane inside a card (input fields, code blocks). */
-val kSurfaceSunken = Color(0xFFF0EFEB)
+val kSurfaceSunken get() = HiveBrand.Soft
 
 /** Hairline used for card and divider strokes. */
 val kStrokeSubtle = Color(0xFFE5E5E1)
@@ -86,7 +87,7 @@ val kStatusDangerLight = Color(0xFFFDEBEC)
 //
 // Every service category owns one recognisable hue, spread around the wheel so
 // adjacent categories never read as the same colour. Hues were chosen to sit
-// alongside the 0Brocker red primary without competing with it.
+// alongside the Hive red primary without competing with it.
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -112,27 +113,11 @@ fun categoryColorsOf(accent: Color, tint: Float = 0.12f): CategoryColors = Categ
     onContainer = accent,
 )
 
-/** The 15 category hues, indexed by ordinal for O(1) lookup. */
-private val CATEGORY_ACCENTS: List<Color> = listOf(
-    Color(0xFFCB3549), // ALL          — brand red
-    Color(0xFF00A88F), // CLEANING     — teal
-    Color(0xFF1E7FD4), // PLUMBING     — azure
-    Color(0xFFE0A800), // ELECTRICAL   — amber
-    Color(0xFF7A4FD6), // PAINTING     — violet
-    Color(0xFFE2662A), // REPAIRS      — orange
-    Color(0xFF5B6ABF), // MOVING       — indigo
-    Color(0xFFA97142), // CARPENTRY    — timber
-    Color(0xFF12A5B0), // AC_REPAIR    — cyan
-    Color(0xFF6B8E23), // PEST_CONTROL — olive
-    Color(0xFF2E9E5B), // GARDENING    — green
-    Color(0xFFC2379A), // INTERIOR     — magenta
-    Color(0xFFD6336C), // BEAUTY       — rose
-    Color(0xFF44546A), // AUTOMOTIVE   — slate
-    Color(0xFF9C3FBF), // APPLIANCE    — violet-magenta
-)
+/** Categories share the Hive accent; their labels and icons identify the service. */
+private val CATEGORY_ACCENTS: List<Color> = List(17) { HiveBrand.Plum }
 
 /**
- * Resolves the accent for a category ordinal, falling back to the brand red so
+ * Resolves the accent for a category ordinal, falling back to the Hive accent so
  * an unmapped value is still visually correct rather than crashing.
  */
 fun categoryAccentAt(ordinal: Int): Color =
@@ -173,9 +158,9 @@ val kStatusOfflineColors = statusOf(kStatusNeutral, "Offline")
 // Listing thumbnails are derived from assetType; listing-type tags get their
 // own accents so "For Rent" and "For Sale" are distinguishable at a glance.
 // ─────────────────────────────────────────────────────────────────────────────
-val kAssetHouse = Color(0xFF1E7FD4)
-val kAssetLand = Color(0xFF2E9E5B)
-val kAssetCar = Color(0xFF44546A)
+val kAssetHouse = HiveBrand.Plum
+val kAssetLand = HiveBrand.Plum
+val kAssetCar = HiveBrand.Muted
 
-val kListingRent = Color(0xFF00A88F)
-val kListingBuy = Color(0xFFCB3549)
+val kListingRent = HiveBrand.Plum
+val kListingBuy = HiveBrand.Plum

@@ -1,6 +1,9 @@
+import { isTestWorkspace } from './lib/workspace.js';
+import { AdminGate } from './components/AdminGate.jsx';
 import { useEffect, useState } from 'react';
 import {
   Activity,
+  MessagesSquare, CalendarDays, Layers, MapPinned, ShieldCheck, ClipboardList,
   Home,
   LayoutDashboard,
   MessageSquareQuote,
@@ -13,19 +16,34 @@ import { isSupabaseConfigured, projectRef } from './lib/supabase.js';
 import { Overview } from './pages/Overview.jsx';
 import { Bookings } from './pages/Bookings.jsx';
 import { Providers } from './pages/Providers.jsx';
+import { Services } from './pages/Services.jsx';
+import { PrivacyRequests } from './pages/PrivacyRequests.jsx';
 import { Properties } from './pages/Properties.jsx';
 import { People } from './pages/People.jsx';
 import { Money } from './pages/Money.jsx';
 import { Reviews } from './pages/Reviews.jsx';
+import { Verification } from './pages/Verification.jsx';
+import { Marketplace } from './pages/Marketplace.jsx';
+import { AppActivity, MapCoverage } from './pages/AppActivity.jsx';
+import { LaunchAreas } from './pages/LaunchAreas.jsx';
 
 const NAV = [
+  { id: 'launch-areas', label: 'Launch areas', icon: MapPinned, component: LaunchAreas },
+  { id: 'privacy', label: 'Privacy requests', icon: ShieldCheck, component: PrivacyRequests },
+  { id: 'services', label: 'Services', icon: Wrench, component: Services },
+  { id: 'marketplace', label: 'Marketplace', icon: Wrench, component: Marketplace },
+  { id: 'verification', label: 'Verification', icon: ShieldCheck, component: Verification },
   { id: 'overview', label: 'Overview', icon: LayoutDashboard, component: Overview },
-  { id: 'bookings', label: 'Bookings', icon: Wrench, component: Bookings },
+  { id: 'bookings', label: 'Bookings', icon: ClipboardList, component: Bookings },
   { id: 'providers', label: 'Providers', icon: Star, component: Providers },
   { id: 'properties', label: 'Listings', icon: Home, component: Properties },
   { id: 'people', label: 'People', icon: Users, component: People },
   { id: 'money', label: 'Money', icon: Wallet, component: Money },
   { id: 'reviews', label: 'Reviews', icon: MessageSquareQuote, component: Reviews },
+  { id: 'enquiries', label: 'Enquiries', icon: MessagesSquare, component: props=><AppActivity {...props} resource="enquiries"/> },
+  { id: 'activity', label: 'Leads & activity', icon: CalendarDays, component: props=><AppActivity {...props} resource="activity"/> },
+  { id: 'plans', label: 'Plan interest', icon: Layers, component: props=><AppActivity {...props} resource="plans"/> },
+  { id: 'maps', label: 'Map coverage', icon: MapPinned, component: MapCoverage },
 ];
 
 function readHash() {
@@ -33,7 +51,7 @@ function readHash() {
   return NAV.some((item) => item.id === raw) ? raw : 'overview';
 }
 
-export function App() {
+function Workspace() {
   const [active, setActive] = useState(readHash);
 
   useEffect(() => {
@@ -61,12 +79,12 @@ export function App() {
             </svg>
           </span>
           <span className="brand-text">
-            <strong>0Brocker</strong>
+            <strong>Hive</strong>
             <span>Admin workspace</span>
           </span>
         </div>
 
-        <nav className="nav">
+        <nav className="nav" aria-label="Admin sections">
           {NAV.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -81,17 +99,20 @@ export function App() {
           ))}
         </nav>
 
-        <div className={`conn conn-${isSupabaseConfigured ? 'live' : 'demo'}`}>
+        <div className={`conn conn-${(isSupabaseConfigured && !isTestWorkspace()) ? 'live' : 'demo'}`}>
           <Activity size={13} aria-hidden="true" />
           <span>
-            {isSupabaseConfigured ? `Live · ${projectRef}` : 'Demo mode'}
+            {(isSupabaseConfigured && !isTestWorkspace()) ? `Live · ${projectRef}` : (isTestWorkspace() ? 'Test workspace - sample data' : 'Demo mode')}
           </span>
         </div>
       </aside>
 
       <main className="main">
-        <Page source={isSupabaseConfigured ? 'live' : 'demo'} onNavigate={navigate} />
+        <div className="workspace-breadcrumb"><button onClick={()=>navigate('overview')}>Hive Admin</button><span>/</span><span>{current.label}</span></div>
+        <Page source={(isSupabaseConfigured && !isTestWorkspace()) ? 'live' : 'demo'} onNavigate={navigate} />
       </main>
     </div>
   );
 }
+
+export function App(){return <AdminGate><Workspace/></AdminGate>;}

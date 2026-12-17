@@ -1,5 +1,7 @@
 package com.homeapp.features.services.map
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -47,9 +49,6 @@ import com.homeapp.core.model.colors
 import com.homeapp.core.model.icon
 import com.homeapp.core.model.serviceCategoryOf
 import com.homeapp.core.theme.kAccentGold
-import com.homeapp.core.theme.kAccentTeal
-import com.homeapp.core.theme.kDivider
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kSurface
 import com.homeapp.data.model.ServiceProvider
 import kotlin.math.log2
@@ -60,7 +59,7 @@ import kotlin.math.roundToInt
  * so the map has to treat this much of its own height as hidden. Providers fitted
  * into the full panel would end up centred behind the search bar.
  */
-private val kHeaderOcclusion = 196.dp
+private val kHeaderOcclusion = 275.dp
 
 /**
  * Provider map: OSM raster tiles with the provider pins projected through the
@@ -87,7 +86,7 @@ fun ServiceMapCanvas(
     userLocation: GeoPoint? = null,
 ) {
     val density = LocalDensity.current
-    val points = remember(providers) { providers.map { GeoPoint(it.lat, it.lng) } }
+    val points = remember(providers) { providers.map { GeoPoint(kotlin.math.round(it.lat * 100) / 100, kotlin.math.round(it.lng * 100) / 100) } }
 
     // The user is framed along with the providers, otherwise someone standing
     // away from every provider sees a map with no reference for where they are.
@@ -119,6 +118,7 @@ fun ServiceMapCanvas(
                 existing.copy(widthPx = widthPx, heightPx = heightPx, insetTopPx = insetTopPx)
             } else {
                 MapCamera.fitting(fitPoints, widthPx, heightPx, insetTopPx = insetTopPx)
+                    ?: MapCamera(center = GeoPoint(0.3476,32.5825), zoom = 12, widthPx = widthPx, heightPx = heightPx, insetTopPx = insetTopPx)
             }
         }
         LaunchedEffect(fitKey, widthPx, heightPx, insetTopPx) {
@@ -171,7 +171,7 @@ fun ServiceMapCanvas(
             )
 
             providers.forEach { provider ->
-                val anchor = current.project(GeoPoint(provider.lat, provider.lng))
+                val anchor = current.project(GeoPoint(kotlin.math.round(provider.lat * 100) / 100, kotlin.math.round(provider.lng * 100) / 100))
                 ProviderMarker(
                     provider = provider,
                     selected = selectedProvider?.id == provider.id,
@@ -229,7 +229,7 @@ private fun MapControls(
         Surface(shape = RoundedCornerShape(12.dp), color = kSurface, shadowElevation = 3.dp) {
             Column {
                 ControlButton(icon = { Icon(IconPlus, null, tint = Color.Black, modifier = Modifier.size(16.dp)) }, onClick = onZoomIn, label = "Zoom in")
-                Box(Modifier.size(width = 40.dp, height = 1.dp).background(kDivider))
+                Box(Modifier.size(width = 40.dp, height = 1.dp).background(ServicesBrand.Border))
                 ControlButton(icon = { Icon(IconMinus, null, tint = Color.Black, modifier = Modifier.size(16.dp)) }, onClick = onZoomOut, label = "Zoom out")
             }
         }
@@ -275,7 +275,7 @@ private fun TileAttribution(modifier: Modifier = Modifier) {
         Text(
             text = TileMath.OSM_ATTRIBUTION,
             fontSize = 9.sp,
-            color = kAccentTeal,
+            color = ServicesBrand.Ink,
             modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
         )
     }
@@ -301,40 +301,17 @@ private fun ProviderMarker(
 
     Box(
         modifier = modifier
-            .size(48.dp)
-            .clickable(onClick = onClick)
-            .semantics { contentDescription = label },
+            .size(48.dp),
         contentAlignment = Alignment.Center,
     ) {
-        // Leading mark: the service glyph, tinted by the category accent.
-        Surface(
-            shape = CircleShape,
-            color = if (selected) colors.accent else colors.container,
-            border = BorderStroke(
-                width = if (selected) 2.dp else 1.5.dp,
-                color = if (selected) colors.accent else colors.accent.copy(alpha = 0.45f),
-            ),
-            shadowElevation = if (selected) 6.dp else 2.dp,
-        ) {
-            Box(
-                modifier = Modifier.size(if (selected) 38.dp else 32.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = category.icon,
-                    contentDescription = null,
-                    tint = if (selected) Color.White else colors.accent,
-                    modifier = Modifier.size(if (selected) 20.dp else 17.dp),
-                )
-            }
-        }
+        ServiceObjectMarker(category,selected,label,onClick)
 
         // Secondary: rating badge, anchored bottom-end.
         Surface(
             modifier = Modifier.align(Alignment.BottomEnd),
             shape = RoundedCornerShape(9.dp),
             color = kSurface,
-            border = BorderStroke(1.dp, kDivider),
+            border = BorderStroke(1.dp, ServicesBrand.Border),
             shadowElevation = 1.dp,
         ) {
             Row(
@@ -352,7 +329,7 @@ private fun ProviderMarker(
                     text = provider.formatRating(),
                     fontSize = 9.sp,
                     fontWeight = FontWeight.Bold,
-                    color = kPrimaryRed,
+                    color = ServicesBrand.Ink,
                 )
             }
         }
@@ -378,14 +355,14 @@ private fun UserLocationDot(modifier: Modifier = Modifier) {
         modifier = modifier
             .size(22.dp)
             .clip(CircleShape)
-            .background(kPrimaryRed.copy(alpha = 0.18f)),
+            .background(ServicesBrand.Primary.copy(alpha = 0.18f)),
         contentAlignment = Alignment.Center,
     ) {
         Box(
             modifier = Modifier
                 .size(11.dp)
                 .clip(CircleShape)
-                .background(kPrimaryRed),
+                .background(ServicesBrand.Primary),
         )
     }
 }

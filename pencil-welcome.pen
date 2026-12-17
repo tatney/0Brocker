@@ -1,0 +1,2689 @@
+{
+  "version": "2.25",
+  "children": [
+    {
+      "type": "frame",
+      "id": "YKsGt",
+      "x": 0,
+      "y": 0,
+      "name": "Welcome to pen.dev",
+      "clip": true,
+      "width": 1000,
+      "height": 1458,
+      "layout": "none",
+      "children": [
+        {
+          "type": "text",
+          "id": "Lmqy1",
+          "x": 38,
+          "y": 297,
+          "name": "Start here",
+          "fill": "#ff8303ff",
+          "textGrowth": "fixed-width-height",
+          "width": 923,
+          "height": 307,
+          "content": "Ask agent to \ndesign something",
+          "lineHeight": 1.399999976158142,
+          "textAlign": "center",
+          "fontFamily": "Noto Sans",
+          "fontSize": 100,
+          "fontWeight": "500",
+          "letterSpacing": -4
+        },
+        {
+          "type": "path",
+          "id": "AmD9T",
+          "x": 267.8010819142764,
+          "y": 632,
+          "rotation": -45,
+          "geometry": "M7 0l0 14m7-7l-7 7-7-7",
+          "width": 366,
+          "height": 366,
+          "stroke": "#ff8302ff",
+          "strokeWidth": 50,
+          "strokeLinejoin": "round",
+          "strokeLinecap": "round"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "pjOK2",
+      "x": 1200,
+      "y": 0,
+      "name": "UI Review — Priorities",
+      "clip": true,
+      "width": 1320,
+      "fill": "#101828",
+      "layout": "vertical",
+      "gap": 24,
+      "padding": 48,
+      "children": [
+        {
+          "type": "text",
+          "id": "Yu9du",
+          "name": "Review eyebrow",
+          "fill": "#FDA4AF",
+          "textGrowth": "fixed-width",
+          "width": "fill_container",
+          "content": "0BROCKER / UI REVIEW / 27 NOVEMBER 2026",
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "text",
+          "id": "Bf8HF",
+          "name": "Review conclusion",
+          "fill": "#FFFFFF",
+          "textGrowth": "fixed-width",
+          "width": "fill_container",
+          "content": "Make finding a home the first thing users can do.",
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 48,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "text",
+          "id": "ibYhp",
+          "name": "Evidence scope",
+          "fill": "#CBD5E1",
+          "textGrowth": "fixed-width",
+          "width": "fill_container",
+          "content": "Based on saved Android preview captures and STITCH-UI-REVIEW.md. These concepts are proposals, not implemented app changes. Captures are historical; live cloud journeys were not re-tested.",
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 20,
+          "fontWeight": "normal"
+        },
+        {
+          "type": "frame",
+          "id": "rAowa",
+          "name": "01 / P1 — Results before promotions",
+          "width": "fill_container",
+          "stroke": "#344054",
+          "strokeWidth": {
+            "bottom": 1
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "padding": [
+            20,
+            0
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "QS43x",
+              "name": "01 / P1 — Results before promotions heading",
+              "fill": "#FFFFFF",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "01 / P1 — Results before promotions",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 26,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "WLUi2",
+              "name": "01 / P1 — Results before promotions evidence",
+              "fill": "#CBD5E1",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Property discovery puts a large owner-posting promotion ahead of the first listing. Move it below results or into My Listings; keep location, rent/buy and filters together. Evidence: audit-property-discovery.png.",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 20,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "j8sCo",
+          "name": "02 / P1 — One stable navigation model",
+          "width": "fill_container",
+          "stroke": "#344054",
+          "strokeWidth": {
+            "bottom": 1
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "padding": [
+            20,
+            0
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "zy4NZ",
+              "name": "02 / P1 — One stable navigation model heading",
+              "fill": "#FFFFFF",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "02 / P1 — One stable navigation model",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 26,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "Wxgt9",
+              "name": "02 / P1 — One stable navigation model evidence",
+              "fill": "#CBD5E1",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Home, Services and Property change the bottom destinations. Retain Home / Property / Services / Payments and move Plans, My Listings and My Orders into local actions. This needs route and back-stack validation.",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 20,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ObRKJ",
+          "name": "03 / P1 — Simplify the first viewport",
+          "width": "fill_container",
+          "stroke": "#344054",
+          "strokeWidth": {
+            "bottom": 1
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "padding": [
+            20,
+            0
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "nok9J",
+              "name": "03 / P1 — Simplify the first viewport heading",
+              "fill": "#FFFFFF",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "03 / P1 — Simplify the first viewport",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 26,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "E6aKr",
+              "name": "03 / P1 — Simplify the first viewport evidence",
+              "fill": "#CBD5E1",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Home has several equally loud color blocks; Services repeats the top section switch above a tall campaign hero. Use a compact heading, immediate search and quieter secondary links. Evidence: audit-usability-final-home.png; audit-service-hero-carousel.png.",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 20,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "v3Es1",
+          "name": "04 / P2 — Better scanning and comparison",
+          "width": "fill_container",
+          "stroke": "#344054",
+          "strokeWidth": {
+            "bottom": 1
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "padding": [
+            20,
+            0
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "FEAMF",
+              "name": "04 / P2 — Better scanning and comparison heading",
+              "fill": "#FFFFFF",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "04 / P2 — Better scanning and comparison",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 26,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "wr6L6",
+              "name": "04 / P2 — Better scanning and comparison evidence",
+              "fill": "#CBD5E1",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Inbox cards are tall and the inquiry button overlays the final thread. Use shorter previews, clear unread/time metadata and bottom content clearance. Property details should use distinct spec icons and a two-column layout at narrow widths.",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 20,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "YeYIF",
+          "name": "05 / P2 — Honest, specific states",
+          "width": "fill_container",
+          "stroke": "#344054",
+          "strokeWidth": {
+            "bottom": 1
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "padding": [
+            20,
+            0
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "ZTQ5j",
+              "name": "05 / P2 — Honest, specific states heading",
+              "fill": "#FFFFFF",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "05 / P2 — Honest, specific states",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 26,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "L3qeDo",
+              "name": "05 / P2 — Honest, specific states evidence",
+              "fill": "#CBD5E1",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Replace Activity’s generic No Data To Show with No saved properties yet for Shortlisted. Plans should visibly distinguish available features from inactive future subscriptions; avoid a second competing Show Plans action after comparison.",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 20,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ITIbN",
+          "name": "06 / P2 — Accessibility and continuity",
+          "width": "fill_container",
+          "stroke": "#344054",
+          "strokeWidth": {
+            "bottom": 1
+          },
+          "layout": "vertical",
+          "gap": 8,
+          "padding": [
+            20,
+            0
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "SUUU4",
+              "name": "06 / P2 — Accessibility and continuity heading",
+              "fill": "#FFFFFF",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "06 / P2 — Accessibility and continuity",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 26,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "VrT50",
+              "name": "06 / P2 — Accessibility and continuity evidence",
+              "fill": "#CBD5E1",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Keep manual carousel controls, reduced-motion handling and preview labels. Target 48dp hit areas, readable secondary text and scalable layouts; test at 320dp and large font. Onboarding can reduce repeated branding while retaining Skip and Sign in.",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 20,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "lsUJw",
+          "name": "Validation checklist",
+          "fill": "#FDA4AF",
+          "textGrowth": "fixed-width",
+          "width": "fill_container",
+          "content": "DESIGN CHECK: readable hierarchy • aligned spacing • no clipping • sample labels retained\nIMPLEMENTATION CHECK: routes/back stack • TalkBack • 200% font • 320dp • reduced motion • keyboard and offline states",
+          "fontFamily": "Plus Jakarta Sans",
+          "fontSize": 18,
+          "fontWeight": "normal"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "F9oQD",
+      "x": 1200,
+      "y": 1440,
+      "name": "Home — Focused discovery",
+      "clip": true,
+      "width": 390,
+      "fill": "#F7F8FC",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "wGYlV",
+          "name": "Home status",
+          "width": "fill_container",
+          "height": 48,
+          "layout": "vertical",
+          "padding": [
+            16,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "RIB33",
+              "name": "Home time",
+              "fill": "#182230",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41                                      LTE   ▰",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 12,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "zvPMv",
+          "name": "Home content",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 24,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "uIcVj",
+              "name": "Home preview notice",
+              "fill": "#667085",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "OFFLINE PREVIEW · SAMPLE DATA",
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 11,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "W9ym0",
+              "name": "Home heading",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "fZMgH",
+                  "name": "Brand wordmark",
+                  "fill": "#C91645",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "0BROCKER",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 18,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "LZzI3",
+                  "name": "Home title",
+                  "fill": "#182230",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Your next chapter\nstarts at home.",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 30,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "K1zcqq",
+                  "name": "Home subtitle",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Property, trusted services and everyday payments.",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "PDWEf",
+              "name": "Property search action",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 16,
+              "stroke": "#D0D5DD",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 14,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rlYXb",
+                  "name": "Search prompt",
+                  "fill": "#182230",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Find a property",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 18,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "iRLiR",
+                  "name": "Search hint",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Search locality or landmark",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "h4C19",
+                  "name": "Find homes button",
+                  "width": "fill_container",
+                  "fill": "#C91645",
+                  "cornerRadius": 10,
+                  "layout": "vertical",
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "q3Ig9u",
+                      "name": "Find homes label",
+                      "fill": "#FFFFFF",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Search homes  →",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 15,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "daCNO",
+              "name": "Secondary shortcuts",
+              "width": "fill_container",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "EYuFU",
+                  "name": "Post property",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 10,
+                  "layout": "vertical",
+                  "padding": [
+                    14,
+                    10
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "TRxPx",
+                      "name": "Post property label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Post property",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "DCAet",
+                  "name": "New projects",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 10,
+                  "layout": "vertical",
+                  "padding": [
+                    14,
+                    10
+                  ],
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "tXF4z",
+                      "name": "New projects label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "New projects",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Ih45a",
+              "name": "Services section",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "bqWZu",
+                  "name": "Services heading",
+                  "fill": "#182230",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "A little help at home",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 21,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "FComa",
+                  "name": "Services subtitle",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Explore home services",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "S4nZ8",
+                  "name": "Service shortcuts",
+                  "width": "fill_container",
+                  "gap": 10,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "J9jaP",
+                      "name": "Cleaning shortcut",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "U5gFtb",
+                          "name": "Cleaning icon",
+                          "width": 24,
+                          "height": 24,
+                          "icon": "sparkles",
+                          "library": "lucide",
+                          "fill": "#C91645"
+                        },
+                        {
+                          "type": "text",
+                          "id": "biwPG",
+                          "name": "Cleaning text",
+                          "fill": "#182230",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Cleaning",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BZQ4S",
+                      "name": "Plumbing shortcut",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "B9mTTd",
+                          "name": "Plumbing icon",
+                          "width": 24,
+                          "height": 24,
+                          "icon": "wrench",
+                          "library": "lucide",
+                          "fill": "#C91645"
+                        },
+                        {
+                          "type": "text",
+                          "id": "DEVGX",
+                          "name": "Plumbing text",
+                          "fill": "#182230",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Plumbing",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "GDnbb",
+                      "name": "Moving shortcut",
+                      "width": "fill_container",
+                      "fill": "#FFFFFF",
+                      "cornerRadius": 12,
+                      "layout": "vertical",
+                      "gap": 12,
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "CzY8u",
+                          "name": "Moving icon",
+                          "width": 24,
+                          "height": 24,
+                          "icon": "truck",
+                          "library": "lucide",
+                          "fill": "#C91645"
+                        },
+                        {
+                          "type": "text",
+                          "id": "w8qGJ",
+                          "name": "Moving text",
+                          "fill": "#182230",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "Moving",
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 12,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "KFspL",
+              "name": "Payments entry",
+              "width": "fill_container",
+              "fill": "#E7F4F2",
+              "cornerRadius": 12,
+              "padding": 18,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "KVqTJ",
+                  "name": "Payment copy",
+                  "fill": "#00515A",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Keep everyday payments\nin one place",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 17,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "WVl0r",
+          "name": "Home stable navigation",
+          "width": "fill_container",
+          "fill": "#FFFFFF",
+          "gap": 4,
+          "padding": 12,
+          "children": [
+            {
+              "type": "frame",
+              "id": "jvweL",
+              "name": "Home navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "SCKWq",
+                  "name": "Home navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "house",
+                  "library": "lucide",
+                  "fill": "#C91645"
+                },
+                {
+                  "type": "text",
+                  "id": "bmUO6",
+                  "name": "Home navigation label",
+                  "fill": "#C91645",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Home",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "W8wcYf",
+              "name": "Property navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "jOqqH",
+                  "name": "Property navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "building-2",
+                  "library": "lucide",
+                  "fill": "#667085"
+                },
+                {
+                  "type": "text",
+                  "id": "aSNem",
+                  "name": "Property navigation label",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Property",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "EMGNS",
+              "name": "Services navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "mW1m9",
+                  "name": "Services navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "wrench",
+                  "library": "lucide",
+                  "fill": "#667085"
+                },
+                {
+                  "type": "text",
+                  "id": "I5JiU",
+                  "name": "Services navigation label",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Services",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ThBht",
+              "name": "Payments navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "qLsat",
+                  "name": "Payments navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "wallet",
+                  "library": "lucide",
+                  "fill": "#667085"
+                },
+                {
+                  "type": "text",
+                  "id": "KaZN7",
+                  "name": "Payments navigation label",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Payments",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "YMyBi",
+      "x": 1660,
+      "y": 1440,
+      "name": "Services — Search first",
+      "clip": true,
+      "width": 390,
+      "fill": "#F7F8FC",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "F7APUt",
+          "name": "Services status",
+          "width": "fill_container",
+          "height": 48,
+          "layout": "vertical",
+          "padding": [
+            16,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "lf4vH",
+              "name": "Services time",
+              "fill": "#182230",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41                                      LTE   ▰",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 12,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "xxhCy",
+          "name": "Services content",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "Cc5Vl",
+              "name": "Services preview notice",
+              "fill": "#667085",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "OFFLINE PREVIEW · SAMPLE DATA",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 11,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "O0B1x5",
+              "name": "Services title",
+              "fill": "#182230",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Care for your home.",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "Q1YSBR",
+              "name": "Services location",
+              "fill": "#475467",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Kampala · Change location",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 13,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "uty90",
+              "name": "Services search",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 12,
+              "stroke": "#D0D5DD",
+              "strokeWidth": 1,
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "PZswy",
+                  "name": "Services search icon",
+                  "width": 20,
+                  "height": 20,
+                  "icon": "search",
+                  "library": "lucide",
+                  "fill": "#475467"
+                },
+                {
+                  "type": "text",
+                  "id": "R4r1oM",
+                  "name": "Services search hint",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "What service do you need?",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "j8dxkb",
+              "name": "Service category row",
+              "width": "fill_container",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "S9IS3t",
+                  "name": "Cleaning category",
+                  "width": "fill_container",
+                  "height": 88,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "AZDeG",
+                      "name": "Cleaning category icon",
+                      "width": 24,
+                      "height": 24,
+                      "icon": "sparkles",
+                      "library": "lucide",
+                      "fill": "#6D28D9"
+                    },
+                    {
+                      "type": "text",
+                      "id": "prh81",
+                      "name": "Cleaning category label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Cleaning",
+                      "lineHeight": 1.4,
+                      "textAlign": "center",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "M5s9C",
+                  "name": "Plumbing category",
+                  "width": "fill_container",
+                  "height": 88,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "qyAsG",
+                      "name": "Plumbing category icon",
+                      "width": 24,
+                      "height": 24,
+                      "icon": "wrench",
+                      "library": "lucide",
+                      "fill": "#6D28D9"
+                    },
+                    {
+                      "type": "text",
+                      "id": "wO3tp",
+                      "name": "Plumbing category label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Plumbing",
+                      "lineHeight": 1.4,
+                      "textAlign": "center",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "TbDjC",
+                  "name": "Painting category",
+                  "width": "fill_container",
+                  "height": 88,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "BchjL",
+                      "name": "Painting category icon",
+                      "width": 24,
+                      "height": 24,
+                      "icon": "paint-roller",
+                      "library": "lucide",
+                      "fill": "#6D28D9"
+                    },
+                    {
+                      "type": "text",
+                      "id": "i39dYa",
+                      "name": "Painting category label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Painting",
+                      "lineHeight": 1.4,
+                      "textAlign": "center",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "r0HqT0",
+              "name": "Service category row",
+              "width": "fill_container",
+              "gap": 12,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "KEpjF",
+                  "name": "AC repair category",
+                  "width": "fill_container",
+                  "height": 88,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "sLErF",
+                      "name": "AC repair category icon",
+                      "width": 24,
+                      "height": 24,
+                      "icon": "snowflake",
+                      "library": "lucide",
+                      "fill": "#6D28D9"
+                    },
+                    {
+                      "type": "text",
+                      "id": "cY1CV",
+                      "name": "AC repair category label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "AC repair",
+                      "lineHeight": 1.4,
+                      "textAlign": "center",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GRLH9",
+                  "name": "Moving category",
+                  "width": "fill_container",
+                  "height": 88,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "DVK9D",
+                      "name": "Moving category icon",
+                      "width": 24,
+                      "height": 24,
+                      "icon": "truck",
+                      "library": "lucide",
+                      "fill": "#6D28D9"
+                    },
+                    {
+                      "type": "text",
+                      "id": "dFGqG",
+                      "name": "Moving category label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Moving",
+                      "lineHeight": 1.4,
+                      "textAlign": "center",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "c2XPS8",
+                  "name": "More category",
+                  "width": "fill_container",
+                  "height": 88,
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 12,
+                  "layout": "vertical",
+                  "gap": 10,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "mB1cS",
+                      "name": "More category icon",
+                      "width": 24,
+                      "height": 24,
+                      "icon": "grid-2x2",
+                      "library": "lucide",
+                      "fill": "#6D28D9"
+                    },
+                    {
+                      "type": "text",
+                      "id": "AQMgw",
+                      "name": "More category label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "More",
+                      "lineHeight": 1.4,
+                      "textAlign": "center",
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "eekcP",
+              "name": "Cleaning feature",
+              "width": "fill_container",
+              "fill": "#EFE9FA",
+              "cornerRadius": 14,
+              "layout": "vertical",
+              "gap": 12,
+              "padding": 20,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "drDoV",
+                  "name": "Cleaning feature heading",
+                  "fill": "#3B176A",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "A fresh start,\none room at a time.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 23,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "sdUKP",
+                  "name": "Cleaning feature note",
+                  "fill": "#4C3670",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Explore cleaning professionals near you.",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "ekiAO",
+                  "name": "Cleaning action",
+                  "width": "fill_container",
+                  "fill": "#5B21B6",
+                  "cornerRadius": 10,
+                  "layout": "vertical",
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "RwcD6",
+                      "name": "Cleaning action label",
+                      "fill": "#FFFFFF",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Explore cleaning  →",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "uzWfG",
+              "name": "Browse professionals heading",
+              "fill": "#182230",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Find local professionals",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 20,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "S2bMF",
+              "name": "Professional guidance",
+              "fill": "#667085",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Compare profiles and available services before booking.",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 14,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "F6woN",
+              "name": "Service local actions",
+              "width": "fill_container",
+              "gap": 14,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "r7wFcf",
+                  "name": "Orders action",
+                  "fill": "#5B21B6",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "My orders →",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "Q56812",
+                  "name": "Service map action",
+                  "fill": "#5B21B6",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "View map →",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "ZKqGj",
+          "name": "Services stable navigation",
+          "width": "fill_container",
+          "fill": "#FFFFFF",
+          "gap": 4,
+          "padding": 12,
+          "children": [
+            {
+              "type": "frame",
+              "id": "y9Z0Xw",
+              "name": "Home navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "fHfnn",
+                  "name": "Home navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "house",
+                  "library": "lucide",
+                  "fill": "#667085"
+                },
+                {
+                  "type": "text",
+                  "id": "e5XHeh",
+                  "name": "Home navigation label",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Home",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "bMYcB",
+              "name": "Property navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "Jl4v9",
+                  "name": "Property navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "building-2",
+                  "library": "lucide",
+                  "fill": "#667085"
+                },
+                {
+                  "type": "text",
+                  "id": "btiGr",
+                  "name": "Property navigation label",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Property",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "j6MwB",
+              "name": "Services navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "FTMGX",
+                  "name": "Services navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "wrench",
+                  "library": "lucide",
+                  "fill": "#C91645"
+                },
+                {
+                  "type": "text",
+                  "id": "QuiTa",
+                  "name": "Services navigation label",
+                  "fill": "#C91645",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Services",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "gvJmg",
+              "name": "Payments navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "EpCkM",
+                  "name": "Payments navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "wallet",
+                  "library": "lucide",
+                  "fill": "#667085"
+                },
+                {
+                  "type": "text",
+                  "id": "fwWfw",
+                  "name": "Payments navigation label",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Payments",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "vwkNL",
+      "x": 2120,
+      "y": 1440,
+      "name": "Property — Results first",
+      "clip": true,
+      "width": 390,
+      "fill": "#F7F8FC",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "c5B71",
+          "name": "Property status",
+          "width": "fill_container",
+          "height": 48,
+          "layout": "vertical",
+          "padding": [
+            16,
+            20
+          ],
+          "children": [
+            {
+              "type": "text",
+              "id": "YryRS",
+              "name": "Property time",
+              "fill": "#182230",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "9:41                                      LTE   ▰",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 12,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "M58lI7",
+          "name": "Property content",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": 20,
+          "padding": 20,
+          "children": [
+            {
+              "type": "text",
+              "id": "A6M1i",
+              "name": "Property preview notice",
+              "fill": "#667085",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "OFFLINE PREVIEW · SAMPLE DATA",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 11,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "text",
+              "id": "T8JFrt",
+              "name": "Property title",
+              "fill": "#182230",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Find your next home.",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 28,
+              "fontWeight": "700"
+            },
+            {
+              "type": "text",
+              "id": "FbGMs",
+              "name": "Property location",
+              "fill": "#475467",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Kampala · Change location",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 13,
+              "fontWeight": "normal"
+            },
+            {
+              "type": "frame",
+              "id": "onq7g",
+              "name": "Property search",
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 12,
+              "stroke": "#D0D5DD",
+              "strokeWidth": 1,
+              "gap": 12,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "l3taFL",
+                  "name": "Property search icon",
+                  "width": 20,
+                  "height": 20,
+                  "icon": "search",
+                  "library": "lucide",
+                  "fill": "#475467"
+                },
+                {
+                  "type": "text",
+                  "id": "jI4oF",
+                  "name": "Property search hint",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Locality or landmark",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "lZIYn",
+              "name": "Property filters",
+              "width": "fill_container",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "y5PkLc",
+                  "name": "Rent filter",
+                  "width": "fill_container",
+                  "fill": "#00515A",
+                  "cornerRadius": 10,
+                  "layout": "vertical",
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Vr8IH",
+                      "name": "Rent filter label",
+                      "fill": "#FFFFFF",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Rent",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Tv4XI",
+                  "name": "Buy filter",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 10,
+                  "layout": "vertical",
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "ys1qI",
+                      "name": "Buy filter label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Buy",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VI0Y0",
+                  "name": "Filters filter",
+                  "width": "fill_container",
+                  "fill": "#FFFFFF",
+                  "cornerRadius": 10,
+                  "layout": "vertical",
+                  "padding": 14,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "fOCbk",
+                      "name": "Filters filter label",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Filters",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 14,
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "hOURm",
+              "name": "Results heading",
+              "width": "fill_container",
+              "gap": 8,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "cl5cb",
+                  "name": "Rental results label",
+                  "fill": "#182230",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Explore rentals",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 20,
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "text",
+                  "id": "IpxCH",
+                  "name": "Property map action",
+                  "fill": "#00515A",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Map  →",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "H45gz9",
+              "name": "Sample rental card",
+              "clip": true,
+              "width": "fill_container",
+              "fill": "#FFFFFF",
+              "cornerRadius": 14,
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "yddiU",
+                  "name": "Sample rental photo",
+                  "width": "fill_container",
+                  "height": 182,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "../../../../../C:/Users/USER/Saved%20Games/homeapp/shared/src/commonMain/composeResources/drawable/stitch_property_sample.jpg",
+                    "mode": "cover"
+                  }
+                },
+                {
+                  "type": "frame",
+                  "id": "BFuI9",
+                  "name": "Rental information",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 8,
+                  "padding": 16,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "G0Hsk",
+                      "name": "Rental image disclosure",
+                      "fill": "#667085",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "SAMPLE IMAGE · PREVIEW LISTING",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 10,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "IDvpZ",
+                      "name": "Rental price",
+                      "fill": "#00515A",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "UGX 3,500,000 / month",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 20,
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "text",
+                      "id": "RFU4k",
+                      "name": "Rental title",
+                      "fill": "#182230",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "2 BHK in Ntinda",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 17,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "rj9iN",
+                      "name": "Rental location",
+                      "fill": "#667085",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "Bukoto, Ntinda Road, Kampala",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 13,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "text",
+                      "id": "h84Cr",
+                      "name": "Rental specifications",
+                      "fill": "#475467",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "2 bedrooms · Residential · Direct owner",
+                      "lineHeight": 1.4,
+                      "fontFamily": "Plus Jakarta Sans",
+                      "fontSize": 12,
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "rV2I0",
+                      "name": "Rental details action",
+                      "width": "fill_container",
+                      "fill": "#00515A",
+                      "cornerRadius": 10,
+                      "layout": "vertical",
+                      "padding": 14,
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "sbtZ2",
+                          "name": "Rental details label",
+                          "fill": "#FFFFFF",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "View property  →",
+                          "lineHeight": 1.4,
+                          "fontFamily": "Plus Jakarta Sans",
+                          "fontSize": 14,
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mFkn9",
+              "name": "Secondary owner entry",
+              "width": "fill_container",
+              "cornerRadius": 12,
+              "stroke": "#D0D5DD",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "gap": 8,
+              "padding": 16,
+              "children": [
+                {
+                  "type": "text",
+                  "id": "wyjDU",
+                  "name": "Owner entry heading",
+                  "fill": "#182230",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Have a property to list?",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 16,
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "BY1UO",
+                  "name": "Owner entry action",
+                  "fill": "#00515A",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Post property free  →",
+                  "lineHeight": 1.4,
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 14,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "KKWiI",
+              "name": "Property local actions",
+              "fill": "#00515A",
+              "textGrowth": "fixed-width",
+              "width": "fill_container",
+              "content": "Saved homes  ·  My listings  ·  Plans",
+              "lineHeight": 1.4,
+              "fontFamily": "Plus Jakarta Sans",
+              "fontSize": 13,
+              "fontWeight": "normal"
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "D9muA",
+          "name": "Property stable navigation",
+          "width": "fill_container",
+          "fill": "#FFFFFF",
+          "gap": 4,
+          "padding": 12,
+          "children": [
+            {
+              "type": "frame",
+              "id": "t9edc",
+              "name": "Home navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "bqSwB",
+                  "name": "Home navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "house",
+                  "library": "lucide",
+                  "fill": "#667085"
+                },
+                {
+                  "type": "text",
+                  "id": "U3kntJ",
+                  "name": "Home navigation label",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Home",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ExfRv",
+              "name": "Property navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "E46H6x",
+                  "name": "Property navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "building-2",
+                  "library": "lucide",
+                  "fill": "#C91645"
+                },
+                {
+                  "type": "text",
+                  "id": "BiVuL",
+                  "name": "Property navigation label",
+                  "fill": "#C91645",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Property",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "yjBCt",
+              "name": "Services navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "P1B4o",
+                  "name": "Services navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "wrench",
+                  "library": "lucide",
+                  "fill": "#667085"
+                },
+                {
+                  "type": "text",
+                  "id": "B1ecZ",
+                  "name": "Services navigation label",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Services",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ZSGZi",
+              "name": "Payments navigation",
+              "width": "fill_container",
+              "height": 56,
+              "layout": "vertical",
+              "gap": 5,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "NVaxN",
+                  "name": "Payments navigation icon",
+                  "width": 22,
+                  "height": 22,
+                  "icon": "wallet",
+                  "library": "lucide",
+                  "fill": "#667085"
+                },
+                {
+                  "type": "text",
+                  "id": "VVNG4",
+                  "name": "Payments navigation label",
+                  "fill": "#667085",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "Payments",
+                  "lineHeight": 1.3,
+                  "textAlign": "center",
+                  "fontFamily": "Plus Jakarta Sans",
+                  "fontSize": 11,
+                  "fontWeight": "normal"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "themes": {
+    "Mode": [
+      "Light",
+      "Dark"
+    ]
+  },
+  "variables": {
+    "--sidebar": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E7E8E5"
+        },
+        {
+          "value": "#18181b",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--sidebar-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#666666"
+        },
+        {
+          "value": "#fafafa",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--sidebar-primary": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#18181b"
+        },
+        {
+          "value": "#18181b",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--sidebar-primary-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#fafafa"
+        },
+        {
+          "value": "#fafafa",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--sidebar-border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CBCCC9"
+        },
+        {
+          "value": "#ffffff1a",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--sidebar-accent": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CBCCC9"
+        },
+        {
+          "value": "#2a2a30",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--sidebar-accent-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#18181b"
+        },
+        {
+          "value": "#fafafa",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--sidebar-ring": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#71717a"
+        },
+        {
+          "value": "#71717a",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--background": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F2F3F0"
+        },
+        {
+          "value": "#111111",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#111111"
+        },
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--card": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFFFFF"
+        },
+        {
+          "value": "#1A1A1A",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--card-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#111111"
+        },
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--popover": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFFFFF"
+        },
+        {
+          "value": "#1A1A1A",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--popover-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#111111"
+        },
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--primary": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FF8400"
+        },
+        {
+          "value": "#FF8400",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--primary-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#111111"
+        },
+        {
+          "value": "#111111",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--secondary": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E7E8E5"
+        },
+        {
+          "value": "#2E2E2E",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--secondary-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#111111"
+        },
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--muted": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F2F3F0"
+        },
+        {
+          "value": "#2E2E2E",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--muted-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#666666"
+        },
+        {
+          "value": "#B8B9B6",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--accent": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#F2F3F0"
+        },
+        {
+          "value": "#111111",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--accent-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#111111"
+        },
+        {
+          "value": "#F2F3F0",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--destructive": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#D93C15"
+        },
+        {
+          "value": "#FF5C33",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CBCCC9"
+        },
+        {
+          "value": "#2E2E2E",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--input": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CBCCC9"
+        },
+        {
+          "value": "#2E2E2E",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--ring": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#666666"
+        },
+        {
+          "value": "#666666",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--white": {
+      "type": "color",
+      "value": "#FFFFFF"
+    },
+    "--black": {
+      "type": "color",
+      "value": "#000000"
+    },
+    "--font-primary": {
+      "type": "string",
+      "value": "JetBrains Mono"
+    },
+    "--font-secondary": {
+      "type": "string",
+      "value": "Geist"
+    },
+    "--radius-none": {
+      "type": "number",
+      "value": 0
+    },
+    "--radius-pill": {
+      "type": "number",
+      "value": 999
+    },
+    "--color-success": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DFE6E1"
+        },
+        {
+          "value": "#222924",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--color-success-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#004D1A"
+        },
+        {
+          "value": "#B6FFCE",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--color-warning": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E9E3D8"
+        },
+        {
+          "value": "#291C0F",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--color-warning-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#804200"
+        },
+        {
+          "value": "#FF8400",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--color-error": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E5DCDA"
+        },
+        {
+          "value": "#24100B",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--color-error-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#8C1C00"
+        },
+        {
+          "value": "#FF5C33",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--color-info": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#DFDFE6"
+        },
+        {
+          "value": "#222229",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--color-info-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#000066"
+        },
+        {
+          "value": "#B2B2FF",
+          "theme": {
+            "Mode": "Dark"
+          }
+        }
+      ]
+    },
+    "--radius-m": {
+      "type": "number",
+      "value": 16
+    }
+  },
+  "fileToken": "6d87abed-8c44-46ac-b0ac-aa8500542f05"
+}

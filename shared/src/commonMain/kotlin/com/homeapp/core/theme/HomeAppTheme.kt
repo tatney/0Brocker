@@ -8,15 +8,15 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-private val LightColors = lightColorScheme(
+private fun lightColors() = lightColorScheme(
     primary = kPrimaryRed,
     onPrimary = kSurface,
     primaryContainer = kPrimaryRedLight,
     onPrimaryContainer = kPrimaryRed,
-    secondary = kAccentTeal,
-    onSecondary = kSurface,
-    secondaryContainer = kTealLight,
-    onSecondaryContainer = kAccentTeal,
+    secondary = HiveBrand.Gold,
+    onSecondary = HiveBrand.Plum,
+    secondaryContainer = HiveBrand.Cream,
+    onSecondaryContainer = HiveBrand.Plum,
     tertiary = kAccentPurple,
     onTertiary = kSurface,
     tertiaryContainer = kPurpleLight,
@@ -29,21 +29,29 @@ private val LightColors = lightColorScheme(
     onBackground = kTextPrimary,
     surface = kSurface,
     onSurface = kTextPrimary,
-    surfaceVariant = kDivider,
+    surfaceVariant = kSurfaceSunken,
+    surfaceTint = kPrimaryRed,
+    surfaceBright = kSurface,
+    surfaceDim = kSurfaceSunken,
+    surfaceContainerLowest = kSurface,
+    surfaceContainerLow = kSurfaceRaised,
+    surfaceContainer = kSurfaceCard,
+    surfaceContainerHigh = kSurfaceSunken,
+    surfaceContainerHighest = kDivider,
     onSurfaceVariant = kTextSecondary,
-    outline = kDivider,
+    outline = kTextSecondary,
     outlineVariant = kDivider,
 )
 
 private val DarkColors = darkColorScheme(
-    primary = kPrimaryRed,
-    onPrimary = kSurface,
+    primary = HiveBrand.Gold,
+    onPrimary = HiveBrand.Plum,
     primaryContainer = kPrimaryRedLight.copy(alpha = 0.2f),
     onPrimaryContainer = kPrimaryRedLight,
-    secondary = kAccentTeal,
-    onSecondary = kSurface,
-    secondaryContainer = kTealLight.copy(alpha = 0.2f),
-    onSecondaryContainer = kTealLight,
+    secondary = HiveBrand.Cream,
+    onSecondary = HiveBrand.Plum,
+    secondaryContainer = HiveBrand.Plum,
+    onSecondaryContainer = HiveBrand.Cream,
     tertiary = kAccentPurple,
     tertiaryContainer = kPurpleLight.copy(alpha = 0.2f),
     onTertiaryContainer = kPurpleLight,
@@ -53,7 +61,7 @@ private val DarkColors = darkColorScheme(
     onSurface = kSurface,
     surfaceVariant = kDarkSurfaceVariant,
     onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFFB9BEC8),
-    outline = kDarkSurfaceVariant,
+    outline = androidx.compose.ui.graphics.Color(0xFF8D94A2),
     outlineVariant = kDarkSurfaceVariant,
 )
 
@@ -71,7 +79,7 @@ fun HomeAppTheme(
     content: @Composable () -> Unit,
 ) {
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = if (darkTheme) DarkColors else lightColors(),
         typography = appTypography(),
         shapes = AppShapes,
         content = content,

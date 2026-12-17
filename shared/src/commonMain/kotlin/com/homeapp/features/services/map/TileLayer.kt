@@ -6,6 +6,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
@@ -17,6 +20,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.network.NetworkHeaders
+import coil3.network.httpHeaders
+import coil3.request.ImageRequest
+import coil3.request.CachePolicy
 import kotlin.math.roundToInt
 
 /** Wash behind the tiles, visible while they load and if they never arrive. */
@@ -45,23 +53,46 @@ fun TileLayer(
     tileUrlTemplate: String = TileMath.OSM_TILE_URL,
     onAnyTileLoaded: () -> Unit = {},
     onAllTilesFailed: () -> Unit = {},
+    retryKey: Int = 0,
+    onTilesLoading: () -> Unit = {},
 ) {
+    val context = LocalPlatformContext.current
+    val headers = remember { NetworkHeaders.Builder().set("User-Agent", "Hive/1.0 (property and home-service discovery)").build() }
     val density = LocalDensity.current
     val tiles = remember(camera) { camera.visibleTiles() }
     val tileDp = with(density) { TileMath.TILE_SIZE.toFloat().toDp() }
 
     // Tile results, keyed by zoom/x/y so a re-pan of the same tile is not a new key.
-    val results = remember { mutableStateMapOf<String, Boolean>() }
+    val results = remember(tileUrlTemplate, retryKey) { mutableStateMapOf<String, Boolean>() }
+    val visible = tiles.map { it.key.cacheKey }.toSet()
+    val status = tileLoadStatus(visible, results)
+    val loadedCallback by rememberUpdatedState(onAnyTileLoaded)
+    val failedCallback by rememberUpdatedState(onAllTilesFailed)
+    val loadingCallback by rememberUpdatedState(onTilesLoading)
+    LaunchedEffect(status, retryKey) {
+        when (status) {
+            TileLoadStatus.AVAILABLE -> loadedCallback()
+            TileLoadStatus.UNAVAILABLE -> failedCallback()
+            TileLoadStatus.LOADING -> loadingCallback()
+        }
+    }
 
     Box(modifier = modifier) {
         TileFallbackWash(Modifier.fillMaxSize())
 
         tiles.forEach { placed ->
-            key(placed.key.cacheKey) {
+            key(placed.key.cacheKey, retryKey) {
                 AsyncImage(
-                    // A plain String model: Coil keys its caches off the URL, which
-                    // is already unique per tile and needs no extra request config.
-                    model = placed.key.url(tileUrlTemplate),
+                    // Identify the app to the tile provider while retaining URL-based caching.
+                    // Each visible tile owns one stable image request.
+                    model = remember(placed.key, tileUrlTemplate, context, retryKey) {
+                        val url = placed.key.url(tileUrlTemplate)
+                        ImageRequest.Builder(context).data(url).httpHeaders(headers)
+                            // Separate identified requests from cached provider-block responses.
+                            .diskCacheKey("0brocker-map-v1:$url").memoryCacheKey("0brocker-map-v1:$url")
+                            .diskCachePolicy(if(retryKey>0) CachePolicy.WRITE_ONLY else CachePolicy.ENABLED)
+                            .memoryCachePolicy(if(retryKey>0) CachePolicy.WRITE_ONLY else CachePolicy.ENABLED).build()
+                    },
                     contentDescription = null,
                     contentScale = ContentScale.FillBounds,
                     // Tiles are drawn at exactly their native 256px, so any
@@ -73,14 +104,10 @@ fun TileLayer(
                         }
                         .size(tileDp),
                     onSuccess = {
-                        // Only report the first success: a re-pan should not keep
-                        // re-firing the callback on every cached tile.
-                        if (results.put(placed.key.cacheKey, true) == null) onAnyTileLoaded()
+                        results[placed.key.cacheKey] = true
                     },
                     onError = {
-                        if (results.put(placed.key.cacheKey, false) == null && results.values.none { it }) {
-                            onAllTilesFailed()
-                        }
+                        results[placed.key.cacheKey] = false
                     },
                 )
             }

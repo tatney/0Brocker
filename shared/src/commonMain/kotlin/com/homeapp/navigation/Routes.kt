@@ -2,8 +2,12 @@ package com.homeapp.navigation
 
 object Routes {
     const val SPLASH = "splash"
+    const val WELCOME = "welcome"
+    const val PROPERTY_MAP = "property/map"
     const val AUTH = "auth"
     const val MAIN = "main"
+    const val BOOKING_CONTROLS = "home-services/booking-controls/{bookingId}"
+    fun bookingControls(id: Long) = "home-services/booking-controls/$id"
 
     const val PROPERTY_DETAIL = "property/{propertyId}"
     fun propertyDetail(propertyId: Long): String = "property/$propertyId"
@@ -16,7 +20,11 @@ object Routes {
     const val SERVICE_BOOKING = "services/booking/{serviceId}"
     fun serviceBooking(serviceId: Long): String = "services/booking/$serviceId"
 
+    const val PAYMENTS_HUB = "payments"
     const val ADD_MONEY = "payments/add-money"
+    const val WITHDRAW = "payments/withdraw"
+    const val PAY_PROVIDER = "payments/pay-provider"
+    const val RENT_PAYMENT = "payments/rent"
     const val SEND_MONEY = "payments/send-money"
     const val TRANSACTIONS = "payments/transactions"
 
@@ -43,8 +51,8 @@ object Routes {
 
     const val PROVIDER_PROFILE = "home-services/provider/{providerId}"
     fun providerProfile(providerId: Long): String = "home-services/provider/$providerId"
-    const val REQUEST_SERVICE = "home-services/request/{providerId}"
-    fun requestService(providerId: Long): String = "home-services/request/$providerId"
+    const val REQUEST_SERVICE = "home-services/request/{providerId}?scheduled={scheduled}"
+    fun requestService(providerId: Long, scheduled: Boolean = false): String = "home-services/request/$providerId" + if(scheduled) "?scheduled=true" else ""
     const val REQUEST_SERVICE_SEARCH = "home-services/request-search/{query}"
     fun requestServiceSearch(query: String): String = "home-services/request-search/$query"
     const val SERVICE_TIMING = "home-services/timing/{providerId}"
@@ -69,5 +77,6 @@ object Routes {
      * Post a property. This screen existed but had no route, so it was only
      * reachable as a tab inside the old section switcher.
      */
-    const val POST_PROPERTY = "property/post"
+    const val POST_PROPERTY = "property/post?listingType={listingType}"
+    fun postProperty(type:String?=null):String = if(type==null) "property/post" else "property/post?listingType=$type"
 }

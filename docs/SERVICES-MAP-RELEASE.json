@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-11",
+  "version": "1.0.0-live.20261211.24",
+  "versionCode": 24,
+  "applicationId": "com.homeapp",
+  "preview": false,
+  "apk": "apk/HiveV24Live.apk",
+  "sha256": "c5164227a6955ab9b4316a22353cbd7c6b76faa5e04a8b876a43e442655d38e0",
+  "buildType": "debug",
+  "signing": "Existing Android debug key; live backend direct-install build",
+  "tests": {
+    "jvmPassed": 171,
+    "jvmSkipped": 1,
+    "jvmFailures": 0,
+    "androidBuildPassed": true
+  },
+  "phoneChecks": [
+    "Build 18 live OSM tiles and attribution",
+    "Collapsed and expanded service sheet",
+    "Service search and clear without booking",
+    "Map/list switching and truthful empty state",
+    "Final build 19 street view, readable recenter control, sheet and attribution",
+    "Icon category chips above search; selected Cleaning highlighted; row scrolls horizontally",
+    "Build 21 single right hamburger and redesigned right-side menu",
+    "Build 22 grouped More services, readable selected group tabs, Home projects tab and Painting selection",
+    "Build 23 View providers opens dedicated results page; Map returns to the retained map viewport",
+    "Build 24 compact service chips; first ten options followed by scrolling More",
+    "Build 24 grouped category pills compact; basemap selector absent; attribution retained"
+  ],
+  "finalInstallation": "Installed wirelessly on Samsung SM_A805F; package manager verified com.homeapp versionCode 24 / 1.0.0-live.20261211.24. Phone checks passed for compact chips, scrolling to trailing More, grouped category pills, and absence of the consumer basemap dropdown.",
+  "limitations": [
+    "Live catalogue has no published providers; provider marker/booking flow not exercised against real records",
+    "Google billing not enabled; existing OSM raster cartography retained",
+    "Production tile/routing hosting readiness remains outstanding"
+  ],
+  "features": [
+    "Compact 36dp service pills within 48dp touch targets",
+    "Ten service options with trailing More in one scrolling row",
+    "Compact grouped category pills",
+    "No consumer map-provider selector; operator-controlled deployment basemap"
+  ],
+  "mapProviderControl": {
+    "mode": "deployment_configuration",
+    "key": "MAP_BASEMAP_PROVIDER",
+    "default": "OPENSTREETMAP",
+    "requiresRebuild": true,
+    "adminDashboardSetting": false
+  }
+}

@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services.tracking
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,7 +38,6 @@ import com.homeapp.core.icons.IconGauge
 import com.homeapp.core.icons.IconHammer
 import com.homeapp.core.icons.IconSliders
 import com.homeapp.core.icons.IconWrench
-import com.homeapp.core.theme.kAccentTeal
 import com.homeapp.core.theme.kIconGrey
 import com.homeapp.core.theme.kRadiusLG
 import com.homeapp.core.theme.kRadiusSM
@@ -44,7 +45,6 @@ import com.homeapp.core.theme.kSpaceLG
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSuccessLight
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.CTAButton
 import com.homeapp.core.widgets.TagBadge
 
@@ -93,26 +93,27 @@ fun ServiceProgressScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(
-                    modifier = Modifier.size(48.dp).background(kAccentTeal.copy(alpha = 0.15f), CircleShape),
+                    modifier = Modifier.size(48.dp).background(ServicesBrand.Primary.copy(alpha = 0.15f), CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = IconWrench,
                         contentDescription = null,
-                        tint = kAccentTeal,
+                        tint = ServicesBrand.Primary,
                         modifier = Modifier.size(24.dp),
                     )
                 }
                 Spacer(Modifier.width(kSpaceSM))
                 Column(Modifier.weight(1f)) {
                     Text(providerName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(serviceType, style = MaterialTheme.typography.bodySmall, color = kTextSecondary)
+                    Text(serviceType, style = MaterialTheme.typography.bodySmall, color = ServicesBrand.Muted)
                 }
-TagBadge(text = state.booking?.status?.label ?: "In Progress", foreground = kAccentTeal)
+TagBadge(text = state.booking?.status?.label ?: "In Progress", foreground = ServicesBrand.Primary)
             }
 
             Spacer(Modifier.height(kSpaceLG))
 
+            Text("Testing only: progress is recorded locally; no real provider is dispatched.", style = MaterialTheme.typography.bodySmall, color = ServicesBrand.Muted)
             Text("Job Status", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(kSpaceSM))
 
@@ -126,7 +127,7 @@ TagBadge(text = state.booking?.status?.label ?: "In Progress", foreground = kAcc
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(
-                            if (isCurrent) kAccentTeal.copy(alpha = 0.1f) else Color.Transparent,
+                            if (isCurrent) ServicesBrand.Primary.copy(alpha = 0.1f) else Color.Transparent,
                             kRadiusSM,
                         )
                         .padding(kSpaceSM),
@@ -136,7 +137,7 @@ TagBadge(text = state.booking?.status?.label ?: "In Progress", foreground = kAcc
                         modifier = Modifier
                             .size(36.dp)
                             .background(
-                                if (isActive) kAccentTeal else kIconGrey,
+                                if (isActive) ServicesBrand.Primary else kIconGrey,
                                 CircleShape,
                             ),
                         contentAlignment = Alignment.Center,
@@ -144,7 +145,7 @@ TagBadge(text = state.booking?.status?.label ?: "In Progress", foreground = kAcc
                         Icon(
                             imageVector = stepIcon,
                             contentDescription = null,
-                            tint = if (isActive) Color.White else kTextSecondary,
+                            tint = if (isActive) Color.White else ServicesBrand.Muted,
                             modifier = Modifier.size(16.dp),
                         )
                     }
@@ -153,7 +154,7 @@ TagBadge(text = state.booking?.status?.label ?: "In Progress", foreground = kAcc
                         label,
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isActive) MaterialTheme.colorScheme.onSurface else kTextSecondary,
+                        color = if (isActive) MaterialTheme.colorScheme.onSurface else ServicesBrand.Muted,
                     )
                 }
                 if (index < statusSteps.lastIndex) {
@@ -162,7 +163,7 @@ TagBadge(text = state.booking?.status?.label ?: "In Progress", foreground = kAcc
                             .padding(start = kSpaceMD)
                             .width(2.dp)
                             .height(16.dp)
-                            .background(if (isActive) kAccentTeal else kIconGrey),
+                            .background(if (isActive) ServicesBrand.Primary else kIconGrey),
                     )
                 }
             }
@@ -172,16 +173,16 @@ TagBadge(text = state.booking?.status?.label ?: "In Progress", foreground = kAcc
             LinearProgressIndicator(
                 progress = { (activeIndex + 1).toFloat() / statusSteps.size },
                 modifier = Modifier.fillMaxWidth().height(8.dp),
-                color = kAccentTeal,
+                color = ServicesBrand.Ink,
                 trackColor = kIconGrey,
             )
 
             Spacer(Modifier.height(kSpaceLG))
 
             CTAButton(
-                text = "Mark as Completed",
+                text = "Simulate completion",
                 onClick = { viewModel.markCompleted(onComplete) },
-                enabled = !state.isMarkingCompleted,
+                enabled = state.booking != null && !state.isMarkingCompleted && state.booking?.isPaid != true,
             )
             Spacer(Modifier.height(kSpaceMD))
         }

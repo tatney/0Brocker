@@ -1,0 +1,10 @@
+{
+  "sentAt": "2026-12-15T14:36:53.726Z",
+  "provider": "Brevo",
+  "tlsVerified": true,
+  "smtpAccepted": true,
+  "recipient": "user-authorized verified sender inbox",
+  "subject": "Hive new sender delivery test",
+  "inboxReceiptConfirmed": false,
+  "verificationFlowTested": false
+}

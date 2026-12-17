@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services.payment2
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -37,8 +39,6 @@ import com.homeapp.core.icons.IconCreditCard
 import com.homeapp.core.icons.IconQrScan
 import com.homeapp.core.icons.IconWallet
 import com.homeapp.core.widgets.AppIconTile
-import com.homeapp.core.theme.kPrimaryRed
-import com.homeapp.core.theme.kPrimaryRedLight
 import com.homeapp.core.theme.kRadiusMD
 import com.homeapp.core.theme.kRadiusXL
 import com.homeapp.core.theme.kSpaceLG
@@ -46,9 +46,6 @@ import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTextSecondary
-import com.homeapp.core.theme.kTileGrey
-import com.homeapp.core.theme.kWalletNavy
 import com.homeapp.core.widgets.CTAButton
 import com.homeapp.data.model.formatUgx
 
@@ -70,7 +67,7 @@ private data class PaymentMethod(
 fun ServicePaymentScreen(
     onBack: () -> Unit,
     onPay: () -> Unit,
-    viewModel: ServicePaymentViewModel = viewModel(),
+    viewModel: ServicePaymentViewModel = viewModel(key=com.homeapp.features.payments.security.paymentViewModelKey("ServicePayment")),
 ) {
     val state by viewModel.uiState.collectAsState()
     val booking by viewModel.booking.collectAsState()
@@ -96,7 +93,7 @@ fun ServicePaymentScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(kWalletNavy, kRadiusXL)
+                    .background(ServicesBrand.Primary, kRadiusXL)
                     .padding(kSpaceLG),
                 contentAlignment = Alignment.Center,
             ) {
@@ -131,26 +128,26 @@ fun ServicePaymentScreen(
                         .fillMaxWidth()
                         .padding(vertical = kSpaceXS)
                         .clip(kRadiusMD)
-                        .background(if (selected) kPrimaryRedLight else kSurface)
+                        .background(if (selected) ServicesBrand.Soft else kSurface)
                         .clickable { viewModel.selectMethod(name) }
                         .padding(kSpaceMD),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     AppIconTile(
                         icon = method.icon,
-                        tint = if (selected) kPrimaryRed else kTextSecondary,
-                        container = if (selected) kPrimaryRedLight else kTileGrey,
+                        tint = if (selected) ServicesBrand.Primary else ServicesBrand.Muted,
+                        container = if (selected) ServicesBrand.Soft else ServicesBrand.Input,
                         size = 44.dp,
                         shape = CircleShape,
                     )
                     Spacer(Modifier.width(kSpaceMD))
                     Column(Modifier.weight(1f)) {
                         Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                        Text(method.subtitle, style = MaterialTheme.typography.labelSmall, color = kTextSecondary)
+                        Text(method.subtitle, style = MaterialTheme.typography.labelSmall, color = ServicesBrand.Muted)
                     }
                     if (selected) {
                         Box(
-                            modifier = Modifier.size(22.dp).background(kPrimaryRed, CircleShape),
+                            modifier = Modifier.size(22.dp).background(ServicesBrand.Primary, CircleShape),
                             contentAlignment = Alignment.Center,
                         ) { Text("✓", color = kSurface, fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     }
@@ -159,10 +156,12 @@ fun ServicePaymentScreen(
 
             Spacer(Modifier.weight(1f))
 
+            Text("Sandbox payment: no money is transferred, no card or mobile-money account is charged.", style = MaterialTheme.typography.bodySmall, color = ServicesBrand.Muted)
+            state.error?.let {Text(it,color=ServicesBrand.Ink)}
             CTAButton(
-                text = "Pay ${formatUgx(totalCost.toDouble())}",
+                text = "Simulate payment",
                 onClick = { viewModel.pay(onPay) },
-                enabled = state.selectedMethod.isNotBlank() && !state.isBusy,
+                enabled = !com.homeapp.data.cloud.CloudRuntime.enabled && state.selectedMethod.isNotBlank() && !state.isBusy,
             )
             Spacer(Modifier.height(kSpaceMD))
         }

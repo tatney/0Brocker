@@ -1,3 +1,4 @@
+import { VerifyAction } from '../components/VerifyAction.jsx';
 import { useMemo, useState } from 'react';
 import { Download, Filter } from 'lucide-react';
 import { filterRows, useResource } from '../data/useResource.js';
@@ -19,7 +20,7 @@ const LISTING_TYPES = ['ALL', 'RENT', 'BUY', 'PG', 'PLOT'];
 const ASSET_TYPES = ['ALL', 'HOUSE', 'LAND', 'CAR'];
 
 export function Properties() {
-  const { rows, source, error, loading } = useResource('properties');
+  const { rows, setRows, source, error, loading } = useResource('properties');
   const [query, setQuery] = useState('');
   const [listingType, setListingType] = useState('ALL');
   const [assetType, setAssetType] = useState('ALL');
@@ -35,18 +36,18 @@ export function Properties() {
   );
 
   const columns = [
-    { key: 'title', header: 'Listing', render: (row) => <span className="cell-strong">{row.emoji} {row.title}</span> },
+    { key: 'title', header: 'Listing', render: (row) => <span className="cell-strong"><img className="table-service-icon" src={row.asset_type==='CAR'?'/icons/car-wash.svg':'/icons/estate.svg'} alt=""/> {row.title}</span> },
     { key: 'location', header: 'Location', render: (row) => <span className="muted">{row.location}, {row.city}</span> },
     { key: 'listing_type', header: 'Type', render: (row) => <StatusPill status={row.listing_type} /> },
     { key: 'asset', header: 'Asset', render: (row) => <span className="muted">{row.asset_type?.toLowerCase()}</span> },
     { key: 'price', header: 'Price', align: 'right', render: (row) => `${formatUgx(row.price_ugx)} ${row.price_label ?? ''}`.trim() },
     { key: 'rating', header: 'Rating', align: 'right', render: (row) => <Rating value={row.rating} /> },
-    { key: 'verified', header: 'Verified', align: 'right', render: (row) => (row.is_verified ? <span className="tick">Yes</span> : <span className="muted">No</span>) },
+    { key: 'moderation', header: 'Verification', align: 'right', render: (row) => <VerifyAction name="properties" row={row} onSaved={saved=>setRows(current=>current.map(r=>r.id===saved.id?saved:r))}/> },
   ];
 
   const exportCsv = () =>
     downloadCsv(
-      '0brocker-properties.csv',
+      'hive-properties.csv',
       toCsv(visible, [
         { label: 'ID', value: (r) => r.id },
         { label: 'Title', value: (r) => r.title },

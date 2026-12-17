@@ -2,6 +2,35 @@
 -- All money is stored as integer paise (paise = integer rupees * 100, fraction in paise)
 -- to avoid floating point drift. Timestamps are integer epoch seconds.
 
+CREATE TABLE verification_applications (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    subject TEXT NOT NULL,
+    jurisdiction TEXT NOT NULL,
+    credential_number TEXT NOT NULL DEFAULT '',
+    issuer TEXT NOT NULL DEFAULT '',
+    expires_on TEXT NOT NULL DEFAULT '',
+    unit_number TEXT NOT NULL DEFAULT '',
+    relationship TEXT NOT NULL DEFAULT 'individual_owner',
+    payload TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'PENDING',
+    extraction_summary TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL
+);
+
+CREATE UNIQUE INDEX verification_unique_property ON verification_applications(jurisdiction, subject, unit_number) WHERE kind = 'property' AND status NOT IN ('REJECTED', 'DUPLICATE_PENDING');
+
+verificationByUser:
+SELECT * FROM verification_applications WHERE user_id = ? ORDER BY id DESC;
+
+insertVerification:
+INSERT INTO verification_applications(user_id,kind,subject,jurisdiction,credential_number,issuer,expires_on,unit_number,relationship,payload,created_at)
+VALUES (?,?,?,?,?,?,?,?,?,?,?);
+
+saveVerificationExtraction:
+UPDATE verification_applications SET extraction_summary = ? WHERE id = ? AND user_id = ?;
+
 CREATE TABLE users (
     id INTEGER PRIMARY KEY,
     full_name TEXT NOT NULL,
@@ -25,7 +54,9 @@ CREATE TABLE properties (
     rating REAL NOT NULL,
     is_verified INTEGER NOT NULL DEFAULT 1,
     bedrooms TEXT NOT NULL DEFAULT '—',
-    emoji TEXT NOT NULL DEFAULT '🏠'
+    emoji TEXT NOT NULL DEFAULT '🏠',
+    virtual_tour_url TEXT,
+    tour_media TEXT NOT NULL DEFAULT '[]'
 );
 
 CREATE TABLE service_professionals (
@@ -66,6 +97,13 @@ CREATE TABLE wallet_transactions (
     amount_paise INTEGER NOT NULL,          -- signed: + credit, - debit
     is_credit INTEGER NOT NULL,
     created_at_epoch INTEGER NOT NULL
+);
+
+CREATE TABLE preview_deposits (
+    transaction_id INTEGER NOT NULL PRIMARY KEY,
+    account_id INTEGER NOT NULL,
+    line_key TEXT NOT NULL,
+    remaining_paise INTEGER NOT NULL CHECK (remaining_paise >= 0)
 );
 
 -- ===== users =====
@@ -195,8 +233,28 @@ INSERT INTO service_bookings(id, user_id, professional_id, service_name, status,
 VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- ===== wallet =====
+insertPreviewDeposit:
+INSERT INTO preview_deposits(transaction_id, account_id, line_key, remaining_paise) VALUES (?, ?, ?, ?);
+
+unspentPreviewDeposits:
+SELECT * FROM preview_deposits
+WHERE account_id = ? AND remaining_paise > 0
+ORDER BY transaction_id;
+
+activePreviewDeposits:
+SELECT * FROM preview_deposits
+WHERE account_id = (SELECT id FROM wallet_accounts WHERE user_id =
+    (SELECT user_id FROM auth_sessions WHERE is_onboarded = 1 LIMIT 1) LIMIT 1)
+AND remaining_paise > 0 ORDER BY transaction_id;
+
+setPreviewDepositRemaining:
+UPDATE preview_deposits SET remaining_paise = ? WHERE transaction_id = ?;
+
+removeUserPreviewDeposits:
+DELETE FROM preview_deposits WHERE account_id IN (SELECT id FROM wallet_accounts WHERE user_id = ?);
+
 selectPrimaryAccount:
-SELECT * FROM wallet_accounts LIMIT 1;
+SELECT * FROM wallet_accounts WHERE user_id=(SELECT user_id FROM auth_sessions WHERE is_onboarded=1 LIMIT 1) LIMIT 1;
 
 insertAccount:
 INSERT INTO wallet_accounts(id, user_id, balance_paise, currency, card_last4, card_type, card_name)
@@ -206,10 +264,10 @@ updateAccountBalance:
 UPDATE wallet_accounts SET balance_paise = ? WHERE id = ?;
 
 selectAllTransactions:
-SELECT * FROM wallet_transactions ORDER BY created_at_epoch DESC;
+SELECT * FROM wallet_transactions WHERE account_id IN (SELECT id FROM wallet_accounts WHERE user_id=(SELECT user_id FROM auth_sessions WHERE is_onboarded=1 LIMIT 1)) ORDER BY created_at_epoch DESC;
 
 recentTransactions:
-SELECT * FROM wallet_transactions ORDER BY created_at_epoch DESC LIMIT :limit;
+SELECT * FROM wallet_transactions WHERE account_id IN (SELECT id FROM wallet_accounts WHERE user_id=(SELECT user_id FROM auth_sessions WHERE is_onboarded=1 LIMIT 1)) ORDER BY created_at_epoch DESC LIMIT :limit;
 
 transactionCount:
 SELECT COUNT(*) FROM wallet_transactions;
@@ -220,6 +278,8 @@ VALUES (?, ?, ?, ?, ?, ?, ?);
 
 -- ===== chat =====
 CREATE TABLE IF NOT EXISTS conversations (
+    local_user_id INTEGER NOT NULL DEFAULT 0,
+    local_owner_id INTEGER NOT NULL DEFAULT 0,
     id INTEGER PRIMARY KEY,
     name TEXT NOT NULL,
     avatar_emoji TEXT NOT NULL,
@@ -268,6 +328,9 @@ SELECT COALESCE(MAX(id), 0) FROM messages;
 unreadTotal:
 SELECT COALESCE(SUM(unread_count), 0) FROM conversations;
 
+markConversationRead:
+UPDATE conversations SET unread_count = 0 WHERE id = ?;
+
 -- ===== service providers (marketplace) =====
 CREATE TABLE IF NOT EXISTS service_providers (
     id INTEGER PRIMARY KEY,
@@ -302,6 +365,8 @@ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 -- ===== bookings (marketplace) =====
 CREATE TABLE IF NOT EXISTS marketplace_bookings (
+    work_type TEXT NOT NULL DEFAULT 'General',
+    request_key TEXT NOT NULL DEFAULT '',
     id INTEGER PRIMARY KEY,
     customer_id INTEGER NOT NULL,
     provider_id INTEGER NOT NULL,
@@ -386,12 +451,279 @@ CREATE TABLE IF NOT EXISTS reviews (
     value_rating INTEGER NOT NULL DEFAULT 5,
     overall INTEGER NOT NULL DEFAULT 5,
     comment TEXT NOT NULL DEFAULT '',
-    created_at_epoch INTEGER NOT NULL DEFAULT 0
+    created_at_epoch INTEGER NOT NULL DEFAULT 0,
+    is_confirmed_booking INTEGER NOT NULL DEFAULT 0
 );
+CREATE UNIQUE INDEX confirmed_review_per_booking ON reviews(booking_id) WHERE is_confirmed_booking = 1;
 
 selectReviewsByProvider:
 SELECT * FROM reviews WHERE provider_id = ? ORDER BY created_at_epoch DESC;
 
 insertReview:
-INSERT INTO reviews(id, booking_id, provider_id, customer_id, quality, professionalism, timeliness, communication, value_rating, overall, comment, created_at_epoch)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO reviews(id, booking_id, provider_id, customer_id, quality, professionalism, timeliness, communication, value_rating, overall, comment, created_at_epoch, is_confirmed_booking)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1);
+CREATE TABLE property_owners (
+    property_id INTEGER NOT NULL PRIMARY KEY REFERENCES properties(id),
+    owner_id INTEGER NOT NULL,
+    owner_name TEXT NOT NULL,
+    owner_declared INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE resident_notes (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    detail TEXT NOT NULL,
+    done INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE saved_searches (
+    id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    query TEXT NOT NULL,
+    listing_type TEXT,
+    asset_type TEXT,
+    category TEXT,
+    max_price INTEGER,
+    verified_only INTEGER NOT NULL DEFAULT 0,
+    sort TEXT NOT NULL
+);
+
+propertyMaxId:
+SELECT COALESCE(MAX(id), 0) FROM properties;
+userMaxId:
+SELECT COALESCE(MAX(id), 0) FROM users;
+insertPropertyOwner:
+INSERT OR REPLACE INTO property_owners VALUES (?, ?, ?, ?);
+selectPropertyOwner:
+SELECT * FROM property_owners WHERE property_id = ?;
+selectBookingPayment:
+UPDATE marketplace_bookings SET payment_method = ? WHERE id = ?;
+selectResidentNotes:
+SELECT * FROM resident_notes WHERE user_id = ? ORDER BY done, id DESC;
+insertResidentNote:
+INSERT INTO resident_notes(user_id, kind, title, detail) VALUES (?, ?, ?, ?);
+completeResidentNote:
+UPDATE resident_notes SET done = ? WHERE id = ? AND user_id = ?;
+selectSavedSearches:
+SELECT * FROM saved_searches WHERE user_id = ? ORDER BY id DESC;
+insertSavedSearch:
+INSERT INTO saved_searches(user_id, query, listing_type, asset_type, category, max_price, verified_only, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+deleteSavedSearch:
+DELETE FROM saved_searches WHERE id = ? AND user_id = ?;
+
+CREATE TABLE workspace_preferences (
+ user_id INTEGER NOT NULL PRIMARY KEY, role TEXT NOT NULL DEFAULT 'CUSTOMER', available INTEGER NOT NULL DEFAULT 0, owner_contact_consent INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE business_records (
+ id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, kind TEXT NOT NULL, title TEXT NOT NULL, detail TEXT NOT NULL DEFAULT '', amount_ugx INTEGER NOT NULL DEFAULT 0, done INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL
+);
+CREATE TABLE management_enquiries (
+ id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, property_identifier TEXT NOT NULL, unit_number TEXT NOT NULL, scope TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'LOCAL_PENDING', created_at INTEGER NOT NULL
+);
+CREATE TABLE plan_interest (
+ user_id INTEGER NOT NULL, plan TEXT NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY(user_id,plan)
+);
+CREATE TABLE marketplace_training_sessions (
+ user_id INTEGER NOT NULL PRIMARY KEY, payload TEXT NOT NULL
+);
+CREATE TABLE booking_customer_feedback (
+ booking_id INTEGER NOT NULL PRIMARY KEY REFERENCES marketplace_bookings(id), user_id INTEGER NOT NULL, response TEXT NOT NULL, reason TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, arrival_epoch INTEGER NOT NULL DEFAULT 0, completion_epoch INTEGER NOT NULL DEFAULT 0
+);
+
+workspaceByUser:
+SELECT * FROM workspace_preferences WHERE user_id = ?;
+saveWorkspace:
+INSERT OR REPLACE INTO workspace_preferences VALUES (?,?,?,?);
+businessRecordsByUser:
+SELECT * FROM business_records WHERE user_id = ? ORDER BY done,id DESC;
+insertBusinessRecord:
+INSERT INTO business_records(user_id,kind,title,detail,amount_ugx,created_at) VALUES (?,?,?,?,?,?);
+completeBusinessRecord:
+UPDATE business_records SET done = ? WHERE id = ? AND user_id = ?;
+managementEnquiriesByUser:
+SELECT * FROM management_enquiries WHERE user_id = ? ORDER BY id DESC;
+insertManagementEnquiry:
+INSERT INTO management_enquiries(user_id,property_identifier,unit_number,scope,note,created_at) VALUES (?,?,?,?,?,?);
+planInterestByUser:
+SELECT * FROM plan_interest WHERE user_id = ?;
+insertPlanInterest:
+INSERT OR IGNORE INTO plan_interest VALUES (?,?,?);
+trainingByUser:
+SELECT * FROM marketplace_training_sessions WHERE user_id = ?;
+saveTraining:
+INSERT OR REPLACE INTO marketplace_training_sessions VALUES (?,?);
+customerFeedbackByBooking:
+SELECT * FROM booking_customer_feedback WHERE booking_id = ?;
+saveCustomerFeedback:
+INSERT OR REPLACE INTO booking_customer_feedback VALUES (?,?,?,?,?,?,?);
+reviewByBooking:
+SELECT * FROM reviews WHERE booking_id = ? AND is_confirmed_booking = 1;
+quoteById:
+SELECT * FROM quotes WHERE id = ?;
+reviewEligibleBooking:
+SELECT b.* FROM marketplace_bookings b JOIN booking_customer_feedback f ON f.booking_id = b.id
+WHERE b.id = ? AND b.customer_id = ? AND f.user_id = b.customer_id AND f.completion_epoch > 0;
+
+workspaceUserExists:
+SELECT COUNT(*) FROM users WHERE id = ?;
+
+CREATE TABLE booking_feedback_events (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, booking_id INTEGER NOT NULL, user_id INTEGER NOT NULL, response TEXT NOT NULL, reason TEXT NOT NULL, created_at INTEGER NOT NULL);
+insertBookingFeedbackEvent:
+INSERT INTO booking_feedback_events(booking_id,user_id,response,reason,created_at) VALUES (?,?,?,?,?);
+bookingFeedbackEvents:
+SELECT * FROM booking_feedback_events WHERE booking_id=? AND user_id=? ORDER BY id;
+CREATE TABLE service_suggestions (id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,user_id INTEGER NOT NULL,name TEXT NOT NULL,description TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'LOCAL_PENDING',created_at INTEGER NOT NULL);
+insertServiceSuggestion:
+INSERT INTO service_suggestions(user_id,name,description,created_at) VALUES (?,?,?,?);
+serviceSuggestionsByUser:
+SELECT * FROM service_suggestions WHERE user_id=? ORDER BY id DESC;
+walletById:
+SELECT * FROM wallet_accounts WHERE id=?;
+nextWalletTransactionId:
+SELECT COALESCE(MAX(id),0)+1 FROM wallet_transactions;
+
+CREATE TABLE booking_photo_files (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ booking_id INTEGER NOT NULL,
+ path TEXT NOT NULL
+);
+bookingPhotoFiles:
+SELECT path FROM booking_photo_files WHERE booking_id = ?;
+insertBookingPhotoFile:
+INSERT INTO booking_photo_files(booking_id,path) VALUES (?,?);
+setConversationLocalUser:
+UPDATE conversations SET local_user_id = ?, local_owner_id = ? WHERE id = ?;
+
+CREATE UNIQUE INDEX local_request_key ON marketplace_bookings(request_key) WHERE request_key <> '';
+bookingByRequestKey:
+SELECT id FROM marketplace_bookings WHERE request_key = ? AND customer_id = ?;
+setBookingRequestDetails:
+UPDATE marketplace_bookings SET work_type = ?, request_key = ? WHERE id = ?;
+nextQuoteId:
+SELECT COALESCE(MAX(id),0)+1 FROM quotes;
+markSamplePropertyPublished:
+UPDATE verification_applications SET status = 'TEST_PUBLISHED' WHERE id = ? AND user_id = ?;
+
+
+updatePropertyVirtualTour:
+UPDATE properties SET virtual_tour_url = ? WHERE id = ?;
+
+updatePropertyTourMedia:
+UPDATE properties SET tour_media = ? WHERE id = ?;
+
+CREATE TABLE property_tour_local_assets (
+ id TEXT NOT NULL PRIMARY KEY,
+ data_url TEXT NOT NULL
+);
+
+insertLocalTourAsset:
+INSERT INTO property_tour_local_assets(id,data_url) VALUES (?,?);
+
+selectLocalTourAsset:
+SELECT data_url FROM property_tour_local_assets WHERE id = ?;
+
+CREATE TABLE arrival_routes (id TEXT NOT NULL PRIMARY KEY, owner_id INTEGER NOT NULL, payload TEXT NOT NULL);
+CREATE TABLE arrival_invitations (code TEXT NOT NULL PRIMARY KEY, route_id TEXT NOT NULL REFERENCES arrival_routes(id) ON DELETE CASCADE, owner_id INTEGER NOT NULL, expires_at INTEGER NOT NULL, revoked INTEGER NOT NULL DEFAULT 0);
+
+arrivalRoutesByOwner:
+SELECT * FROM arrival_routes WHERE owner_id = ? ORDER BY rowid DESC;
+arrivalRouteById:
+SELECT * FROM arrival_routes WHERE id = ?;
+saveArrivalRoute:
+INSERT OR IGNORE INTO arrival_routes(id,owner_id,payload) VALUES (?,?,?);
+updateArrivalRoute:
+UPDATE arrival_routes SET payload = ? WHERE id = ? AND owner_id = ?;
+deleteArrivalRoute:
+DELETE FROM arrival_routes WHERE id = ? AND owner_id = ?;
+insertArrivalInvitation:
+INSERT INTO arrival_invitations(code,route_id,owner_id,expires_at) VALUES (?,?,?,?);
+revokeArrivalInvitations:
+UPDATE arrival_invitations SET revoked=1 WHERE route_id = ? AND owner_id = ?;
+arrivalInvitationByCode:
+SELECT r.payload FROM arrival_invitations i JOIN arrival_routes r ON r.id=i.route_id WHERE i.code=? AND i.revoked=0 AND i.expires_at>?;
+
+
+CREATE TABLE app_settings (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE account_profile_details (user_id INTEGER NOT NULL PRIMARY KEY, photo_path TEXT NOT NULL DEFAULT '', nin_last4 TEXT NOT NULL DEFAULT '', identity_status TEXT NOT NULL DEFAULT 'NOT_SUBMITTED');
+CREATE TABLE deleted_preview_accounts (email TEXT NOT NULL PRIMARY KEY);
+
+settingByKey:
+SELECT value FROM app_settings WHERE key = ?;
+saveSetting:
+INSERT OR REPLACE INTO app_settings(key,value) VALUES (?,?);
+profileDetails:
+SELECT * FROM account_profile_details WHERE user_id = ?;
+saveProfileDetails:
+INSERT OR REPLACE INTO account_profile_details(user_id,photo_path,nin_last4,identity_status) VALUES (?,?,?,?);
+updateUserContact:
+UPDATE users SET full_name = ?, phone = ? WHERE id = ?;
+markDeletedPreviewAccount:
+INSERT OR IGNORE INTO deleted_preview_accounts(email) VALUES (?);
+isDeletedPreviewAccount:
+SELECT count(*) FROM deleted_preview_accounts WHERE email = ?;
+removeProfileDetails:
+DELETE FROM account_profile_details WHERE user_id = ?;
+removeUserRecord:
+DELETE FROM users WHERE id = ?;
+removeUserSessions:
+DELETE FROM auth_sessions WHERE user_id = ?;
+removeUserNotes:
+DELETE FROM resident_notes WHERE user_id = ?;
+removeUserSearches:
+DELETE FROM saved_searches WHERE user_id = ?;
+removeUserWorkspace:
+DELETE FROM workspace_preferences WHERE user_id = ?;
+removeUserBusiness:
+DELETE FROM business_records WHERE user_id = ?;
+removeUserManagement:
+DELETE FROM management_enquiries WHERE user_id = ?;
+removeUserPlanInterest:
+DELETE FROM plan_interest WHERE user_id = ?;
+removeUserTraining:
+DELETE FROM marketplace_training_sessions WHERE user_id = ?;
+removeUserVerifications:
+DELETE FROM verification_applications WHERE user_id = ?;
+removeUserSuggestions:
+DELETE FROM service_suggestions WHERE user_id = ?;
+removeUserWalletTransactions:
+DELETE FROM wallet_transactions WHERE account_id IN (SELECT id FROM wallet_accounts WHERE user_id = ?);
+removeUserWallets:
+DELETE FROM wallet_accounts WHERE user_id = ?;
+removeUserServiceBookings:
+DELETE FROM service_bookings WHERE user_id = ?;
+removeUserFeedback:
+DELETE FROM booking_customer_feedback WHERE user_id = ?;
+removeUserFeedbackEvents:
+DELETE FROM booking_feedback_events WHERE user_id = ?;
+removeUserReviews:
+DELETE FROM reviews WHERE customer_id = ?;
+removeUserBookingPhotos:
+DELETE FROM booking_photo_files WHERE booking_id IN (SELECT id FROM marketplace_bookings WHERE customer_id = ?);
+removeUserQuotes:
+DELETE FROM quotes WHERE booking_id IN (SELECT id FROM marketplace_bookings WHERE customer_id = ?);
+removeUserBookings:
+DELETE FROM marketplace_bookings WHERE customer_id = ?;
+removeUserMessages:
+DELETE FROM messages WHERE conversation_id IN (SELECT id FROM conversations WHERE local_user_id = ? OR local_owner_id = ?);
+removeUserConversations:
+DELETE FROM conversations WHERE local_user_id = ? OR local_owner_id = ?;
+removeUserInvitations:
+DELETE FROM arrival_invitations WHERE owner_id = ?;
+removeUserRoutes:
+DELETE FROM arrival_routes WHERE owner_id = ?;
+removeUserPropertyOwners:
+DELETE FROM property_owners WHERE owner_id = ?;
+
+ownedPropertyIds:
+SELECT property_id FROM property_owners WHERE owner_id = ?;
+bookingPhotosByUser:
+SELECT f.path FROM booking_photo_files f JOIN marketplace_bookings b ON b.id=f.booking_id WHERE b.customer_id=?;
+removeOwnedProperty:
+DELETE FROM properties WHERE id = ?;
+remainingTourReferences:
+SELECT (SELECT count(*) FROM properties WHERE tour_media LIKE '%' || :asset || '%') + (SELECT count(*) FROM verification_applications WHERE payload LIKE '%' || :asset || '%');
+removeLocalTourAsset:
+DELETE FROM property_tour_local_assets WHERE id = ?;
+
+removePersonalDetails:
+DELETE FROM app_settings WHERE key = ?;

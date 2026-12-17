@@ -13,13 +13,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import com.homeapp.data.cloud.*
 
 data class MapUiState(
     val searchQuery: String = "",
     val selectedCategory: ServiceCategory = ServiceCategory.ALL,
     val selectedProvider: ServiceProvider? = null,
     val isMapView: Boolean = true,
-    val sortBy: SortOption = SortOption.RECOMMENDED,
+    val sortBy: SortOption = SortOption.NEAREST,
+    val availableOnly: Boolean = true,
 )
 
 enum class SortOption(val label: String) {
@@ -27,54 +34,54 @@ enum class SortOption(val label: String) {
     NEAREST("Nearest"),
     HIGHEST_RATED("Highest Rated"),
     LOWEST_PRICE("Lowest Price"),
-    FASTEST("Fastest Arrival"),
+    FASTEST("Estimated travel"),
 }
 
 class MapViewModel : ViewModel() {
+    internal val viewport=DiscoveryViewport()
 
-    // User's assumed reference location (Kampala city centre)
-    private val userLat = 0.3476
-    private val userLng = 32.5825
-
-    /**
-     * The user's own position, so the map can show it and frame the results
-     * around it. Previously the map canvas accepted a `userLocation` that
-     * nothing ever supplied, so the location dot was unreachable.
-     */
-    val userLocation: GeoPoint = GeoPoint(userLat, userLng)
+    val userLocation = UserLocation.point
 
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+    private val pager=DiscoveryPager<ServiceProvider>(viewModelScope){it.id}
+    val paging=pager.state
+    fun loadMore()=pager.loadMore()
+    fun refresh()=pager.refresh()
+    init {
+        if(CloudRuntime.enabled)viewModelScope.launch {
+            combine(_uiState.map{Triple(it.searchQuery,it.selectedCategory,it.sortBy)}.distinctUntilChanged(),userLocation,
+                com.homeapp.features.coverage.CoverageSelection.choice,SupabaseGateway.identity) {search,location,choice,identity ->
+                Pair(Triple(search,location,choice),identity)
+            }.collectLatest { (request,_) ->
+                val (search,location,choice)=request
+                val point=location.takeIf{choice.useDevice}
+                pager.reset {cursor ->
+                    if(cursor==null)delay(350)
+                    discoveryPage("provider",search.first,json("area" to choice.area?.id,
+                        "category" to search.second.name.takeUnless{it=="ALL"},"sort" to search.third.name,"lat" to point?.lat,"lng" to point?.lng),cursor,::provider)
+                }
+            }
+        }
+    }
 
     val providers: StateFlow<List<ServiceProvider>> =
         combine(
-            AppContainer.marketplaceRepository.observeAllProviders(),
+            if(CloudRuntime.enabled)paging.map{it.items} else AppContainer.marketplaceRepository.observeAllProviders(),
             _uiState,
-        ) { allProviders, state ->
-            val enriched = allProviders.map { it.withDistanceFrom(userLat, userLng) }
-            val filtered = enriched.filter { provider ->
-                // Alias-based, not label equality: the database writes
-                // "Interior Design" / "Appliance Repair" where the enum says
-                // "Interior" / "Appliance", so an equality check silently
-                // returned zero providers for those categories.
-                val matchesCategory = state.selectedCategory.matches(provider.category)
-                val matchesSearch = state.searchQuery.isBlank() ||
-                    provider.name.contains(state.searchQuery, ignoreCase = true) ||
-                    provider.category.contains(state.searchQuery, ignoreCase = true) ||
-                    provider.headline.contains(state.searchQuery, ignoreCase = true)
-                matchesCategory && matchesSearch
-            }
-            when (state.sortBy) {
-                SortOption.NEAREST -> filtered.sortedBy { it.distanceKm }
-                SortOption.HIGHEST_RATED -> filtered.sortedByDescending { it.rating }
-                SortOption.LOWEST_PRICE -> filtered.sortedBy { it.priceFrom }
-                SortOption.FASTEST -> filtered.sortedBy { it.etaMinutes }
-                SortOption.RECOMMENDED -> filtered.sortedByDescending { it.rating * it.jobsCompleted }
-            }
+            userLocation,
+            AppContainer.authRepository.observeSession(),
+            androidx.compose.runtime.snapshotFlow { ServiceSearchCatalogue.services },
+        ) { allProviders, state, location, auth, _ ->
+            // Hosted pages are server-qualified search snapshots. Detail and booking requests
+            // revalidate eligibility; expiring a snapshot must not silently remove earlier pages.
+            if(CloudRuntime.enabled)allProviders else nearbyMatches(allProviders,location,
+                state.selectedCategory,state.searchQuery,
+                state.sortBy,com.homeapp.core.time.currentTimeEpochSeconds(),publicCatalogue=auth !is com.homeapp.data.model.AuthState.SignedIn)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun onSearchQueryChange(query: String) {
-        _uiState.update { it.copy(searchQuery = query.take(50)) }
+        _uiState.update { it.copy(searchQuery = query.take(50),selectedCategory=if(query!=it.searchQuery) ServiceCategory.ALL else it.selectedCategory) }
     }
 
     fun onCategorySelect(category: ServiceCategory) {
@@ -85,6 +92,8 @@ class MapViewModel : ViewModel() {
         _uiState.update { it.copy(selectedProvider = provider) }
     }
 
+    fun onAvailableChange(value: Boolean) { _uiState.update { it.copy(availableOnly = value) } }
+
     fun onSortChange(sort: SortOption) {
         _uiState.update { it.copy(sortBy = sort) }
     }
@@ -92,10 +101,4 @@ class MapViewModel : ViewModel() {
     fun toggleView() {
         _uiState.update { it.copy(isMapView = !it.isMapView) }
     }
-}
-
-private fun ServiceProvider.withDistanceFrom(userLat: Double, userLng: Double): ServiceProvider {
-    val distanceKm = haversineKm(GeoPoint(userLat, userLng), GeoPoint(this.lat, this.lng))
-    val etaMinutes = (distanceKm / 30.0 * 60.0).toInt().coerceAtLeast(5)
-    return copy(distanceKm = distanceKm, etaMinutes = etaMinutes)
 }

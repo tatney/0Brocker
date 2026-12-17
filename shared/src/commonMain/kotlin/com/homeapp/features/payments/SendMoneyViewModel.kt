@@ -29,6 +29,8 @@ data class SendMoneyUiState(
 class SendMoneyViewModel : ViewModel() {
 
     private val repo = AppContainer.walletRepository
+    val previewTransfers = repo.supportsPreviewTransfers
+    init { viewModelScope.launch { repo.ensurePreviewAccount() } }
 
     val account: StateFlow<WalletAccount?> =
         repo.observePrimaryAccount()
@@ -40,41 +42,38 @@ class SendMoneyViewModel : ViewModel() {
     fun onRecipientChange(value: String) = _ui.update { it.copy(recipient = value.take(40), error = null) }
 
     fun onAmountChange(rupeesText: String) {
-        val rupees = rupeesText.filter { it.isDigit() }.toLongOrNull() ?: 0L
-        _ui.update { it.copy(amountPaise = rupees * 100L, error = null) }
+        val amount = walletAmountMinorUnits(rupeesText)
+        _ui.update { it.copy(amountPaise = amount ?: 0L,
+            error = if (amount == null) "Enter a whole UGX amount up to 1,000,000,000." else null) }
     }
 
     fun send() {
         val state = _ui.value
+        if(state.isBusy || state.isDone) return
         if (state.recipient.isBlank()) {
-            _ui.update { it.copy(error = "Enter recipient phone or UPI") }
+            _ui.update { it.copy(error = "Enter the test recipient") }
             return
         }
         if (state.amountPaise <= 0) {
             _ui.update { it.copy(error = "Enter an amount") }
             return
         }
-        val current = account.value ?: return
+        if (!previewTransfers) {
+            _ui.update { it.copy(error = "Sending money is not available yet. No money was moved.") }
+            return
+        }
+        val current = account.value ?: run {
+            _ui.update { it.copy(error = "Wallet is unavailable. Go back and reopen Send money.") }
+            return
+        }
         if (state.amountPaise > current.balancePaise) {
             _ui.update { it.copy(error = "Insufficient balance") }
             return
         }
         _ui.update { it.copy(isBusy = true, error = null) }
         viewModelScope.launch {
-            val txId = repo.transactionsCount() + 1
-            val now = currentTimeEpochSeconds()
-            repo.insertTransaction(
-                WalletTransaction(
-                    id = txId,
-                    accountId = current.id,
-                    title = "Sent to ${state.recipient}",
-                    meta = "UPI · Payment",
-                    amountPaise = state.amountPaise,
-                    isCredit = false,
-                    createdAtEpoch = now,
-                ),
-            )
-            repo.updateBalance(current.id, current.balancePaise - state.amountPaise)
+            runCatching {repo.recordPreviewTransfer(current.id,state.amountPaise,false,"Sent to ${state.recipient}","Preview transfer")}
+              .onFailure {failure -> _ui.update{it.copy(isBusy=false,error=failure.message?:"Transfer failed")};return@launch}
             _ui.update { it.copy(isBusy = false, isDone = true) }
         }
     }

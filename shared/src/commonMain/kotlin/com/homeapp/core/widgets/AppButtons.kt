@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
@@ -56,13 +57,13 @@ private fun ButtonLabel(
     }
 }
 
-/** Primary call-to-action button: red, full-width, pill-shaped, 52dp tall. */
+/** Full-width Hive action with room for the user's text size. */
 @Composable
 fun CTAButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = kPrimaryRed,
+    backgroundColor: Color = MaterialTheme.colorScheme.primary,
     textColor: Color = Color.White,
     enabled: Boolean = true,
     height: Dp = 52.dp,
@@ -71,7 +72,7 @@ fun CTAButton(
 ) {
     Button(
         onClick = onClick,
-        modifier = modifier.fillMaxWidth().height(height),
+        modifier = modifier.fillMaxWidth().heightIn(min=height),
         shape = shape,
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(
@@ -92,8 +93,8 @@ fun OutlineButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = com.homeapp.core.theme.kRadiusLG,
-    borderColor: Color = kPrimaryRed,
-    textColor: Color = kPrimaryRed,
+    borderColor: Color = MaterialTheme.colorScheme.primary,
+    textColor: Color = MaterialTheme.colorScheme.primary,
     enabled: Boolean = true,
     height: Dp = 52.dp,
     icon: ImageVector? = null,

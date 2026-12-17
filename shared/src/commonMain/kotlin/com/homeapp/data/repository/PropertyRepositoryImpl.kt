@@ -22,17 +22,17 @@ internal class PropertyRepositoryImpl(
 
     override fun observeAll(): Flow<List<Property>> =
         queries.selectAllProperties().asFlow().mapToList(Dispatchers.Default).map { rows ->
-            rows.map { it.toDomain() }
+            rows.map { it.toDomain() }.filter { it.ownershipValidUntil > currentTimeEpochSeconds() }
         }
 
     override fun search(query: String): Flow<List<Property>> =
         queries.searchProperties(query).asFlow().mapToList(Dispatchers.Default).map { rows ->
-            rows.map { it.toDomain() }
+            rows.map { it.toDomain() }.filter { it.ownershipValidUntil > currentTimeEpochSeconds() }
         }
 
     override fun observeByType(type: String): Flow<List<Property>> =
         queries.propertiesByType(type).asFlow().mapToList(Dispatchers.Default).map { rows ->
-            rows.map { it.toDomain() }
+            rows.map { it.toDomain() }.filter { it.ownershipValidUntil > currentTimeEpochSeconds() }
         }
 
     override fun observeByFilters(listingType: String?, assetType: String?, category: String?): Flow<List<Property>> =
@@ -41,15 +41,15 @@ internal class PropertyRepositoryImpl(
             assetType = assetType,
             category = category,
         ).asFlow().mapToList(Dispatchers.Default).map { rows ->
-            rows.map { it.toDomain() }
+            rows.map { it.toDomain() }.filter { it.ownershipValidUntil > currentTimeEpochSeconds() }
         }
 
     override fun observeById(id: Long): Flow<Property?> =
-        queries.selectPropertyById(id).asFlow().mapToOneOrNull(Dispatchers.Default).map { it?.toDomain() }
+        queries.selectPropertyById(id).asFlow().mapToOneOrNull(Dispatchers.Default).map { it?.toDomain()?.takeIf { property -> property.ownershipValidUntil > currentTimeEpochSeconds() } }
 
     override fun observeFavoriteProperties(): Flow<List<Property>> =
         queries.favoriteProperties().asFlow().mapToList(Dispatchers.Default).map { rows ->
-            rows.map { it.toDomain() }
+            rows.map { it.toDomain() }.filter { it.ownershipValidUntil > currentTimeEpochSeconds() }
         }
 
     override fun isFavorite(id: Long): Flow<Boolean> =
@@ -69,7 +69,28 @@ internal class PropertyRepositoryImpl(
     override suspend fun propertyCount(): Long =
         queries.propertyCount().executeAsOne()
 
+    override suspend fun savePropertyTour(id: Long, url: String?, media: String) {
+        require(url==null || com.homeapp.features.property.validVirtualTourUrl(url)) { "Invalid tour link" }
+        com.homeapp.features.property.validateTourMediaList(com.homeapp.features.property.decodeTourMedia(media))
+        val user=(com.homeapp.data.AppContainer.authRepository.observeSession().first() as? com.homeapp.data.model.AuthState.SignedIn)?.user
+        require(user!=null && queries.selectPropertyOwner(id).executeAsOneOrNull()?.owner_id==user.id) { "Only the listing owner can change its tour" }
+        queries.transaction { queries.updatePropertyVirtualTour(url,id);queries.updatePropertyTourMedia(media,id) }
+    }
+    override suspend fun updateTourMedia(id: Long, media: String) {
+        com.homeapp.features.property.validateTourMediaList(com.homeapp.features.property.decodeTourMedia(media))
+        val user=(com.homeapp.data.AppContainer.authRepository.observeSession().first() as? com.homeapp.data.model.AuthState.SignedIn)?.user
+        require(user != null && queries.selectPropertyOwner(id).executeAsOneOrNull()?.owner_id==user.id) { "Only the listing owner can change its tour" }
+        queries.updatePropertyTourMedia(media,id)
+    }
+    override suspend fun updateVirtualTour(id: Long, url: String?) {
+        require(url == null || com.homeapp.features.property.validVirtualTourUrl(url)) { "Invalid virtual tour link" }
+        val user = (com.homeapp.data.AppContainer.authRepository.observeSession().first() as? com.homeapp.data.model.AuthState.SignedIn)?.user
+        require(user != null && queries.selectPropertyOwner(id).executeAsOneOrNull()?.owner_id == user.id) { "Only the listing owner can change its tour" }
+        queries.updatePropertyVirtualTour(url, id)
+    }
+
     override suspend fun insert(property: Property) {
+        require(property.ownershipValidUntil > currentTimeEpochSeconds()) { "Publish only through independently verified cloud ownership rules" }
         queries.insertProperty(
             id = property.id,
             title = property.title,
@@ -85,9 +106,14 @@ internal class PropertyRepositoryImpl(
             bedrooms = property.bedrooms,
             emoji = property.emoji,
         )
+        queries.updatePropertyVirtualTour(property.virtualTourUrl, property.id)
+        queries.updatePropertyTourMedia(property.tourMedia,property.id)
+        queries.insertPropertyOwner(property.id, property.ownerId, property.ownerName, if (property.ownerDeclared) 1L else 0L)
     }
 
-    private fun Properties.toDomain() = Property(
+    private fun Properties.toDomain(): Property {
+        val owner = queries.selectPropertyOwner(id).executeAsOneOrNull()
+        return Property(
         id = id,
         title = title,
         location = location,
@@ -101,5 +127,12 @@ internal class PropertyRepositoryImpl(
         isVerified = is_verified == 1L,
         bedrooms = bedrooms,
         emoji = emoji,
+        tourMedia = tour_media,
+        virtualTourUrl = virtual_tour_url?.takeIf { com.homeapp.features.property.validVirtualTourUrl(it) },
+        ownerId = owner?.owner_id ?: 0,
+        ownerName = owner?.owner_name ?: "",
+        ownerDeclared = owner?.owner_declared == 1L,
+        ownershipValidUntil = if(com.homeapp.data.cloud.CloudRuntime.preview) currentTimeEpochSeconds()+3600 else 0,
     )
+    }
 }

@@ -5,6 +5,7 @@
 xcuserdata
 !src/**/build/
 local.properties
+arcore.local.properties
 .idea
 .DS_Store
 captures
@@ -27,6 +28,31 @@ apk/
 .env.*
 !.env.example
 
+# Private signing and service-account credentials
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+id_rsa
+id_ed25519
+credentials.json
+service-account*.json
+service_account*.json
+*-firebase-adminsdk-*.json
+
 # Tooling
 .vercel/
+kotlin-js-store/
 *.log
+
+# Supabase CLI local state (project ref, pooler connection info)
+supabase/.temp/
+
+# Local release tooling and test secrets
+.scratch/
+
+# APK binaries are delivered through CI and Vercel, not source control
+admin/public/downloads/*.apk
+native/secure-chat/target/

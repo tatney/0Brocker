@@ -1,21 +1,211 @@
 package com.homeapp
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.cancel
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.SystemBarStyle
 import com.homeapp.data.database.AndroidDriverFactory
 import com.homeapp.data.database.DatabaseProvider
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+    private lateinit var paymentSecurity: AndroidPaymentSecurity
+    private val profileSupport = ProfileAndroidSupport(this)
+    private val arrivalHost = com.homeapp.arrival.ArrivalAndroidHost(this)
+    override fun onNewIntent(intent: android.content.Intent) {super.onNewIntent(intent);setIntent(intent);arrivalHost.acceptIntent(intent)}
+    private var pendingExport: Pair<String,(String?)->Unit>? = null
+    private val exportPicker=registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json")) {uri->
+        val pending=pendingExport;pendingExport=null
+        if(pending!=null) {
+            if(uri==null) pending.second("Export cancelled; no file was saved.")
+            else photoScope.launch {
+                val failure=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO){runCatching{
+                    contentResolver.openOutputStream(uri)?.use{it.write(pending.first.toByteArray(Charsets.UTF_8))}?:error("Cannot write the selected file")
+                }.exceptionOrNull()}
+                pending.second(if(failure==null)null else "Could not save the selected file.")
+            }
+        }
+    }
+    private suspend fun explainAccess(title:String, explanation:String, positive:String):Boolean = kotlinx.coroutines.suspendCancellableCoroutine { continuation->
+        val dialog=android.app.AlertDialog.Builder(this).setTitle(title).setMessage(explanation)
+            .setPositiveButton(positive){_,_->if(continuation.isActive)continuation.resumeWith(Result.success(true))}
+            .setNegativeButton("Not now"){_,_->if(continuation.isActive)continuation.resumeWith(Result.success(false))}
+            .setOnCancelListener{if(continuation.isActive)continuation.resumeWith(Result.success(false))}.create()
+        continuation.invokeOnCancellation{runOnUiThread{dialog.dismiss()}}
+        dialog.show()
+    }
+    private fun openPermissionSettings() {startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")))}
+    private var callRingtone: android.media.Ringtone? = null
+    override fun onStart() { super.onStart();com.homeapp.features.chat.VoiceCalls.foreground.value=true;com.homeapp.features.payments.security.PaymentSecurity.access.foreground(true) }
+    private var microphoneResult: kotlinx.coroutines.CancellableContinuation<Boolean>? = null
+    private val microphonePermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        microphoneResult?.let { if(it.isActive) it.resumeWith(Result.success(granted)) };microphoneResult=null
+    }
+    private val photoScope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main)
+    private var tourCallback: ((com.homeapp.features.property.TourFile?, String?) -> Unit)? = null
+    private var tourKind = "panorama"
+    private val tourPicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+        val done=tourCallback;tourCallback=null
+        if(uri==null) done?.invoke(null,null) else photoScope.launch {
+            val result=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching {
+                val limit=if(tourKind=="model")30*1024*1024 else 10*1024*1024
+                val bytes=contentResolver.openInputStream(uri)?.use { input ->
+                    val out=java.io.ByteArrayOutputStream();val buffer=ByteArray(8192)
+                    while(true) { val n=input.read(buffer);if(n<0)break;require(out.size()+n<=limit) {"File exceeds the upload size limit"};out.write(buffer,0,n) };out.toByteArray()
+                } ?: error("Cannot read file")
+                com.homeapp.features.property.validateTourFile(tourKind,bytes)
+                com.homeapp.features.property.TourFile("Selected tour file",bytes)
+            } }
+            done?.invoke(result.getOrNull(),result.exceptionOrNull()?.message)
+        }
+    }
+    private var photoCallback: ((List<com.homeapp.data.cloud.ServicePhoto>, String?) -> Unit)? = null
+    private val photoPicker = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.GetMultipleContents()) { uris ->
+        val callback = photoCallback; photoCallback = null
+        photoScope.launch {
+            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    require(uris.size <= 5) { "Choose at most five photos" }
+                    uris.map { uri ->
+                        val mime=contentResolver.getType(uri) ?: ""
+                        require(mime in listOf("image/jpeg","image/png","image/webp")) { "Choose JPEG, PNG or WebP photos" }
+                        val bytes=contentResolver.openInputStream(uri)?.use { input ->
+                            val buffer=java.io.ByteArrayOutputStream();val chunk=ByteArray(8192)
+                            while(true) {val n=input.read(chunk);if(n<0)break;require(buffer.size()+n<=5*1024*1024) {"Photo exceeds 5 MB"};buffer.write(chunk,0,n)}
+                            buffer.toByteArray()
+                        } ?: error("Cannot read photo")
+                        require(bytes.isNotEmpty()) {"Photo is empty"}
+                        val (clean,cleanMime)=PhotoSanitizer.sanitize(bytes)
+                        com.homeapp.data.cloud.ServicePhoto(if(cleanMime=="image/png")"Photo.png" else "Photo.jpg",cleanMime,clean)
+                    }
+                }
+            }
+            callback?.invoke(result.getOrDefault(emptyList()),result.exceptionOrNull()?.message)
+        }
+    }
+    private val deviceLocation = DeviceLocationSupport(this) { precise, accepted, declined ->
+        photoScope.launch {
+            val title = if (precise) "Use precise location?" else "Share approximate location?"
+            val message = if (precise)
+                "Allow precise location to set an address pin. You will see the estimated accuracy. Check the entrance and add directions. Location updates stop when you leave Hive."
+                else "Approximate location helps find your town or nearby services. Updates stop when you leave Hive. You can enter your area manually."
+            if (explainAccess(title, message, "Continue")) accepted() else declined()
+        }
+    }
+    private val requestLocationPermission: () -> Unit = { deviceLocation.request(false) }
+    private val requestPreciseLocation: () -> Unit = { deviceLocation.request(true) }
+    override fun onStop() {
+        com.homeapp.features.payments.security.PaymentSecurity.access.foreground(false)
+        if(::paymentSecurity.isInitialized)paymentSecurity.cancelPrompt()
+        arrivalHost.stop()
+        com.homeapp.features.chat.VoiceCalls.foreground.value=false
+        callRingtone?.stop()
+        // Foreground-only calls in this first Android release: never keep a hidden microphone alive.
+        com.homeapp.features.chat.VoiceCalls.media?.disconnect()
+        deviceLocation.stop()
+        com.homeapp.features.services.map.UserLocation.clear("Location sharing paused. Share location again to resume.")
+        super.onStop()
+    }
+    override fun onDestroy() {
+        com.homeapp.features.payments.security.PaymentSecurity.access.lock()
+        if(::paymentSecurity.isInitialized) {
+            paymentSecurity.cancelPrompt()
+            if(com.homeapp.features.payments.security.PaymentSecurity.device===paymentSecurity)com.homeapp.features.payments.security.PaymentSecurity.device=null
+        }
+        microphoneResult?.cancel();microphoneResult=null
+        com.homeapp.features.chat.VoiceCalls.media?.disconnect()
+        deviceLocation.stop()
+        if (com.homeapp.features.services.map.UserLocation.request === requestLocationPermission) com.homeapp.features.services.map.UserLocation.request = { com.homeapp.features.services.map.UserLocation.explain("Location is unavailable until the Android screen is active.") }
+        if (com.homeapp.features.services.map.UserLocation.requestPrecise === requestPreciseLocation) com.homeapp.features.services.map.UserLocation.requestPrecise = { com.homeapp.features.services.map.UserLocation.clear("Open Hive to request location.") }
+        profileSupport.close()
+        photoScope.cancel()
+        super.onDestroy()
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(android.graphics.Color.WHITE, android.graphics.Color.WHITE),
+        )
         super.onCreate(savedInstanceState)
 
         AndroidDriverFactory.setAndroidContext(this)
+        paymentSecurity=AndroidPaymentSecurity(this)
+        com.homeapp.features.payments.security.PaymentSecurity.monotonicSeconds={android.os.SystemClock.elapsedRealtime()/1000}
+        com.homeapp.features.payments.security.PaymentSecurity.device=paymentSecurity
+        val secureSession=SecureCloudSession(this)
+        com.homeapp.features.chat.SecureMessaging.crypto=androidChatCrypto(this)
+        com.homeapp.features.chat.VoiceCalls.media=AndroidVoiceMedia(this)
+        com.homeapp.features.chat.VoiceCalls.ringing = { ring ->
+            if(ring && callRingtone?.isPlaying!=true) {
+                callRingtone=android.media.RingtoneManager.getRingtone(this,android.media.RingtoneManager.getDefaultUri(android.media.RingtoneManager.TYPE_RINGTONE))
+                callRingtone?.play()
+            } else if(!ring) callRingtone?.stop()
+        }
+        com.homeapp.features.chat.VoiceCalls.requestMicrophone = {
+            if(!explainAccess("Allow microphone for this call?","Your microphone audio is sent through LiveKit to the other participant while the call is active. The app does not record or transcribe calls. Leaving the app stops the microphone. You can decline and continue using other features.","Continue"))false
+            else if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)==android.content.pm.PackageManager.PERMISSION_GRANTED)true
+            else {
+                val prompts=getSharedPreferences("permission-prompts",MODE_PRIVATE)
+                if(prompts.getBoolean("microphone",false) && !shouldShowRequestPermissionRationale(android.Manifest.permission.RECORD_AUDIO)) {
+                    if(explainAccess("Microphone access is off","Enable microphone access under this app's permissions in Android settings to join a call. Other features remain available.","Open settings"))openPermissionSettings()
+                    false
+                } else kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
+                    microphoneResult?.cancel();microphoneResult=continuation
+                    continuation.invokeOnCancellation{if(microphoneResult===continuation)microphoneResult=null}
+                    prompts.edit().putBoolean("microphone",true).apply()
+                    microphonePermission.launch(android.Manifest.permission.RECORD_AUDIO)
+                }
+            }
+        }
+        com.homeapp.features.privacy.PrivacyRuntime.openPermissions=::openPermissionSettings
+        com.homeapp.features.privacy.PrivacyRuntime.saveExport={data,done->
+            if(pendingExport!=null)done("Finish the current file export first.")
+            else {pendingExport=data to done;exportPicker.launch("Hive-personal-data.json")}
+        }
+        com.homeapp.data.cloud.CloudRuntime.configure(BuildConfig.SUPABASE_URL,BuildConfig.SUPABASE_KEY,BuildConfig.IS_PREVIEW)
+        com.homeapp.core.map.MapProviders.configure(com.homeapp.core.map.MapProviderConfig(
+            mapboxToken=BuildConfig.MAPBOX_PUBLIC_TOKEN,provider=com.homeapp.core.map.BasemapProvider.valueOf(BuildConfig.MAP_BASEMAP_PROVIDER),mapboxStyle=BuildConfig.MAPBOX_STYLE,valhallaBaseUrl=BuildConfig.VALHALLA_BASE_URL
+        ))
+        com.homeapp.data.cloud.CloudRuntime.loadSession=secureSession::load
+        com.homeapp.data.cloud.CloudRuntime.saveSession=secureSession::save
+        com.homeapp.features.property.TourFilePicker.androidPick = { kind, done ->
+            if(tourCallback!=null) done(null,"Finish the current file selection first") else {
+                tourKind=kind;tourCallback=done;tourPicker.launch(if(kind=="model")arrayOf("*/*") else arrayOf("image/jpeg","image/png"))
+            }
+        }
+        com.homeapp.data.cloud.ServicePhotoPicker.pick = { callback -> photoCallback=callback;photoPicker.launch("image/*") }
+        com.homeapp.data.cloud.ServicePhotoPicker.saveLocal = { bookingId, photo ->
+            val dir=java.io.File(filesDir,"request-photos/$bookingId").apply {mkdirs()}
+            val file=java.io.File(dir,java.util.UUID.randomUUID().toString()+if(photo.mime=="image/png") ".png" else if(photo.mime=="image/webp") ".webp" else ".jpg")
+            file.writeBytes(photo.bytes);file.absolutePath
+        }
+        if(BuildConfig.IS_PREVIEW) {
+            com.homeapp.features.services.map.UserLocation.update(0.3476,32.5825, accuracyMetres=10f, precisePermission=true)
+            com.homeapp.features.services.map.UserLocation.explain("Offline test location: Kampala. No live GPS travel.")
+        }
         DatabaseProvider.initialize()
+        profileSupport.configure()
+        com.homeapp.features.settings.BuildInformation.version=BuildConfig.VERSION_NAME+" ("+BuildConfig.VERSION_CODE+")"
+        arrivalHost.configure()
+        arrivalHost.acceptIntent(intent)
+
+        com.homeapp.features.services.map.UserLocation.request = requestLocationPermission
+        com.homeapp.features.services.map.UserLocation.requestPrecise = requestPreciseLocation
+        com.homeapp.features.services.map.UserLocation.stop = {
+            deviceLocation.stop()
+            com.homeapp.features.services.map.UserLocation.clear("Location sharing stopped on this device.")
+        }
 
         setContent {
+            val dark=com.homeapp.features.settings.AppSettings.dark
+            androidx.compose.runtime.SideEffect {
+                enableEdgeToEdge(
+                    statusBarStyle=if(dark)SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT,android.graphics.Color.TRANSPARENT),
+                    navigationBarStyle=if(dark)SystemBarStyle.dark(android.graphics.Color.rgb(20,16,27)) else SystemBarStyle.light(android.graphics.Color.WHITE,android.graphics.Color.WHITE),
+                )
+            }
             App()
         }
     }

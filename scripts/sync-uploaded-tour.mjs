@@ -1,0 +1,11 @@
+﻿import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const url=new URL('../webApp/src/webMain/resources/property-tour.html',import.meta.url);
+let html=readFileSync(url,'utf8').replace(/^\uFEFF/,'').replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/,'');
+const hash=s=>"'sha256-"+createHash('sha256').update(s).digest('base64')+"'";
+const scripts=[...html.matchAll(/<script type="(?:module|importmap)">([\s\S]*?)<\/script>/g)].map(m=>hash(m[1]));
+const styles=[...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m=>hash(m[1]));
+html=html.replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src https://cdn.jsdelivr.net '+scripts.join(' ')+"; style-src "+styles.join(' ')+"; img-src data: blob: https:; connect-src data: blob: https:; base-uri 'none'; object-src 'none'\" />");
+writeFileSync(url,html);
+if(html.includes('"""')||html.includes('$'))throw Error('Escape Kotlin raw string delimiters');
+writeFileSync(new URL('../shared/src/commonMain/kotlin/com/homeapp/features/property/TourViewerDocument.kt',import.meta.url),'package com.homeapp.features.property\ninternal val uploadedTourHtml = """'+html.replace('id="back"','id="back" hidden')+'"""\n');

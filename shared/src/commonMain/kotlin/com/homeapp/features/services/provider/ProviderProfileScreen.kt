@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.services.provider
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,16 +38,12 @@ import com.homeapp.core.model.serviceCategory
 import com.homeapp.core.widgets.AppStateIcon
 import com.homeapp.core.icons.IconStar
 import com.homeapp.core.theme.kAccentGold
-import com.homeapp.core.theme.kAccentTeal
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kRadiusXL
 import com.homeapp.core.theme.kSpaceLG
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTealLight
-import com.homeapp.core.theme.kTextSecondary
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.CTAButton
 import com.homeapp.core.widgets.StarRating
@@ -77,7 +75,7 @@ fun ProviderProfileScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(200.dp)
-                            .background(Brush.linearGradient(listOf(kTealLight, MaterialTheme.colorScheme.surface))),
+                            .background(Brush.linearGradient(listOf(ServicesBrand.Soft, MaterialTheme.colorScheme.surface))),
                         contentAlignment = Alignment.Center,
                     ) {
                         AppStateIcon(
@@ -102,11 +100,11 @@ fun ProviderProfileScreen(
                         Text(p.name, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Bold)
                         if (p.isVerified) {
                             Spacer(Modifier.width(kSpaceSM))
-                            TagBadge(text = "✓ Verified", foreground = kAccentTeal)
+                            TagBadge(text = "Sample profile", foreground = ServicesBrand.Primary)
                         }
                     }
                     Spacer(Modifier.height(kSpaceXS))
-                    Text(p.headline, style = MaterialTheme.typography.bodyLarge, color = kTextSecondary)
+                    Text(p.headline, style = MaterialTheme.typography.bodyLarge, color = ServicesBrand.Muted)
                     Spacer(Modifier.height(kSpaceSM))
                     Row(horizontalArrangement = Arrangement.spacedBy(kSpaceMD)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -114,7 +112,7 @@ fun ProviderProfileScreen(
                             Spacer(Modifier.width(kSpaceXS))
                             StarRating(rating = p.rating, showValue = true)
                             Spacer(Modifier.width(kSpaceXS))
-                            Text("(${p.reviewsCount})", style = MaterialTheme.typography.labelSmall, color = kTextSecondary)
+                            Text("(${p.reviewsCount})", style = MaterialTheme.typography.labelSmall, color = ServicesBrand.Muted)
                         }
                     }
                     Spacer(Modifier.height(kSpaceSM))
@@ -146,7 +144,7 @@ fun ProviderProfileScreen(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(service, style = MaterialTheme.typography.bodyMedium)
-                            Text(p.formatPrice(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = kPrimaryRed)
+                            Text(p.formatPrice(), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = ServicesBrand.Ink)
                         }
                     }
                 }
@@ -162,9 +160,9 @@ fun ProviderProfileScreen(
                     ) {
                         Column {
                             Text(p.category, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                            Text("Starting price", style = MaterialTheme.typography.labelMedium, color = kTextSecondary)
+                            Text("Starting price", style = MaterialTheme.typography.labelMedium, color = ServicesBrand.Muted)
                         }
-                        Text("From ${p.formatPrice()}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = kPrimaryRed)
+                        Text("From ${p.formatPrice()}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = ServicesBrand.Ink)
                     }
                 }
             }
@@ -175,17 +173,17 @@ fun ProviderProfileScreen(
                     Text("Credentials", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(kSpaceSM))
                     val credentials = listOf(
-                        "✓ National ID verified" to true,
-                        "✓ Business registered" to p.isVerified,
-                        "✓ Professional certified" to p.isVerified,
-                        "✓ Background checked" to true,
-                        "✓ Insurance" to (p.experienceYears > 3),
+                        "Identity check: not supplied" to false,
+                        "Business registration: not supplied" to false,
+                        "Professional licence: not supplied" to false,
+                        "Background check: not supplied" to false,
+                        "Insurance: not supplied" to false,
                     )
                     credentials.forEach { (text, verified) ->
                         Text(
                             text = text,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = if (verified) kAccentTeal else kTextSecondary,
+                            color = if (verified) ServicesBrand.Primary else ServicesBrand.Muted,
                             modifier = Modifier.padding(vertical = kSpaceXS),
                         )
                     }
@@ -197,7 +195,7 @@ fun ProviderProfileScreen(
                 Spacer(Modifier.height(kSpaceMD))
                 CTAButton(text = "Request Service", onClick = onRequestService)
                 Spacer(Modifier.height(kSpaceSM))
-                CTAButton(text = "Schedule Service", onClick = onScheduleService, backgroundColor = kAccentTeal)
+                CTAButton(text = "Schedule Service", onClick = onScheduleService, backgroundColor = ServicesBrand.Primary)
                 Spacer(Modifier.height(kSpaceLG))
             }
         }
@@ -206,5 +204,5 @@ fun ProviderProfileScreen(
 
 @Composable
 private fun InfoChip(text: String) {
-    TagBadge(text = text, foreground = kTextSecondary)
+    TagBadge(text = text, foreground = ServicesBrand.Muted)
 }

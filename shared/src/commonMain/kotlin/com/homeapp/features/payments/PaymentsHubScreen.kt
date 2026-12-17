@@ -1,5 +1,7 @@
 ﻿package com.homeapp.features.payments
 
+import com.homeapp.core.theme.ServicesBrand
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,18 +35,12 @@ import com.homeapp.core.icons.IconDownload
 import com.homeapp.core.icons.IconQrScan
 import com.homeapp.core.icons.IconSend
 import com.homeapp.core.icons.IconWallet
-import com.homeapp.core.theme.kAccentTeal
-import com.homeapp.core.theme.kPrimaryRed
 import com.homeapp.core.theme.kRadiusXL
 import com.homeapp.core.theme.kSpaceLG
 import com.homeapp.core.theme.kSpaceMD
 import com.homeapp.core.theme.kSpaceSM
 import com.homeapp.core.theme.kSpaceXS
 import com.homeapp.core.theme.kSurface
-import com.homeapp.core.theme.kTealLight
-import com.homeapp.core.theme.kTextSecondary
-import com.homeapp.core.theme.kWalletNavy
-import com.homeapp.core.theme.kWalletNavyLight
 import com.homeapp.core.widgets.AppCard
 import com.homeapp.core.widgets.SectionHeader
 import com.homeapp.core.widgets.ServiceChip
@@ -56,7 +52,8 @@ fun PaymentsHubScreen(
     onAddMoney: () -> Unit = {},
     onSendMoney: () -> Unit = {},
     onViewAll: () -> Unit = {},
-    viewModel: PaymentsViewModel = viewModel { PaymentsViewModel() },
+    viewModel: PaymentsViewModel = viewModel(key=com.homeapp.features.payments.security.paymentViewModelKey("Payments")) { PaymentsViewModel() },
+    onBack: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     val account = state.account
@@ -67,20 +64,21 @@ fun PaymentsHubScreen(
         contentPadding = PaddingValues(horizontal = kSpaceMD, vertical = kSpaceSM),
         verticalArrangement = Arrangement.spacedBy(kSpaceMD),
     ) {
+        item { com.homeapp.core.widgets.AppTopBar("Payments & wallet",onBack=onBack) }
         item {
             AppCard {
                 Column(Modifier.padding(kSpaceLG)) {
                     Text(
                         text = "Available Balance",
                         style = MaterialTheme.typography.labelMedium,
-                        color = kTextSecondary,
+                        color = ServicesBrand.Muted,
                     )
                     Spacer(Modifier.height(kSpaceXS))
                     Text(
                         text = account?.formatBalance() ?: "UGX 0",
                         style = MaterialTheme.typography.displayLarge,
                         fontWeight = FontWeight.Bold,
-                        color = kWalletNavy,
+                        color = ServicesBrand.Ink,
                     )
                     Spacer(Modifier.height(kSpaceMD))
                     Row(horizontalArrangement = Arrangement.spacedBy(kSpaceSM)) {
@@ -98,7 +96,7 @@ fun PaymentsHubScreen(
                     .fillMaxWidth()
                     .height(96.dp)
                     .background(
-                        Brush.linearGradient(listOf(kWalletNavy, kWalletNavyLight)),
+                        Brush.linearGradient(listOf(ServicesBrand.Primary, ServicesBrand.Mid)),
                         kRadiusXL,
                     )
                     .padding(kSpaceLG),
@@ -114,7 +112,7 @@ fun PaymentsHubScreen(
                         )
                         Spacer(Modifier.width(kSpaceSM))
                         Text(
-                            text = account?.cardName ?: "0Brocker Platinum Card",
+                            text = account?.cardName ?: "Hive Platinum Card",
                             style = MaterialTheme.typography.titleMedium,
                             color = kSurface,
                             fontWeight = FontWeight.SemiBold,
@@ -160,14 +158,14 @@ private fun TransactionRow(tx: WalletTransaction) {
             modifier = Modifier
                 .size(40.dp)
                 .background(
-                    if (tx.isCredit) kTealLight else MaterialTheme.colorScheme.surfaceVariant,
+                    if (tx.isCredit) ServicesBrand.Soft else MaterialTheme.colorScheme.surfaceVariant,
                     CircleShape,
                 ),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = if (tx.isCredit) "\u2193" else "\u2191",
-                color = if (tx.isCredit) kAccentTeal else kTextSecondary,
+                color = if (tx.isCredit) ServicesBrand.Primary else ServicesBrand.Muted,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
             )
@@ -183,14 +181,14 @@ private fun TransactionRow(tx: WalletTransaction) {
             Text(
                 text = tx.meta,
                 style = MaterialTheme.typography.labelSmall,
-                color = kTextSecondary,
+                color = ServicesBrand.Muted,
             )
         }
         Text(
             text = tx.formatAmount(),
             style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
-            color = if (tx.isCredit) kAccentTeal else kPrimaryRed,
+            color = if (tx.isCredit) ServicesBrand.Primary else ServicesBrand.Primary,
         )
     }
 }

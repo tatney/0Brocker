@@ -14,27 +14,7 @@ import androidx.compose.ui.graphics.vector.PathBuilder
 // ─── Navigation / view modes ────────────────────────────────────────────────
 
 /** Folded map: the map-view mode toggle. */
-val IconMap: ImageVector by lazy {
-    iconBuilder("App.IconMap").apply {
-        addPath(
-            pathData = PathBuilder().apply {
-                moveTo(2.6f, 6.4f)
-                lineTo(8.6f, 3.4f)
-                lineTo(15.4f, 6.4f)
-                lineTo(21.4f, 3.4f)
-                lineTo(21.4f, 17.6f)
-                lineTo(15.4f, 20.6f)
-                lineTo(8.6f, 17.6f)
-                lineTo(2.6f, 20.6f)
-                close()
-            }.nodes,
-            stroke = ink,
-            strokeWidth = 1.6f,
-        )
-        addPath(polyline(8.6f, 3.4f, 8.6f, 17.6f), stroke = ink, strokeWidth = 1.4f)
-        addPath(polyline(15.4f, 6.4f, 15.4f, 20.6f), stroke = ink, strokeWidth = 1.4f)
-    }.build()
-}
+val IconMap: ImageVector get() = scoutIcon("map")
 
 /** Bulleted list: the browse-view mode toggle. */
 val IconList: ImageVector by lazy {
