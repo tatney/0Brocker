@@ -205,7 +205,7 @@ fun RequestServiceScreen(
             places.forEach{place->androidx.compose.material3.OutlinedButton(enabled=fieldsEnabled,onClick={viewModel.selectSavedPlace(place)}){Text("Use "+place.label+": "+place.address)}}
             state.savedPlaceLabel?.let{Text("Service destination: "+it+" (saved coordinates)",style=MaterialTheme.typography.bodyMedium)}
             Text("Service location", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            androidx.compose.material3.OutlinedButton(onClick={viewModel.useCurrentLocation();com.homeapp.features.services.map.UserLocation.request()},enabled=!state.isBusy && !state.requestSaved) { Text("Use current location") }
+            androidx.compose.material3.OutlinedButton(onClick={viewModel.useCurrentLocation();com.homeapp.features.services.map.UserLocation.requestPrecise()},enabled=!state.isBusy && !state.requestSaved) { Text("Use current location") }
             Text(locationStatus,style=MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(kSpaceSM))
             OutlinedTextField(
@@ -214,7 +214,7 @@ fun RequestServiceScreen(
                 onValueChange = viewModel::updateLocation,
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text("Address or location", color = ServicesBrand.Muted) },
+                placeholder = { Text("Address, entrance and nearby landmark", color = ServicesBrand.Muted) },
                 shape = kRadiusMD,
                 colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = MaterialTheme.colorScheme.primary, cursorColor = MaterialTheme.colorScheme.primary),
             )

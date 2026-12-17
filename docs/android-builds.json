@@ -1242,5 +1242,26 @@
       "shared/src/jvmTest/kotlin/com/homeapp/RentDraftTest.kt",
       "shared/src/jvmTest/kotlin/com/homeapp/WithdrawalTest.kt"
     ]
+  },
+  {
+    "versionCode": 45,
+    "versionName": "1.0.0-live.20261217.45",
+    "date": "2026-12-17",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-17T14:42:55.245Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "a69597eef9e1fdfcf3afb3bb9396c5f8b68071bd",
+    "dirty": true,
+    "notes": "Improve location quality with Fused Location Provider, fresh accuracy checks, precise address permission, GPS fallback, visible accuracy and retry controls. Preserve approximate area preferences.",
+    "apk": "apk/archive/2026-12-17-build-45-live/Hive-live-2026-12-17-build-45.apk",
+    "sha256": "501cd4d109d8b7c5311b28d592eb4dc63c22a3c1b4c7ced4a27232063bbf1679",
+    "sourcePatch": "apk/archive/2026-12-17-build-45-live/source.patch",
+    "untrackedSourceFiles": [
+      "androidApp/src/main/kotlin/com/homeapp/DeviceLocationSupport.kt",
+      "docs/LOCATION-ACCURACY.md",
+      "shared/src/jvmTest/kotlin/com/homeapp/LocationAccuracyTest.kt"
+    ]
   }
 ]

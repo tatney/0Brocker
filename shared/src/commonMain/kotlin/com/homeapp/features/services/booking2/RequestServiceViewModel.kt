@@ -68,8 +68,8 @@ class RequestServiceViewModel(savedStateHandle: SavedStateHandle) : ViewModel() 
             .getOrElse { _uiState.update { it.copy(error = "Enter a valid future date (YYYY-MM-DD) and time (HH:mm), Kampala time") }; return }
         if (createdBookingId == null && _provider.value == null) { _uiState.update { it.copy(error = "No eligible technician. Independent qualification is required.") }; return }
         if (!state.feeAccepted) { _uiState.update { it.copy(error = "Acknowledge the diagnostic fee and repair exclusions") }; return }
-        val location = requestDestination(state,com.homeapp.features.services.map.UserLocation.point.value)
-        if (createdBookingId == null && location == null) { _uiState.update { it.copy(error = "Share your location before requesting a technician") }; return }
+        val location = requestDestination(state,com.homeapp.features.services.map.UserLocation.precisePoint())
+        if (createdBookingId == null && location == null) { _uiState.update { it.copy(error = "Get a fresh precise location or choose a saved address before requesting a technician.") }; return }
         _uiState.update { it.copy(isBusy = true, error = null) }
         val provider = _provider.value
         viewModelScope.launch {

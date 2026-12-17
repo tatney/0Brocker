@@ -84,62 +84,33 @@ class MainActivity : ComponentActivity() {
             callback?.invoke(result.getOrDefault(emptyList()),result.exceptionOrNull()?.message)
         }
     }
-    private val locationListener = android.location.LocationListener { location ->
-        com.homeapp.features.services.map.UserLocation.update(location.latitude,location.longitude,location.time/1000)
-    }
-    private val locationPermission = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) readLocation() else com.homeapp.features.services.map.UserLocation.clear("Approximate location permission was not granted.")
-    }
-    private val requestLocationPermission: () -> Unit = {
-        com.homeapp.features.services.map.UserLocation.awaitingConsent()
+    private val deviceLocation = DeviceLocationSupport(this) { precise, accepted, declined ->
         photoScope.launch {
-            if(explainAccess("Share approximate location?","Location is optional. It is used for nearby matching and any location-sharing action you choose. Map and routing providers may receive the requested area or coordinates. Updates stop when you leave the app; browsing remains available without access.","Share location")) {
-                if(checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION)==android.content.pm.PackageManager.PERMISSION_GRANTED)readLocation()
-                else {
-                    val prompts=getSharedPreferences("permission-prompts",MODE_PRIVATE)
-                    if(prompts.getBoolean("location",false) && !shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_COARSE_LOCATION)) {
-                        if(explainAccess("Location access is off","You can enable approximate location under this app's permissions in Android settings. Browsing does not require it.","Open settings"))openPermissionSettings()
-                    } else {
-                        prompts.edit().putBoolean("location",true).apply()
-                        locationPermission.launch(android.Manifest.permission.ACCESS_COARSE_LOCATION)
-                    }
-                }
-            } else com.homeapp.features.services.map.UserLocation.clear("Location was not shared. You can keep browsing.")
+            val title = if (precise) "Use precise location?" else "Share approximate location?"
+            val message = if (precise)
+                "Allow precise location to set an address pin. You will see the estimated accuracy. Check the entrance and add directions. Location updates stop when you leave Hive."
+                else "Approximate location helps find your town or nearby services. Updates stop when you leave Hive. You can enter your area manually."
+            if (explainAccess(title, message, "Continue")) accepted() else declined()
         }
     }
-    private fun readLocation() {
-        val manager = getSystemService(LOCATION_SERVICE) as android.location.LocationManager
-        if (checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {com.homeapp.features.services.map.UserLocation.clear("Allow approximate location access or enter your area manually.");return}
-        if (!manager.isLocationEnabled) {
-            com.homeapp.features.services.map.UserLocation.clear("Turn on device location and try again.")
-            return
-        }
-        com.homeapp.features.services.map.UserLocation.acquiring()
-        com.homeapp.features.services.map.UserLocation.explain("Waiting for an approximate device location...")
-        manager.getProviders(true).forEach { provider ->
-            runCatching { manager.getLastKnownLocation(provider)?.takeIf { System.currentTimeMillis()-it.time < 300000 }?.let(locationListener::onLocationChanged) }
-        }
-        var subscribed=false
-        manager.getProviders(true).forEach { provider ->
-            runCatching {manager.requestLocationUpdates(provider,0L,0f,locationListener,mainLooper)}.onSuccess{subscribed=true}
-        }
-        if(!subscribed && com.homeapp.features.services.map.UserLocation.acquisitionState.value!=com.homeapp.features.services.map.LocationAcquisition.READY)com.homeapp.features.services.map.UserLocation.clear("No permitted location provider is available. Check device location or enter your area manually.")
-    }
+    private val requestLocationPermission: () -> Unit = { deviceLocation.request(false) }
+    private val requestPreciseLocation: () -> Unit = { deviceLocation.request(true) }
     override fun onStop() {
         arrivalHost.stop()
         com.homeapp.features.chat.VoiceCalls.foreground.value=false
         callRingtone?.stop()
         // Foreground-only calls in this first Android release: never keep a hidden microphone alive.
         com.homeapp.features.chat.VoiceCalls.media?.disconnect()
-        (getSystemService(LOCATION_SERVICE) as android.location.LocationManager).removeUpdates(locationListener)
+        deviceLocation.stop()
         com.homeapp.features.services.map.UserLocation.clear("Location sharing paused. Share location again to resume.")
         super.onStop()
     }
     override fun onDestroy() {
         microphoneResult?.cancel();microphoneResult=null
         com.homeapp.features.chat.VoiceCalls.media?.disconnect()
-        (getSystemService(LOCATION_SERVICE) as android.location.LocationManager).removeUpdates(locationListener)
+        deviceLocation.stop()
         if (com.homeapp.features.services.map.UserLocation.request === requestLocationPermission) com.homeapp.features.services.map.UserLocation.request = { com.homeapp.features.services.map.UserLocation.explain("Location is unavailable until the Android screen is active.") }
+        if (com.homeapp.features.services.map.UserLocation.requestPrecise === requestPreciseLocation) com.homeapp.features.services.map.UserLocation.requestPrecise = { com.homeapp.features.services.map.UserLocation.clear("Open Hive to request location.") }
         profileSupport.close()
         photoScope.cancel()
         super.onDestroy()
@@ -200,7 +171,7 @@ class MainActivity : ComponentActivity() {
             file.writeBytes(photo.bytes);file.absolutePath
         }
         if(BuildConfig.IS_PREVIEW) {
-            com.homeapp.features.services.map.UserLocation.update(0.3476,32.5825)
+            com.homeapp.features.services.map.UserLocation.update(0.3476,32.5825, accuracyMetres=10f, precisePermission=true)
             com.homeapp.features.services.map.UserLocation.explain("Offline test location: Kampala. No live GPS travel.")
         }
         DatabaseProvider.initialize()
@@ -210,8 +181,9 @@ class MainActivity : ComponentActivity() {
         arrivalHost.acceptIntent(intent)
 
         com.homeapp.features.services.map.UserLocation.request = requestLocationPermission
+        com.homeapp.features.services.map.UserLocation.requestPrecise = requestPreciseLocation
         com.homeapp.features.services.map.UserLocation.stop = {
-            (getSystemService(LOCATION_SERVICE) as android.location.LocationManager).removeUpdates(locationListener)
+            deviceLocation.stop()
             com.homeapp.features.services.map.UserLocation.clear("Location sharing stopped on this device.")
         }
 

@@ -160,7 +160,9 @@ fun PostPropertyScreen(
         Spacer(Modifier.height(kSpaceMD))
         FieldLabel("City")
         Text("Optional map pin: stand at the property before setting it. Only an approximate pin will be public after verification.",style=MaterialTheme.typography.bodySmall)
-        TextButton(onClick={com.homeapp.features.services.map.UserLocation.request()},enabled=!state.isBusy){Text("Share device location")}
+        TextButton(onClick={com.homeapp.features.services.map.UserLocation.requestPrecise()},enabled=!state.isBusy){Text("Share device location")}
+        val fixNotice by com.homeapp.features.services.map.UserLocation.status.collectAsState()
+        Text(fixNotice, style=MaterialTheme.typography.bodySmall)
         TextButton(onClick=viewModel::useCurrentMapPoint,enabled=!state.isBusy){Text("Use current location as property pin")}
         if(state.mapPoint!=null) {
             Text("Map pin set. Public coordinates are rounded to roughly 1 km.",style=MaterialTheme.typography.bodySmall)

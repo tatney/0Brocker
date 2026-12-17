@@ -135,6 +135,7 @@ fun ServiceMapScreen(
     val eligible by viewModel.providers.collectAsState()
     val all by remember{com.homeapp.data.AppContainer.marketplaceRepository.observeAllProviders()}.collectAsState(emptyList())
     val userLocation by viewModel.userLocation.collectAsState()
+    val deviceLocationStatus by UserLocation.status.collectAsState()
     var ratingOnly by rememberSaveable{mutableStateOf(false)}
     var notice by remember{mutableStateOf("")}
     val previewMap=com.homeapp.data.cloud.CloudRuntime.preview&&userLocation==null
@@ -226,6 +227,8 @@ fun ServiceMapScreen(
                         }
                         TextButton(onClick={scope.launch{if(sheetState.bottomSheetState.currentValue==SheetValue.Expanded)sheetState.bottomSheetState.partialExpand() else sheetState.bottomSheetState.expand()}} ){Text(if(sheetState.bottomSheetState.currentValue==SheetValue.Expanded)"Collapse" else "Expand")}
                     }
+                    Text(deviceLocationStatus, style=MaterialTheme.typography.bodySmall, color=ServicesBrand.Muted)
+                    TextButton(onClick={UserLocation.request()}) { Text("Refresh my location") }
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         AssistChip(onClick=viewModel::toggleView,label={Text(if(uiState.isMapView)"View providers" else "Show map")},leadingIcon={Icon(if(uiState.isMapView)IconPerson else IconMap,null,Modifier.size(18.dp))})
                         FilterChip(selected=ratingOnly,onClick={ratingOnly=!ratingOnly},label={Text("4.5+ rating")})

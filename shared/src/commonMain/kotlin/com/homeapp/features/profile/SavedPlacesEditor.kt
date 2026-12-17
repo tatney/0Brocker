@@ -25,8 +25,9 @@ fun SavedPlacesEditor(places:List<SavedPlace>,onChange:(List<SavedPlace>)->Unit)
   Text("Set coordinates for this address. Use device coordinates only when you are at that place.",style=MaterialTheme.typography.bodySmall)
   OutlinedTextField(lat,{lat=it.take(24)},label={Text("Latitude")},modifier=Modifier.fillMaxWidth())
   OutlinedTextField(lng,{lng=it.take(24)},label={Text("Longitude")},modifier=Modifier.fillMaxWidth())
-  val point by com.homeapp.features.services.map.UserLocation.point.collectAsState()
-  OutlinedButton(onClick={val p=point;if(p==null){com.homeapp.features.services.map.UserLocation.request();error="Allow location, then tap again while at this address."}else{lat=p.lat.toString();lng=p.lng.toString();error=null}}){Text("Use device coordinates for this place")}
+  val locationNotice by com.homeapp.features.services.map.UserLocation.status.collectAsState()
+  Text(locationNotice,style=MaterialTheme.typography.bodySmall)
+  OutlinedButton(onClick={val p=com.homeapp.features.services.map.UserLocation.precisePoint();if(p==null){com.homeapp.features.services.map.UserLocation.requestPrecise();error="Allow precise location, then tap again at this address when accuracy is within 25 m."}else{lat=p.lat.toString();lng=p.lng.toString();error=null}}){Text("Use device coordinates for this place")}
   error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
   Button(onClick={val a=lat.toDoubleOrNull();val o=lng.toDoubleOrNull();if(label.isBlank()||address.trim().length<5||a==null||o==null||!a.isFinite()||!o.isFinite()||a !in -90.0..90.0||o !in -180.0..180.0){error="Enter a location name, full address and valid coordinates"}else{val id=if(editing=="new")kotlin.uuid.Uuid.random().toString() else editing!!;onChange(places.filterNot{it.id==id}+SavedPlace(id,label.trim(),address.trim(),a,o));editing=null}}){Text("Keep location in profile")}
   TextButton(onClick={editing=null}){Text("Cancel location")}

@@ -14,7 +14,7 @@ class SignupLocationTest {
    delay(200)
    assertFalse(result.isCompleted)
    UserLocation.acquiring()
-   UserLocation.update(0.3,32.5,com.homeapp.core.time.currentTimeEpochSeconds()-120)
+   UserLocation.update(0.3,32.5,com.homeapp.core.time.currentTimeEpochSeconds()-20, accuracyMetres=2000f)
    assertEquals(0.3,result.await().lat)
   }finally{UserLocation.request=original;UserLocation.clear("test finished")}
  }

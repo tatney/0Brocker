@@ -88,8 +88,8 @@ class PostPropertyViewModel : ViewModel() {
     fun onVirtualTourChange(v: String) = _ui.update { it.copy(virtualTourUrl = v, error = null) }
     fun onTitleChange(v: String) = _ui.update { it.copy(title = v.take(60), error = null) }
     fun useCurrentMapPoint() {
-        val point=com.homeapp.features.services.map.UserLocation.point.value
-        _ui.update {it.copy(mapPoint=point,error=if(point==null) "Share your device location, then set the map pin while at the property" else null)}
+        val point=com.homeapp.features.services.map.UserLocation.precisePoint()
+        _ui.update {it.copy(mapPoint=point,error=if(point==null) "Get a fresh location accurate to 25 m or better, then confirm it while at the property." else null)}
     }
     fun removeMapPoint() = _ui.update {it.copy(mapPoint=null)}
     fun onLocationChange(v: String) = _ui.update { it.copy(location = v.take(60), error = null) }
