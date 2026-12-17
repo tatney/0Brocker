@@ -76,22 +76,24 @@ class AndroidPaymentSecurity(private val activity: FragmentActivity): DevicePaym
     override suspend fun status(owner: String)=withContext(Dispatchers.IO) {mutex.withLock {
         try {
             val record=load(owner)
-            PaymentLockStatus(record!=null,available(),record?.has("biometricData")==true)
+            val length=record?.optInt("pinLength",6)?:4
+            check(length==4||length==6)
+            PaymentLockStatus(record!=null,available(),record?.has("biometricData")==true,pinLength=length)
         }catch(_: Exception){PaymentLockStatus(true,available(),false,recoveryRequired=true)}
     }}
     private fun derive(pin: String,salt: ByteArray,algorithm: String,iterations: Int): ByteArray {
-        require(validPaymentPin(pin)) {"Enter a six-digit PIN"}
+        require(validPaymentPin(pin)||validPaymentPin(pin,6)) {"Enter your payment PIN"}
         require((algorithm=="PBKDF2WithHmacSHA256"&&iterations==600000)||(algorithm=="PBKDF2WithHmacSHA1"&&iterations==1300000))
         val chars=pin.toCharArray();val spec=PBEKeySpec(chars,salt,iterations,256)
         return try {SecretKeyFactory.getInstance(algorithm).generateSecret(spec).encoded}finally {chars.fill('\u0000');spec.clearPassword()}
     }
     private fun newRecord(pin: String): JSONObject {
-        require(validPaymentPin(pin)) {"Choose a six-digit PIN"}
+        require(validPaymentPin(pin)) {"Choose a four-digit PIN"}
         val salt=ByteArray(32).also(random::nextBytes)
         val algorithm=if(Build.VERSION.SDK_INT>=26)"PBKDF2WithHmacSHA256" else "PBKDF2WithHmacSHA1"
         val iterations=if(Build.VERSION.SDK_INT>=26)600000 else 1300000
         val hash=derive(pin,salt,algorithm,iterations)
-        return try {JSONObject().put("salt",encode(salt)).put("hash",encode(hash)).put("algorithm",algorithm).put("iterations",iterations).put("failures",0)}
+        return try {JSONObject().put("pinLength",4).put("salt",encode(salt)).put("hash",encode(hash)).put("algorithm",algorithm).put("iterations",iterations).put("failures",0)}
         finally {salt.fill(0);hash.fill(0)}
     }
     private fun bootCount()=Settings.Global.getInt(activity.contentResolver,Settings.Global.BOOT_COUNT,-1)
@@ -102,8 +104,8 @@ class AndroidPaymentSecurity(private val activity: FragmentActivity): DevicePaym
         return ((ms+999)/1000).coerceAtLeast(0)
     }
     private fun checkPin(owner: String,pin: String): JSONObject {
-        require(validPaymentPin(pin)) {"Enter a six-digit PIN"}
         val record=load(owner)?:error("Set your payment PIN first")
+        require(validPaymentPin(pin,record.optInt("pinLength",6))) {"Enter your current payment PIN"}
         val wait=remaining(record)
         check(wait==0L) {"Too many attempts. Try again in "+wait+" seconds."}
         val failures=(record.optInt("failures")+1).coerceAtMost(1000)
@@ -124,11 +126,18 @@ class AndroidPaymentSecurity(private val activity: FragmentActivity): DevicePaym
     }}
     override suspend fun verifyPin(owner: String,pin: String)=withContext(Dispatchers.IO) {mutex.withLock {checkPin(owner,pin);Unit}}
     override suspend fun changePin(owner: String,oldPin: String,newPin: String)=withContext(Dispatchers.IO) {mutex.withLock {
-        check(PaymentSecurity.access.unlocked(owner)) {"Unlock Payments first"}
-        val generation=PaymentSecurity.access.state.value.generation
-        checkPin(owner,oldPin);val record=newRecord(newPin)
-        check(PaymentSecurity.access.unlocked(owner)&&PaymentSecurity.access.state.value.generation==generation) {"Payments locked. Unlock and try again."}
-        save(owner,record);keys.deleteEntry(alias(owner,true))
+        require(validPaymentPin(newPin)) {"Choose a four-digit PIN"}
+        val before=PaymentSecurity.access.state.value
+        check(before.owner==owner&&before.foreground) {"Open payment security first"}
+        val previous=load(owner)?:error("Set your payment PIN first")
+        // Existing six-digit records can be migrated at the locked gate, but only with the old PIN.
+        check(previous.optInt("pinLength",6)==6||PaymentSecurity.access.unlocked(owner)) {"Unlock Payments first"}
+        checkPin(owner,oldPin)
+        val record=newRecord(newPin)
+        val after=PaymentSecurity.access.state.value
+        check(after.owner==owner&&after.foreground&&after.generation==before.generation) {"Payments locked. Unlock and try again."}
+        listOf("biometricData","biometricIv","biometricProof").forEach {field->if(previous.has(field))record.put(field,previous.getString(field))}
+        save(owner,record)
     }}
     private suspend fun authenticate(cipher: Cipher,enrolling: Boolean): Cipher=withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { continuation ->

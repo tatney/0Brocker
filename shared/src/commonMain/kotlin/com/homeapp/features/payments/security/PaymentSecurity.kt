@@ -8,6 +8,7 @@ data class PaymentLockStatus(
     val biometricAvailable: Boolean = false,
     val biometricEnabled: Boolean = false,
     val recoveryRequired: Boolean = false,
+    val pinLength: Int = 4,
 )
 interface DevicePaymentSecurity {
     suspend fun status(owner: String): PaymentLockStatus
@@ -48,7 +49,18 @@ object PaymentSecurity {
     val access=PaymentAccessController { monotonicSeconds() }
     val shellPayments=MutableStateFlow(false)
 }
-fun validPaymentPin(pin: String): Boolean = pin.length==6&&pin.all {it in '0'..'9'}
+fun validPaymentPin(pin: String, length: Int = 4): Boolean = length in setOf(4,6)&&pin.length==length&&pin.all {it in '0'..'9'}
+
+/** One automatic prompt per lock session; cancellation must leave the PIN fallback usable. */
+class PaymentBiometricAttempt {
+    private var attempted: UnlockTicket? = null
+    fun claim(ticket: UnlockTicket, status: PaymentLockStatus, foreground: Boolean, unlocked: Boolean): Boolean {
+        if(!foreground||unlocked||!status.configured||status.recoveryRequired||status.pinLength!=4||!status.biometricAvailable||!status.biometricEnabled||attempted==ticket)return false
+        attempted=ticket
+        return true
+    }
+    fun usePin(ticket: UnlockTicket) { attempted=ticket }
+}
 fun paymentViewModelKey(name: String): String = name+":"+PaymentSecurity.access.state.value.owner
 fun paymentPinDelaySeconds(failures: Int): Long = if(failures<5)0 else (30L shl ((failures-5)/5).coerceIn(0,6)).coerceAtMost(1800)
 fun isPaymentRoute(route: String): Boolean = route=="payments"||route.startsWith("payments/")||route.startsWith("home-services/payment/")||route.startsWith("home-services/payment-success/")

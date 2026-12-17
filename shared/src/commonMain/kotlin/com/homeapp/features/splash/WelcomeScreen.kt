@@ -16,9 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -96,13 +94,6 @@ private fun WelcomeBackdrop(modifier: Modifier) {
     Canvas(modifier) {
         repeat(30) { i ->
             drawCircle(WelcomeCream.copy(alpha = if (i % 4 == 0) .55f else .18f), if (i % 4 == 0) 1.5.dp.toPx() else .7.dp.toPx(), Offset(size.width * (i * 37 % 101) / 100f, size.height * (i * 23 % 97) / 100f))
-        }
-        listOf(.06f, .17f, .32f, .69f, .84f, .95f).forEachIndexed { i, x ->
-            val y = (18 + i % 3 * 30).dp.toPx(); val w = (22 + i % 2 * 5).dp.toPx(); val h = 38.dp.toPx(); val px = size.width * x
-            drawLine(Color(0x778D652A), Offset(px, 0f), Offset(px, y), .7.dp.toPx())
-            drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF55104C), Color(0xFF7D2F48))), Offset(px - w / 2, y), Size(w, h), CornerRadius(4.dp.toPx()))
-            val light = Offset(px, y + h * .64f)
-            drawCircle(Brush.radialGradient(listOf(Color(0xFFFFEDB3), Color(0x88E9B55A), Color.Transparent), light, w * .54f), w * .54f, light)
         }
     }
 }

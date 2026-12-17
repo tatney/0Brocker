@@ -16,7 +16,7 @@ The hero now offers to Contact, Pay Provider and to Bank Account. Your Wallet, R
 | My Rewards | Gift Cards & Rewards > My Rewards |
 | Membership rewards | Membership card in Gift Cards & Rewards |
 
-Navigation: the drawer has Payments overview and Payment history under Payments. The top-right wallet shortcut is labeled View wallet balance and opens a balance-only dialog. Bottom navigation remains Home, Property, Services and Payments. Payments requires a six-digit device PIN, with optional fingerprint unlock on eligible Android devices; see [Payment security](PAYMENT-SECURITY.md). Legacy wallet keys and restored WALLET tab state resolve to Payments. The former RewardsWalletScreen and standalone shell destination were removed. No balance or history data was deleted.
+Navigation: the drawer has Payments overview and Payment history under Payments. The top-right wallet shortcut is labeled View wallet balance and authenticates before opening a balance-only dialog. Bottom navigation remains Home, Property, Services and Payments. The wallet and Payments use automatic fingerprint unlock on eligible Android devices, with a four-digit device PIN fallback; see [Payment security](PAYMENT-SECURITY.md). Legacy wallet keys and restored WALLET tab state resolve to Payments. The former RewardsWalletScreen and standalone shell destination were removed. No balance or history data was deleted.
 
 ## Deposits and payment reviews
 

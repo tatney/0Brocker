@@ -28,8 +28,9 @@ class PaymentSecurityTest {
         gate.expire();assertTrue(gate.state.value.generation>old)
     }
     @Test fun pinValidationAndEscalatingRetryDelay() {
-        assertTrue(validPaymentPin("001234"))
-        for(pin in listOf("12345","1234567","12 456","１２３４５６","abcdef",""))assertFalse(validPaymentPin(pin))
+        assertTrue(validPaymentPin("0012"))
+        assertTrue(validPaymentPin("001234",6)) // Existing records only, for old-PIN migration.
+        for(pin in listOf("123","12345","123456","12 4","１２３４","abcd",""))assertFalse(validPaymentPin(pin))
         assertEquals(0,paymentPinDelaySeconds(4));assertEquals(30,paymentPinDelaySeconds(5))
         assertEquals(60,paymentPinDelaySeconds(10));assertEquals(1800,paymentPinDelaySeconds(999))
     }
@@ -38,5 +39,26 @@ class PaymentSecurityTest {
             Routes.SEND_MONEY,Routes.TRANSACTIONS,Routes.SERVICE_PAYMENT,Routes.PAYMENT_SUCCESS,Routes.servicePayment(17)))
             assertTrue(isPaymentRoute(route),route)
         for(route in listOf(Routes.MAIN,Routes.PROPERTY_MAP,Routes.AUTH,Routes.MY_BOOKINGS))assertFalse(isPaymentRoute(route),route)
+    }
+    @Test fun fingerprintAutomaticallyPromptsOnceThenAllowsPinFallback() {
+        val policy=PaymentBiometricAttempt()
+        val ready=PaymentLockStatus(true,true,true)
+        val first=UnlockTicket("alice",1)
+        assertFalse(policy.claim(first,ready,false,false))
+        assertFalse(policy.claim(first,ready,true,true))
+        assertTrue(policy.claim(first,ready,true,false))
+        assertFalse(policy.claim(first,ready,true,false)) // Cancellation/recomposition cannot prompt again.
+        val next=UnlockTicket("alice",2)
+        policy.usePin(next)
+        assertFalse(policy.claim(next,ready,true,false))
+        assertTrue(policy.claim(UnlockTicket("alice",3),ready,true,false))
+        assertTrue(policy.claim(UnlockTicket("bob",3),ready,true,false))
+    }
+    @Test fun unavailableFingerprintAndLegacyPinRequirePinEntry() {
+        val ticket=UnlockTicket("alice",1)
+        for(status in listOf(PaymentLockStatus(false,true,false),PaymentLockStatus(true,false,true),
+            PaymentLockStatus(true,true,false),PaymentLockStatus(true,true,true,recoveryRequired=true),
+            PaymentLockStatus(true,true,true,pinLength=6)))
+            assertFalse(PaymentBiometricAttempt().claim(ticket,status,true,false))
     }
 }

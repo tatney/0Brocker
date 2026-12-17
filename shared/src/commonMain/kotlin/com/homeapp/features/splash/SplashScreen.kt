@@ -3,7 +3,6 @@ package com.homeapp.features.splash
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import com.homeapp.core.widgets.*
 import com.homeapp.core.theme.JakartaFontFamily
 import androidx.compose.foundation.background
@@ -54,7 +53,6 @@ fun SplashScreen(onFinished: (Boolean) -> Unit) {
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF440850),Color(0xFF2D0537),Color(0xFF16001D))))) {
         Canvas(Modifier.fillMaxSize()) {
             repeat(45){i->val x=size.width*((i*37%101)/100f);val y=size.height*((i*19%97)/100f);drawCircle(Color(0xFFFBBF24).copy(alpha=if(i%3==0).6f else .18f),(if(i%3==0)1.5f else 1f).dp.toPx(),Offset(x,y))}
-            listOf(.08f,.24f,.72f,.91f).forEachIndexed{index,x->val top=(34+index%2*23).dp.toPx();val w=26.dp.toPx();val h=42.dp.toPx();val px=size.width*x;drawLine(Color(0x66FBBF24),Offset(px,0f),Offset(px,top),1.dp.toPx());drawRoundRect(Brush.verticalGradient(listOf(Color(0xFF6B174D),Color(0xFFD97706))),Offset(px-w/2,top),Size(w,h),androidx.compose.ui.geometry.CornerRadius(5.dp.toPx()));drawLine(Color(0xFFFCD34D),Offset(px-w/2,top+4.dp.toPx()),Offset(px+w/2,top+4.dp.toPx()),1.dp.toPx());drawLine(Color(0xFFD97706),Offset(px,top+h),Offset(px,top+h+14.dp.toPx()),2.dp.toPx())}
 
         }
         Column(Modifier.align(Alignment.Center).fillMaxWidth().padding(horizontal=28.dp),horizontalAlignment=Alignment.CenterHorizontally) {

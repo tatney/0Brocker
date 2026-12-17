@@ -91,7 +91,13 @@ fun AppShell(
 ) {
     var tabName by rememberSaveable { mutableStateOf(ShellTab.HOME.name) }
     var settingsReturn by rememberSaveable { mutableStateOf(ShellTab.HOME.name) }
+    var balanceOpen by rememberSaveable { mutableStateOf(false) }
+    fun closeBalance() {
+        com.homeapp.features.payments.security.PaymentSecurity.access.lock()
+        balanceOpen=false
+    }
     fun selectTab(destination: ShellTab) {
+        if(balanceOpen)closeBalance()
         if(destination==ShellTab.SETTINGS && tabName!=ShellTab.SETTINGS.name)settingsReturn=tabName
         if(destination!=ShellTab.ARRIVAL)com.homeapp.features.arrival.ArrivalRuntime.incomingInvite.value=null
         val public = destination in setOf(ShellTab.HOME, ShellTab.PROPERTY, ShellTab.SERVICES, ShellTab.PLANS, ShellTab.ARRIVAL, ShellTab.SETTINGS)
@@ -112,16 +118,14 @@ fun AppShell(
 
     // Back from any tab returns to Home rather than exiting the app.
     @OptIn(ExperimentalComposeUiApi::class)
-    BackHandler(enabled = tab != ShellTab.HOME) {
-        selectTab(ShellTab.HOME)
+    BackHandler(enabled = balanceOpen || tab != ShellTab.HOME) {
+        if(balanceOpen)closeBalance() else selectTab(ShellTab.HOME)
     }
 
     var menuOpen by rememberSaveable { mutableStateOf(false) }
-    var balanceOpen by rememberSaveable { mutableStateOf(false) }
     val accountAction=com.homeapp.core.widgets.LocalAccountAction.current
-    if(balanceOpen && signedIn)com.homeapp.features.payments.WalletBalanceDialog {balanceOpen=false}
     LaunchedEffect(signedIn) {if(!signedIn)balanceOpen=false}
-    androidx.compose.runtime.SideEffect { com.homeapp.features.payments.security.PaymentSecurity.shellPayments.value=tab==ShellTab.PAYMENTS }
+    androidx.compose.runtime.SideEffect { com.homeapp.features.payments.security.PaymentSecurity.shellPayments.value=tab==ShellTab.PAYMENTS || balanceOpen }
     var planPropertyType by rememberSaveable {mutableStateOf("Residential")}
     var planInfo by rememberSaveable { mutableStateOf<String?>(null) }
     if (planInfo != null) AlertDialog(onDismissRequest = { planInfo = null }, title = { Text(planInfo!!) }, text = { Text("Contact our team to discuss available plans for your property.") }, confirmButton = { TextButton(onClick = { planInfo = null; selectTab(ShellTab.CHAT) }) { Text("Contact team") } }, dismissButton = { TextButton(onClick = { planInfo = null }) { Text("Close") } })
@@ -149,7 +153,10 @@ fun AppShell(
             "commercialPlans" -> {planPropertyType="Commercial";selectTab(ShellTab.PLANS)}
         }
     }) }
-    CompositionLocalProvider(LocalOpenStorefrontMenu provides { menuOpen = true }, LocalOpenWalletBalance provides { accountAction("view your wallet balance") { balanceOpen=true } }) {
+    CompositionLocalProvider(LocalOpenStorefrontMenu provides { menuOpen = true }, LocalOpenWalletBalance provides { accountAction("view your wallet balance") {
+        com.homeapp.features.payments.security.PaymentSecurity.access.lock()
+        balanceOpen=true
+    } }) {
     com.homeapp.core.theme.SectionTheme(when (tab) {
         ShellTab.PROPERTY, ShellTab.WORKSPACES, ShellTab.LISTINGS, ShellTab.ACTIVITY -> com.homeapp.core.theme.AppSection.PROPERTY
         ShellTab.SERVICES, ShellTab.CHAT -> com.homeapp.core.theme.AppSection.SERVICES
@@ -177,7 +184,9 @@ fun AppShell(
                     .fillMaxWidth()
                     .weight(1f),
             ) {
-                when (tab) {
+                if(balanceOpen&&signedIn)com.homeapp.features.payments.security.PaymentAccessGate(onCancel={closeBalance()},destination="wallet") {
+                    com.homeapp.features.payments.WalletBalanceDialog {closeBalance()}
+                } else when (tab) {
                     ShellTab.HOME -> HomeDashboardScreen(
                         onArrival = { selectTab(ShellTab.ARRIVAL) },
                         onProperty = { selectTab(ShellTab.PROPERTY) },

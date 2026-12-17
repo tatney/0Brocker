@@ -1318,5 +1318,41 @@
       "shared/src/commonMain/kotlin/com/homeapp/features/payments/security/PaymentSecurity.kt",
       "shared/src/jvmTest/kotlin/com/homeapp/PaymentSecurityTest.kt"
     ]
+  },
+  {
+    "versionCode": 49,
+    "versionName": "1.0.0-preview.20261217.49",
+    "date": "2026-12-17",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-17T18:15:49.714Z",
+    "channel": "preview",
+    "buildType": "debug",
+    "applicationId": "com.homeapp.preview",
+    "commit": "5ad057c0ac07781d3a65dbb5df0a73c26282acdb",
+    "dirty": true,
+    "notes": "Protected wallet balance; automatic fingerprint with PIN fallback; four-digit PIN migration; remove hanging lights",
+    "apk": "apk/archive/2026-12-17-build-49-preview/Hive-preview-2026-12-17-build-49.apk",
+    "sha256": "3b3df9a11a030d0767887bfa32f71bd69b39ec91e3eb58fe437df13f3164774d",
+    "sourcePatch": "apk/archive/2026-12-17-build-49-preview/source.patch",
+    "untrackedSourceFiles": []
+  },
+  {
+    "versionCode": 50,
+    "versionName": "1.0.0-live.20261217.50",
+    "date": "2026-12-17",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-17T18:21:02.986Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "5ad057c0ac07781d3a65dbb5df0a73c26282acdb",
+    "dirty": true,
+    "notes": "Protect wallet balance; automatic fingerprint with Use PIN; four-digit PIN and verified old-PIN changes; remove loading and onboarding hanging lights",
+    "apk": "apk/archive/2026-12-17-build-50-live/Hive-live-2026-12-17-build-50.apk",
+    "sha256": "b987b20e8f6a1edfad24117f0d8845c329e5729866aa751bb13f7c403b64ca6a",
+    "sourcePatch": "apk/archive/2026-12-17-build-50-live/source.patch",
+    "untrackedSourceFiles": [
+      "androidApp/src/androidTest/kotlin/com/homeapp/PaymentGateDeviceTest.kt"
+    ]
   }
 ]
