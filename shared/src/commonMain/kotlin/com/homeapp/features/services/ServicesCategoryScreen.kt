@@ -67,6 +67,7 @@ fun ServicesCategoryScreen(
                 )
             }
         }
+        item { com.homeapp.features.coverage.CoveragePanel(viewModel.category) }
         if (professionals.isEmpty()) {
             item {
                 EmptyState(

@@ -62,6 +62,7 @@ fun PropertyMapScreen(onBack:()->Unit,onProperty:(Long)->Unit,viewModel:Property
                 FilterChip(selected=filter.listingType=="BUY",onClick={viewModel.onListingTypeChange("BUY")},label={StitchText("For Sale",12)})
             }
         }}
+        com.homeapp.features.coverage.CoveragePanel()
         Box(Modifier.weight(1f)) {
             if(list)LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
                 item{StitchText("${results.size} matching properties",16,weight=FontWeight.Bold)}

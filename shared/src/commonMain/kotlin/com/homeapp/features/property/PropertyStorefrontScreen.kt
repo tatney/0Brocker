@@ -121,6 +121,7 @@ fun PropertyHubScreen(
         LazyColumn(Modifier.weight(1f).background(ServicesBrand.Page),contentPadding=PaddingValues(bottom=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
             item {
                 StitchCategorySwitch(0,{},onHomeServices,onPayments)
+                com.homeapp.features.coverage.CoveragePanel()
                 Row(Modifier.fillMaxWidth().background(ServicesBrand.Soft).padding(horizontal=16.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically){
                     StitchText("✓  Direct owner properties · Zero brokerage",10,PropertyRose,FontWeight.Bold,Modifier.weight(1f));StitchText("Kampala",10,StitchMuted)
                 }

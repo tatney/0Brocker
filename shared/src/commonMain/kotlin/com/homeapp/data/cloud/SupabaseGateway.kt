@@ -84,6 +84,11 @@ object SupabaseGateway {
         else request("rest/v1/rpc/" + if (name == "property_catalog") "browse_properties" else "browse_providers", HttpMethod.Post, payload, false)
     }
     suspend fun arrivalInvitation(code: String): JsonElement = request("rest/v1/rpc/open_arrival_invitation",HttpMethod.Post,json("p_code" to code),false)
+    suspend fun launchCoverage(point: com.homeapp.features.services.map.GeoPoint?, capability: String): JsonObject =
+        request("rest/v1/rpc/launch_coverage",HttpMethod.Post,json("p_lat" to point?.lat,"p_lng" to point?.lng,"p_capability" to capability),identity.value!=null,reportError=false).jsonObject
+    suspend fun areaCatalog(name: String, area: String): JsonElement =
+        request("rest/v1/rpc/"+if(name=="property_catalog")"launch_area_properties" else "launch_area_providers",
+            HttpMethod.Post,json("p_area" to area),identity.value!=null,reportError=false)
     suspend fun read(path: String): JsonElement = request("rest/v1/$path",HttpMethod.Get)
     internal suspend fun serviceSearchCatalog(): JsonElement = request("rest/v1/rpc/service_search_catalog", HttpMethod.Post, json(), false)
     suspend fun write(path: String,payload: JsonElement,method: HttpMethod=HttpMethod.Post): JsonElement = request("rest/v1/$path",method,payload)

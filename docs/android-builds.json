@@ -1263,5 +1263,35 @@
       "docs/LOCATION-ACCURACY.md",
       "shared/src/jvmTest/kotlin/com/homeapp/LocationAccuracyTest.kt"
     ]
+  },
+  {
+    "versionCode": 46,
+    "versionName": "1.0.0-live.20261217.46",
+    "date": "2026-12-17",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-17T15:46:42.079Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "6bc171ff820ec95e2424a1c123cafd68d44cf86e",
+    "dirty": true,
+    "notes": "Configurable launch-area boundaries, per-service rollout, in-app launch updates and private 3D release controls; no launch areas enabled",
+    "apk": "apk/archive/2026-12-17-build-46-live/Hive-live-2026-12-17-build-46.apk",
+    "sha256": "2e472642d7f5b45ef61d3114746bd150fd048d7be5ebda8248f481cf1a098d73",
+    "sourcePatch": "apk/archive/2026-12-17-build-46-live/source.patch",
+    "untrackedSourceFiles": [
+      "admin/e2e/launch-areas.spec.js",
+      "admin/src/components/BoundaryEditor.jsx",
+      "admin/src/launch-areas.css",
+      "admin/src/lib/launch-map.js",
+      "admin/src/pages/LaunchAreas.jsx",
+      "admin/tests/area-rollout-db.test.mjs",
+      "docs/AREA-ROLLOUT.md",
+      "shared/src/commonMain/kotlin/com/homeapp/features/coverage/Coverage.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/features/coverage/CoveragePanel.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/CoverageTest.kt",
+      "supabase/migrations/20261217000000_area_rollout.sql",
+      "supabase/migrations/20261217001000_area_provider_reach.sql"
+    ]
   }
 ]

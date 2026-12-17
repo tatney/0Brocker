@@ -25,8 +25,10 @@ import { Reviews } from './pages/Reviews.jsx';
 import { Verification } from './pages/Verification.jsx';
 import { Marketplace } from './pages/Marketplace.jsx';
 import { AppActivity, MapCoverage } from './pages/AppActivity.jsx';
+import { LaunchAreas } from './pages/LaunchAreas.jsx';
 
 const NAV = [
+  { id: 'launch-areas', label: 'Launch areas', icon: MapPinned, component: LaunchAreas },
   { id: 'privacy', label: 'Privacy requests', icon: ShieldCheck, component: PrivacyRequests },
   { id: 'services', label: 'Services', icon: Wrench, component: Services },
   { id: 'marketplace', label: 'Marketplace', icon: Wrench, component: Marketplace },

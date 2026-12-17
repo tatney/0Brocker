@@ -99,6 +99,7 @@ fun ServicesHubScreen(
         LazyColumn(Modifier.weight(1f),contentPadding=PaddingValues(bottom=16.dp)) {
             item {
                 StitchCategorySwitch(1,onProperty,{clearSearch()},onPayments)
+                com.homeapp.features.coverage.CoveragePanel("SERVICES")
                 Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart=32.dp,bottomEnd=32.dp)).background(Brush.linearGradient(ServicesBrand.Gradient))) {
                     Canvas(Modifier.matchParentSize()) {var y=7.dp.toPx();while(y<size.height){var x=7.dp.toPx();while(x<size.width){drawCircle(Color.White.copy(alpha=.10f),.8.dp.toPx(),androidx.compose.ui.geometry.Offset(x,y));x+=14.dp.toPx()};y+=14.dp.toPx()}}
                     Column(Modifier.fillMaxWidth().padding(start=16.dp,end=16.dp,top=20.dp,bottom=32.dp),horizontalAlignment=Alignment.CenterHorizontally) {
@@ -221,6 +222,3 @@ private fun ServiceNavigation(cartSize: Int, onHome: () -> Unit, onServices: () 
         com.homeapp.core.widgets.AppBottomBarItem(label, icon, index == 1, onClick = action)
     })
 }
-
-
-

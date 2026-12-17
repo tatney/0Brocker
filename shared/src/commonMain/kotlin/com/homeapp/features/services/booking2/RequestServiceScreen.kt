@@ -100,6 +100,13 @@ fun RequestServiceScreen(
             }
 
             com.homeapp.core.widgets.BookingSteps(0)
+            provider?.let {
+                com.homeapp.features.coverage.CoveragePanel(
+                    capability=it.category,
+                    destination=requestDestination(state,com.homeapp.features.services.map.UserLocation.precisePoint()),
+                    destinationMode=true,
+                )
+            }
             val p = provider
             if (p != null) {
                 Spacer(Modifier.height(kSpaceMD))

@@ -7,8 +7,14 @@ import kotlinx.coroutines.flow.*
 import kotlinx.serialization.json.*
 import com.homeapp.core.time.currentTimeEpochSeconds
 
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+private fun <T> areaDiscoveryFlow(empty: T, block: suspend (com.homeapp.features.coverage.LaunchArea?) -> T): Flow<T> =
+    com.homeapp.features.coverage.CoverageSelection.choice.flatMapLatest { choice ->
+        cloudFlow(empty,allowGuest=true) { block(choice.area) }
+    }
+
 private fun catalogLocation(): JsonObject {
-    val location=com.homeapp.features.services.map.UserLocation.point.value
+    val location=com.homeapp.features.services.map.UserLocation.point.value.takeIf { com.homeapp.features.coverage.CoverageSelection.choice.value.useDevice }
     return json("p_lat" to location?.lat,"p_lng" to location?.lng)
 }
 internal fun provider(row: JsonObject) = ServiceProvider(
@@ -22,7 +28,7 @@ internal fun provider(row: JsonObject) = ServiceProvider(
 class CloudMarketplaceRepository: MarketplaceRepository {
     override suspend fun attachPhoto(bookingId: Long, photo: ServicePhoto) { SupabaseGateway.uploadPhoto(bookingId, photo) }
     override fun observePhotos(bookingId: Long) = cloudFlow(emptyList<String>(),setOf("booking_photos")) { SupabaseGateway.read("booking_photos?select=object_path&booking_id=eq.$bookingId&uploaded=eq.true").rows().map { SupabaseGateway.photoUrl(it.string("object_path")) } }
-    override fun observeAllProviders() = cloudFlow(emptyList<ServiceProvider>(),allowGuest=true) {
+    override fun observeAllProviders() = areaDiscoveryFlow(emptyList<ServiceProvider>()) { area ->
         try {
             val services = SupabaseGateway.serviceSearchCatalog().rows().map { row ->
                 com.homeapp.features.services.map.SearchService(row.string("name"), ServiceCategory.valueOf(row.string("category")),
@@ -33,7 +39,7 @@ class CloudMarketplaceRepository: MarketplaceRepository {
             com.homeapp.features.services.map.ServiceSearchCatalogue.services = services
         } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
         catch (_: Exception) { /* Keep the last dictionary while offline or before migration. */ }
-        SupabaseGateway.catalog("provider_catalog",catalogLocation()).rows().map(::provider)
+        (area?.let { SupabaseGateway.areaCatalog("provider_catalog",it.id) } ?: SupabaseGateway.catalog("provider_catalog",catalogLocation())).rows().map(::provider)
     }
     override fun observeProvidersByCategory(category: String) = observeAllProviders().map {rows->rows.filter {it.category.equals(category,true)}}
     override fun observeProviderById(id: Long) = observeAllProviders().map {rows->rows.firstOrNull {it.id==id}}
@@ -72,7 +78,7 @@ class CloudMarketplaceRepository: MarketplaceRepository {
 }
 class CloudPropertyRepository: PropertyRepository {
     private fun property(r: JsonObject) = Property(r.long("id"),r.string("title"),r.string("location"),r.string("city"),r.string("listing_type"),r.string("asset_type"),r.string("property_category"),r.long("price_ugx"),r.string("price_label"),r.double("rating"),true,r.string("bedrooms"),r.string("emoji"),1000000000000L+r.long("owner_id"),r.string("owner_name"),true,r.double("ownership_valid_until").toLong(),(r["map_latitude"] as? JsonPrimitive)?.doubleOrNull,(r["map_longitude"] as? JsonPrimitive)?.doubleOrNull,r.string("virtual_tour_url").takeIf { com.homeapp.features.property.validVirtualTourUrl(it) },r["tour_media"]?.toString() ?: "[]")
-    override fun observeAll() = cloudFlow(emptyList<Property>(),allowGuest=true) {SupabaseGateway.catalog("property_catalog").rows().map(::property)}
+    override fun observeAll() = areaDiscoveryFlow(emptyList<Property>()) { area -> (area?.let { SupabaseGateway.areaCatalog("property_catalog",it.id) } ?: SupabaseGateway.catalog("property_catalog")).rows().map(::property)}
     override fun search(query: String) = observeAll().map {it.filter {p->p.title.contains(query,true)||p.location.contains(query,true)||p.city.contains(query,true)}}
     override fun observeByType(type: String) = observeAll().map {it.filter {p->p.listingType==type}}
     override fun observeByFilters(listingType: String?,assetType: String?,category: String?) = observeAll().map {it.filter {p->(listingType==null||p.listingType==listingType)&&(assetType==null||p.assetType==assetType)&&(category==null||p.category==category)}}

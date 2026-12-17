@@ -135,16 +135,18 @@ fun ServiceMapScreen(
     val eligible by viewModel.providers.collectAsState()
     val all by remember{com.homeapp.data.AppContainer.marketplaceRepository.observeAllProviders()}.collectAsState(emptyList())
     val userLocation by viewModel.userLocation.collectAsState()
+    val coverageChoice by com.homeapp.features.coverage.CoverageSelection.choice.collectAsState()
+    val areaBrowsing = !coverageChoice.useDevice
     val deviceLocationStatus by UserLocation.status.collectAsState()
     var ratingOnly by rememberSaveable{mutableStateOf(false)}
     var notice by remember{mutableStateOf("")}
     val previewMap=com.homeapp.data.cloud.CloudRuntime.preview&&userLocation==null
-    val source=if(previewMap)all.filter{it.lat.isFinite()&&it.lng.isFinite()&&it.lat in -90.0..90.0&&it.lng in -180.0..180.0&&it.lng!=0.0}else eligible
+    val source=if(previewMap||areaBrowsing)all.filter{it.lat.isFinite()&&it.lng.isFinite()&&it.lat in -90.0..90.0&&it.lng in -180.0..180.0&&it.lng!=0.0}else eligible
     val hasSearch=uiState.searchQuery.isNotBlank()
     val displayed=serviceMapResults(source,uiState.searchQuery,uiState.selectedCategory,ratingOnly,uiState.sortBy)
     LaunchedEffect(displayed.map{it.id}){if(displayed.none{it.id==uiState.selectedProvider?.id})viewModel.onProviderSelect(displayed.firstOrNull())}
     val selected=displayed.firstOrNull{it.id==uiState.selectedProvider?.id}
-    val mapCenter = remember(userLocation, source.isNotEmpty()) { userLocation ?: source.firstOrNull()?.let { GeoPoint(it.lat,it.lng) } ?: GeoPoint(0.3476,32.5825) }
+    val mapCenter = remember(userLocation, source.firstOrNull()?.id,areaBrowsing) { (if(areaBrowsing)null else userLocation) ?: source.firstOrNull()?.let { GeoPoint(it.lat,it.lng) } ?: GeoPoint(0.3476,32.5825) }
     var routeRequested by remember { mutableStateOf(false) }
     var roadRoute by remember { mutableStateOf<com.homeapp.core.map.RoadRoute?>(null) }
     var routeBusy by remember { mutableStateOf(false) }
@@ -228,6 +230,8 @@ fun ServiceMapScreen(
                         TextButton(onClick={scope.launch{if(sheetState.bottomSheetState.currentValue==SheetValue.Expanded)sheetState.bottomSheetState.partialExpand() else sheetState.bottomSheetState.expand()}} ){Text(if(sheetState.bottomSheetState.currentValue==SheetValue.Expanded)"Collapse" else "Expand")}
                     }
                     Text(deviceLocationStatus, style=MaterialTheme.typography.bodySmall, color=ServicesBrand.Muted)
+                    com.homeapp.features.coverage.CoveragePanel(if(uiState.selectedCategory==ServiceCategory.ALL)"SERVICES" else uiState.selectedCategory.name)
+                    if(areaBrowsing) Text("Browsing an area. Availability is confirmed for your service address when booking.",style=MaterialTheme.typography.bodySmall)
                     TextButton(onClick={UserLocation.request()}) { Text("Refresh my location") }
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                         AssistChip(onClick=viewModel::toggleView,label={Text(if(uiState.isMapView)"View providers" else "Show map")},leadingIcon={Icon(if(uiState.isMapView)IconPerson else IconMap,null,Modifier.size(18.dp))})
@@ -241,7 +245,7 @@ fun ServiceMapScreen(
                             StitchIcon(selected.categoryIcon,ink,ServicesBrand.Soft,44)
                             Column(Modifier.weight(1f)) {
                                 StitchText(selected.name,16,ink,FontWeight.Bold)
-                                StitchText(selected.category+" | "+if(previewMap)"Sample profile" else selected.formatDistance(),12,ServicesBrand.Muted)
+                                StitchText(selected.category+" | "+if(previewMap)"Sample profile" else if(areaBrowsing)"Area provider" else selected.formatDistance(),12,ServicesBrand.Muted)
                                 StitchText("Rating "+selected.formatRating()+" | Diagnostic visit "+selected.formatPrice(),11,ink)
                             }
                         }
@@ -250,7 +254,7 @@ fun ServiceMapScreen(
                         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                             OutlinedButton(onClick={onProviderClick(selected.id)},modifier=Modifier.weight(1f)){Text("Profile")}
                             Button(onClick={accountAction("request a service") {
-                                val current=eligible.firstOrNull{it.id==selected.id}
+                                val current=if(areaBrowsing)selected else eligible.firstOrNull{it.id==selected.id}
                                 if(current!=null && com.homeapp.features.verification.VerificationPolicy.eligible(current,com.homeapp.core.time.currentTimeEpochSeconds()))onRequestService(current.id)
                                 else if(userLocation==null){UserLocation.request();notice="Share your location to check provider eligibility"}
                                 else notice="Provider availability is refreshing. Try again shortly."
@@ -280,7 +284,7 @@ fun ServiceMapScreen(
         ) {
             Box(Modifier.fillMaxSize()) {
                 if(uiState.isMapView)DiscoveryMapCanvas(
-                    displayed.map{p->DiscoveryPin(p.id,GeoPoint(p.lat,p.lng),if(previewMap)"Sample profile" else p.formatDistance()+" | Rating "+p.formatRating(),serviceCategory=serviceCategoryOf(p.category),providerName=p.name)},
+                    displayed.map{p->DiscoveryPin(p.id,GeoPoint(p.lat,p.lng),if(previewMap)"Sample profile" else if(areaBrowsing)"Rating "+p.formatRating() else p.formatDistance()+" | Rating "+p.formatRating(),serviceCategory=serviceCategoryOf(p.category),providerName=p.name)},
                     selected?.id,{id->viewModel.onProviderSelect(displayed.firstOrNull{it.id==id})},ServicesBrand.Primary,
                     Modifier.fillMaxSize(),mapCenter,userLocation,initialZoom=17,headerInsetDp=0,roadRoute=roadRoute,viewport=viewport,
                     compactControls=true,bottomInsetDp=visibleSheet.value.toInt(),
