@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import {handleAccountProfile} from '../../supabase/functions/account-profile/handler.ts';
 const owner='11111111-1111-4111-8111-111111111111';
-function fixture({passwordOk=true,configured=true,cleanupOk=true}={}) {
+function fixture({passwordOk=true,configured=true,cleanupOk=true,budget=true}={}) {
  const calls=[];const env={SUPABASE_URL:'https://example.invalid',SUPABASE_ANON_KEY:'anon',SUPABASE_SERVICE_ROLE_KEY:'server-only',...(configured?{ACCOUNT_IDENTITY_KEY:Buffer.alloc(32,7).toString('base64')}:{})};
  const fetcher=async(url,options={})=>{
   calls.push({url,options});
   if(url.endsWith('/auth/v1/user'))return Response.json({id:owner,email:'alice@example.invalid'});
+  if(url.endsWith('/rpc/reserve_edge_budget'))return Response.json({allowed:budget,retry_after:60});
   if(url.includes('/token?'))return Response.json(passwordOk?{user:{id:owner},access_token:'fresh-test-token'}:{},{status:passwordOk?200:400});
   if(url.endsWith('/object/list/profile-photos'))return Response.json([{id:'file',name:'avatar.png'}]);
   if(url.endsWith('/rpc/finalize_account_deletion'))return Response.json({}, {status:cleanupOk?200:500});
@@ -30,7 +31,12 @@ test('NIN uses authenticated owner, authenticated encryption, masked output and 
  await assert.rejects(crypto.subtle.decrypt({name:'AES-GCM',iv:Buffer.from(value.iv,'base64'),additionalData:new TextEncoder().encode('different-owner')},key,Buffer.from(value.data,'base64')));
 });
 test('NIN fails closed without server encryption configuration',async()=>{
- const f=fixture({configured:false});assert.equal((await f.run({action:'submit-nin',nin:'CM123456789012',consent:true})).status,503);assert(!f.calls.some(c=>c.url.includes('/rest/')));
+ const f=fixture({configured:false});assert.equal((await f.run({action:'submit-nin',nin:'CM123456789012',consent:true})).status,503);assert(!f.calls.some(c=>c.url.includes('/account_identity_private')));
+});
+test('account budgets stop expensive or destructive work with retry guidance',async()=>{
+ const f=fixture({budget:false});const response=await f.run({action:'delete-account',password:'password',confirmation:'DELETE'});
+ assert.equal(response.status,429);assert.equal(response.headers.get('Retry-After'),'60');
+ assert(!f.calls.some(c=>c.url.includes('/token?')||c.options.method==='DELETE'));
 });
 test('deletion requires exact confirmation and password reauthentication before any destructive call',async()=>{
  const f=fixture({passwordOk:false});assert.equal((await f.run({action:'delete-account',password:'wrong',confirmation:'DELETE'})).status,403);assert(!f.calls.some(c=>c.options.method==='DELETE'));

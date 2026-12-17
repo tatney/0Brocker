@@ -1,3 +1,4 @@
+import {reserveEdgeBudget} from '../_shared/request-budget.ts';
 type Options={env?:(name:string)=>string|undefined;fetcher?:typeof fetch};
 export async function handleAccountProfile(req:Request,options:Options={}) {
  const cors={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,apikey,content-type,x-client-info','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store'};
@@ -20,6 +21,8 @@ export async function handleAccountProfile(req:Request,options:Options={}) {
   let body;try{body=JSON.parse(new TextDecoder().decode(raw));}catch{return reply(400,{error:'Invalid request'});}
   if(body.action==='submit-nin') {
    if(body.consent!==true||typeof body.nin!=='string'||!(/^[A-Z0-9]{14}$/).test(body.nin))return reply(400,{error:'Enter your 14-character NIN and agree to identity review'});
+   const budget=await reserveEdgeBudget(request,server,user.id,'identity-submit');
+   if(!budget.allowed){const response=reply(429,{error:'Too many identity submissions. Please wait.'});response.headers.set('Retry-After',String(budget.retry_after));return response;}
    const encoded=env('ACCOUNT_IDENTITY_KEY');if(!encoded)return reply(503,{error:'Identity submission is not configured. Your NIN was not stored.'});
    const keyBytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));if(keyBytes.length!==32)return reply(503,{error:'Identity submission is not configured'});
    const key=await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['encrypt']);const iv=crypto.getRandomValues(new Uint8Array(12));
@@ -32,6 +35,8 @@ export async function handleAccountProfile(req:Request,options:Options={}) {
   }
   if(body.action==='delete-account') {
    if(body.confirmation!=='DELETE'||typeof body.password!=='string'||body.password.length<1||body.password.length>1024||!user.email)return reply(400,{error:'Current password and deletion confirmation required'});
+   const budget=await reserveEdgeBudget(request,server,user.id,'account-delete');
+   if(!budget.allowed){const response=reply(429,{error:'Too many account requests. Please wait.'});response.headers.set('Retry-After',String(budget.retry_after));return response;}
    const verified=await request('/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:anon,'Content-Type':'application/json'},body:JSON.stringify({email:user.email,password:body.password})});
    if(!verified.ok)return reply(403,{error:'Current password is incorrect'});
    const session=await verified.json();if(session.user?.id!==user.id)return reply(403,{error:'Account verification failed'});

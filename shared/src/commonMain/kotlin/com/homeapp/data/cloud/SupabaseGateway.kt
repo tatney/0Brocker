@@ -78,6 +78,11 @@ object SupabaseGateway {
     suspend fun logout() { request("auth/v1/logout",HttpMethod.Post) }
     suspend fun rpc(name: String,payload: JsonObject = json(),reportError:Boolean=true): JsonElement = request("rest/v1/rpc/$name",HttpMethod.Post,payload,reportError=reportError)
     suspend fun function(name: String,payload: JsonObject): JsonElement = request("functions/v1/$name",HttpMethod.Post,payload)
+    suspend fun discoveryPage(kind:String,query:String,filters:JsonObject,cursor:String?):JsonObject =
+        request("rest/v1/rpc/discovery_page",HttpMethod.Post,JsonObject(mapOf(
+            "p_kind" to JsonPrimitive(kind),"p_query" to JsonPrimitive(query.take(120)),"p_filters" to filters,
+            "p_cursor" to (cursor?.let{Json.parseToJsonElement(it)}?:JsonNull),"p_limit" to JsonPrimitive(30)
+        )),authenticated=identity.value!=null,reportError=false).jsonObject
     suspend fun catalog(name: String, payload: JsonObject = json()): JsonElement {
         require(name == "property_catalog" || name == "provider_catalog") { "Only discovery catalogs support guest reads" }
         return if (identity.value != null) rpc(name, payload)
@@ -114,6 +119,10 @@ object SupabaseGateway {
         }
         val body=response.bodyAsText()
         if(response.status.value !in 200..299) {
+            if(response.status.value==429) {
+                val seconds=response.headers["Retry-After"]?.toLongOrNull()?.coerceIn(1,86400)?:60
+                throw CloudRateLimitException(seconds)
+            }
             val message=runCatching {Json.parseToJsonElement(body).jsonObject.let {it.string("msg",it.string("message",it.string("error_description","Cloud request failed (${response.status.value})")))}}.getOrDefault("Cloud request failed (${response.status.value})")
             if(reportError)error.value=message; throw IllegalStateException(message)
         }
@@ -175,11 +184,23 @@ object ServicePhotoPicker {
 @OptIn(ExperimentalCoroutinesApi::class)
 internal fun <T> cloudFlow(empty: T, realtimeTables: Set<String> = emptySet(), allowGuest: Boolean = false, block: suspend () -> T): Flow<T> = SupabaseGateway.identity.flatMapLatest { id ->
     if(id==null && !allowGuest) flowOf(empty) else flow {
-        val fallback = flow { emit(Unit); while(currentCoroutineContext().isActive) {delay(8000);emit(Unit)} }
+        emit(empty) // Clear the previous account before starting its replacement request.
+        var failures=0
+        var retryAfter=0L
+        val fallback = flow { emit(Unit); while(currentCoroutineContext().isActive) {delay(cloudRefreshDelay(failures,retryAfter));emit(Unit)} }
         val triggers = if(realtimeTables.isEmpty()) fallback else merge(fallback,
             SupabaseRealtime.invalidations.filter {it=="*" || it in realtimeTables}.map {Unit})
         triggers.conflate().collect {
-            try {emit(block())} catch(e: Exception) {if(e is CancellationException) throw e;SupabaseGateway.error.value=e.message;emit(empty)}
+            try {emit(block());failures=0;retryAfter=0} catch(e: Exception) {
+                if(e is CancellationException) throw e
+                failures++;retryAfter=(e as? CloudRateLimitException)?.retryAfterSeconds?:0
+                SupabaseGateway.error.value=e.message
+                // Do not erase a useful same-account snapshot during a temporary outage.
+                delay(cloudRefreshDelay(failures,retryAfter))
+            }
         }
     }
 }
+
+class CloudRateLimitException(val retryAfterSeconds:Long):IllegalStateException("Too many requests. Try again in $retryAfterSeconds seconds.")
+internal fun cloudRefreshDelay(failures:Int,retryAfter:Long):Long = maxOf(20000L*(1L shl failures.coerceIn(0,3)),retryAfter.coerceIn(0,86400)*1000)

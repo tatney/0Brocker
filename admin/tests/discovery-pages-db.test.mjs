@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {PGlite} from '@electric-sql/pglite';
+
+test('keyset search pages preserve ordering, filters, privacy and page bounds',async()=>{
+ const pg=new PGlite(),q=(s,p=[])=>pg.query(s,p);
+ const user='11111111-1111-4111-8111-111111111111',area='22222222-2222-4222-8222-222222222222';
+ try {
+  await pg.exec(`create role anon;create role authenticated;create role service_role;create role authenticator;
+   create schema auth;create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+   grant usage on schema auth to anon,authenticated;
+   create function verification_ai_consent(uuid) returns boolean language sql as $$select true$$;
+   create table fixtures(kind text,r jsonb);create table property_favorites(user_id uuid,property_id bigint);
+   create table service_definitions(name text,category text,keywords text[],active boolean);
+   insert into service_definitions values('Pipe repairs','PLUMBING',array['leak','tap'],true);
+   create function verification_distance_km(double precision,double precision,double precision,double precision) returns double precision language sql as $$select abs($1-$3)+abs($2-$4)$$;
+   create function property_catalog() returns setof jsonb language sql as $$select r from fixtures where kind='property'$$;
+   create function browse_properties() returns setof jsonb language sql as $$select r-'owner_id' from property_catalog() r$$;
+   create function provider_catalog(double precision default null,double precision default null) returns setof jsonb language sql as $$select r from fixtures where kind='provider'$$;
+   create function browse_providers(double precision default null,double precision default null) returns setof jsonb language sql as $$select r-'technician_identity' from provider_catalog() r$$;
+   create function launch_area_properties(uuid) returns setof jsonb language sql as $$select r from browse_properties() r where r->>'area'=$1::text$$;
+   create function launch_area_providers(uuid) returns setof jsonb language sql as $$select r from browse_providers() r where r->>'area'=$1::text$$;`);
+  for(const file of ['20261218000000_request_budgets.sql','20261218001000_discovery_pages.sql'])await pg.exec(await readFile(new URL('../../supabase/migrations/'+file,import.meta.url),'utf8'));
+  for(let id=1;id<=77;id++)await q('insert into fixtures values($1,$2)',['property',JSON.stringify({id,title:id===70?'Target house':'House '+id,city:'Test town',listing_type:id%2?'RENT':'BUY',asset_type:'HOUSE',property_category:'RESIDENTIAL',price_ugx:id*100,rating:4,owner_id:123,area:id>60?area:null})]);
+  await q('insert into fixtures values($1,$2)',['provider',JSON.stringify({id:100,name:'Synthetic plumber',category:'PLUMBING',rating:5,price_from:200,lat:0,lng:32,technician_identity:user})]);
+  await q('insert into property_favorites values($1,70)',[user]);
+  const page=async(kind='property',term='',filters={},cursor=null,size=30)=>(await q('select discovery_page($1,$2,$3,$4,$5) r',[kind,term,JSON.stringify(filters),cursor?JSON.stringify(cursor):null,size])).rows[0].r;
+  await pg.exec('set role anon');
+  let cursor=null,ids=[];
+  do {const p=await page('property','',{},cursor);assert(p.items.length<=30);assert(p.items.every(r=>!('owner_id' in r)));ids.push(...p.items.map(r=>r.id));cursor=p.next_cursor;}while(cursor);
+  assert.deepEqual(ids,Array.from({length:77},(_,i)=>i+1));assert.equal(new Set(ids).size,77);
+  assert.deepEqual((await page('property','Target')).items.map(r=>r.id),[70]);
+  assert.deepEqual((await page('property','town Target')).items.map(r=>r.id),[70]);
+  await assert.rejects(page(null),/Invalid/);
+  await assert.rejects(page('property','',null),/Invalid/);
+  assert.deepEqual((await page('property','',{id:75})).items.map(r=>r.id),[75]);
+  assert.equal((await page('property','',{listing_type:'RENT',max_price:1000})).items.length,5);
+  assert.equal((await page('property','',{area})).items.length,17);
+  assert.deepEqual((await page('property','',{sort:'PRICE_DESC'},null,3)).items.map(r=>r.id),[77,76,75]);
+  const service=await page('provider','leak');assert.equal(service.items.length,1);assert(!('technician_identity' in service.items[0]));
+  for(const size of [0,101,-1])await assert.rejects(page('property','',{},null,size),/Invalid/);
+  await assert.rejects(page('property','x'.repeat(121)),/Invalid/);
+  await assert.rejects(page('property','',{},{}),/Invalid/);
+  await pg.exec('begin read only');await assert.rejects(page(),/read-only/);await pg.exec('rollback');
+  await pg.exec('set role authenticated');await q("select set_config('request.jwt.claim.sub',$1,false)",[user]);
+  assert.deepEqual((await page('property','',{favorites:true})).items.map(r=>r.id),[70]);
+  assert.equal((await page('property','Target')).items[0].owner_id,123);
+ }finally{await pg.close();}
+});

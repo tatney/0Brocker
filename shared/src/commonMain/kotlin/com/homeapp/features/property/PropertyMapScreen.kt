@@ -30,7 +30,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun PropertyMapScreen(onBack:()->Unit,onProperty:(Long)->Unit,viewModel:PropertyViewModel=viewModel{PropertyViewModel()}) {
     val results by viewModel.properties.collectAsState()
-    val catalogue by remember { AppContainer.propertyRepository.observeAll() }.collectAsState(emptyList())
+    val catalogue=if(CloudRuntime.enabled)results else AppContainer.propertyRepository.observeAll().collectAsState(emptyList()).value
+    val paging by viewModel.paging.collectAsState()
     val query by viewModel.searchQuery.collectAsState()
     val filter by viewModel.filter.collectAsState()
     val auth by AppContainer.authRepository.observeSession().collectAsState(AuthState.SignedOut)
@@ -63,10 +64,11 @@ fun PropertyMapScreen(onBack:()->Unit,onProperty:(Long)->Unit,viewModel:Property
             }
         }}
         com.homeapp.features.coverage.CoveragePanel()
+        if(CloudRuntime.enabled)DiscoveryPagingControls(paging,viewModel::loadMore,viewModel::refresh)
         Box(Modifier.weight(1f)) {
             if(list)LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
                 item{StitchText("${results.size} matching properties",16,weight=FontWeight.Bold)}
-                if(results.isEmpty())item{EmptyState("No matching properties",subtitle="Try another area or clear the filters.")}
+                if(results.isEmpty()&&!paging.loading&&paging.error==null)item{EmptyState("No matching properties",subtitle="Try another area or clear the filters.")}
                 items(results,key={it.id}){property->PropertyCard(property){onProperty(property.id)}}
             }else{
                 DiscoveryMapCanvas(pins,selected,{selected=it},Color(0xFFEF3340),Modifier.fillMaxSize(),pins.firstOrNull { it.id == selected }?.point ?: pins.firstOrNull()?.point ?: center,viewport=viewport)

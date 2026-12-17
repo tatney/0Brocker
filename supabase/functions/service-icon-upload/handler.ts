@@ -1,4 +1,5 @@
 import {canonicalIconPng,MAX_ICON_BYTES} from './png.ts';
+import {reserveEdgeBudget} from '../_shared/request-budget.ts';
 
 type Options={env?:(name:string)=>string|undefined;fetcher?:typeof fetch};
 export async function handleServiceIconUpload(req:Request,options:Options={}) {
@@ -26,6 +27,8 @@ export async function handleServiceIconUpload(req:Request,options:Options={}) {
   const raw=new Uint8Array(size);let offset=0;for(const p of parts){raw.set(p,offset);offset+=p.length;}
   let body;try{body=JSON.parse(new TextDecoder().decode(raw));}catch{return reply(400,{error:'Valid image request required'});}
   if(typeof body?.label!=='string'||body.label.trim().length<2||body.label.trim().length>60||typeof body.png!=='string'||body.png.length>174764||!(/^[A-Za-z0-9+/]+={0,2}$/).test(body.png))return reply(400,{error:'Icon name and PNG image required'});
+  const budget=await reserveEdgeBudget(request,serverHeaders,user.id,'icon-upload');
+  if(!budget.allowed){const response=reply(429,{error:'Please wait before uploading more icons'});response.headers.set('Retry-After',String(budget.retry_after));return response;}
   let image:Uint8Array<ArrayBuffer>;
   try {const decoded=Uint8Array.from(atob(body.png),c=>c.charCodeAt(0));if(decoded.length>MAX_ICON_BYTES)throw Error();image=await canonicalIconPng(decoded);}catch{return reply(400,{error:'Choose a valid PNG or WebP image and upload it through the icon picker'});}
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',image)),b=>b.toString(16).padStart(2,'0')).join('');
@@ -42,9 +45,6 @@ export async function handleServiceIconUpload(req:Request,options:Options={}) {
    if((await stale.json()).length!==1)return reply(409,{error:'This icon is being uploaded. Try again shortly'});
    await request('/storage/v1/object/service-icons',{method:'DELETE',headers:{...serverHeaders,'Content-Type':'application/json'},body:JSON.stringify({prefixes:[found.id+'.png']})});
   }
-  const recent=await request('/rest/v1/service_icon_assets?select=id&created_by=eq.'+user.id+'&created_at=gte.'+encodeURIComponent(new Date(Date.now()-60000).toISOString())+'&limit=10',{headers:serverHeaders});
-  if(!recent.ok)throw Error('Library unavailable');
-  if((await recent.json()).length>=10)return reply(429,{error:'Please wait a minute before uploading more icons'});
   const id=crypto.randomUUID();
   const reserved=await request('/rest/v1/service_icon_assets',{method:'POST',headers:{...serverHeaders,'Content-Type':'application/json'},body:JSON.stringify({id,label:body.label.trim(),image_hash:hash,created_by:user.id,published:false})});
   if(reserved.status===409)return reply(409,{error:'This icon is being uploaded. Try again shortly'});

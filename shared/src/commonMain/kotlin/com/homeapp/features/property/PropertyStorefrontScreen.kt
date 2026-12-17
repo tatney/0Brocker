@@ -82,7 +82,10 @@ fun PropertyHubScreen(
     var calculator by rememberSaveable { mutableStateOf(false) }
     var receipts by rememberSaveable { mutableStateOf(false) }
     var priceGuide by rememberSaveable { mutableStateOf(false) }
-    val allProperties by remember { AppContainer.propertyRepository.observeAll() }.collectAsState(initial = emptyList())
+    val allProperties by viewModel.properties.collectAsState()
+    val paging by viewModel.paging.collectAsState()
+    LaunchedEffect(locality,selected) { viewModel.applySearch(locality,PropertyFilter(
+        listingType=when(selected){"Buy"->"BUY";"Rent"->"RENT";else->null},category=if(selected=="Commercial")"COMMERCIAL" else null)) }
     val buyProperties = filterProperties(allProperties, locality, PropertyFilter(listingType = "BUY", assetType = "HOUSE"))
     BackHandler(enabled = results) { results = false }
     val search = {
@@ -103,8 +106,8 @@ fun PropertyHubScreen(
         onDismissRequest = { priceGuide = false },
         title = { Text("Property Price Guide") },
         text = { Column {
-            Text("Compare asking prices in the available app listings. These are listing prices, not an independent valuation.", fontSize = 13.sp)
-            Text(if (buyProperties.isEmpty()) "No matching homes for sale. Try another locality." else "${buyProperties.size} matching homes for sale\nUGX ${buyProperties.minOf { it.priceUgx }} - ${buyProperties.maxOf { it.priceUgx }}", Modifier.padding(top = 14.dp))
+            Text("Compare asking prices in the loaded listings. Load more results to include more homes. These are asking prices, not an independent valuation.", fontSize = 13.sp)
+            Text(if(paging.loading) "Loading homes for sale…" else if (buyProperties.isEmpty()) "No matching homes for sale loaded. Try another locality or load more results." else "${buyProperties.size} loaded homes for sale\nUGX ${buyProperties.minOf { it.priceUgx }} - ${buyProperties.maxOf { it.priceUgx }}", Modifier.padding(top = 14.dp))
         } },
         confirmButton = { TextButton(onClick = { priceGuide = false; search() }) { Text("Browse homes") } },
         dismissButton = { TextButton(onClick = { priceGuide = false }) { Text("Close") } },
@@ -162,11 +165,12 @@ fun PropertyHubScreen(
                 Row(Modifier.padding(horizontal=16.dp),verticalAlignment=Alignment.CenterVertically){Column(Modifier.weight(1f)){StitchText("Explore Properties",17,weight=FontWeight.ExtraBold);StitchText("Find your next place to call home",10,StitchMuted)};TextButton(onClick=onSavedClick){StitchText("Saved  ›",11,PropertyRose,FontWeight.Bold)}}
             }
             val matches=filterProperties(allProperties,locality,PropertyFilter(listingType=when(selected){"Buy"->"BUY";"Rent"->"RENT";else->null},category=if(selected=="Commercial")"COMMERCIAL" else null))
-            if(matches.isEmpty())item{EmptyState("No matching properties",subtitle="Try a different locality or listing type.",actionLabel="Clear search",onAction={locality=""})}
+            if(matches.isEmpty()&&!paging.loading&&paging.error==null)item{EmptyState("No matching properties",subtitle="Try a different locality or listing type.",actionLabel="Clear search",onAction={locality=""})}
             items(if (results) matches else matches.take(3),key={it.id}){property->Box(Modifier.padding(horizontal=16.dp)){StitchPropertyCard(property){onPropertyClick(property.id)}}}
             if (!results && matches.size > 3) item {
                 TextButton(onClick = { results = true }, modifier = Modifier.fillMaxWidth()) { StitchText("View all ${matches.size} properties  →", 12, PropertyTeal, FontWeight.Bold) }
             }
+            if(com.homeapp.data.cloud.CloudRuntime.enabled)item{DiscoveryPagingControls(paging,{results=true;viewModel.loadMore()},viewModel::refresh)}
             item {
                 PropertyFeature("Packers & Movers", "Find moving professionals and plan your next move.", Res.drawable.property_truck, onPackersMovers)
                 PropertyPlanRail("Assisted property plans", listOf(
@@ -184,7 +188,7 @@ fun PropertyHubScreen(
                 PropertySection("Tools & insights") {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         PropertyToolCard("Rent receipt", "Create a draft receipt to share with your landlord.", IconList) { receipts = true }
-                        PropertyToolCard("Price guide", "Compare asking prices in available listings.", IconChart) { priceGuide = true }
+                        PropertyToolCard("Price guide", "Compare asking prices in available listings.", IconChart) { selected="Buy"; priceGuide = true }
                         PropertyToolCard("Rent budget", "Plan rent around your monthly income.", IconGauge) { calculator = true }
                     }
                 }

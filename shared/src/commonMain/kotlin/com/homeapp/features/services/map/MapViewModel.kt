@@ -13,6 +13,12 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import com.homeapp.data.cloud.*
 
 data class MapUiState(
     val searchQuery: String = "",
@@ -38,16 +44,40 @@ class MapViewModel : ViewModel() {
 
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+    private val pager=DiscoveryPager<ServiceProvider>(viewModelScope){it.id}
+    val paging=pager.state
+    fun loadMore()=pager.loadMore()
+    fun refresh()=pager.refresh()
+    init {
+        if(CloudRuntime.enabled)viewModelScope.launch {
+            combine(_uiState.map{Triple(it.searchQuery,it.selectedCategory,it.sortBy)}.distinctUntilChanged(),userLocation,
+                com.homeapp.features.coverage.CoverageSelection.choice,SupabaseGateway.identity) {search,location,choice,identity ->
+                Pair(Triple(search,location,choice),identity)
+            }.collectLatest { (request,_) ->
+                val (search,location,choice)=request
+                val point=location.takeIf{choice.useDevice}
+                pager.reset {cursor ->
+                    if(cursor==null)delay(350)
+                    discoveryPage("provider",search.first,json("area" to choice.area?.id,
+                        "category" to search.second.name.takeUnless{it=="ALL"},"sort" to search.third.name,"lat" to point?.lat,"lng" to point?.lng),cursor,::provider)
+                }
+            }
+        }
+    }
 
     val providers: StateFlow<List<ServiceProvider>> =
         combine(
-            AppContainer.marketplaceRepository.observeAllProviders(),
+            if(CloudRuntime.enabled)paging.map{it.items} else AppContainer.marketplaceRepository.observeAllProviders(),
             _uiState,
             userLocation,
             AppContainer.authRepository.observeSession(),
             androidx.compose.runtime.snapshotFlow { ServiceSearchCatalogue.services },
         ) { allProviders, state, location, auth, _ ->
-            nearbyMatches(allProviders,location,state.selectedCategory,state.searchQuery,state.sortBy,com.homeapp.core.time.currentTimeEpochSeconds(),publicCatalogue=auth !is com.homeapp.data.model.AuthState.SignedIn)
+            // Hosted pages are server-qualified search snapshots. Detail and booking requests
+            // revalidate eligibility; expiring a snapshot must not silently remove earlier pages.
+            if(CloudRuntime.enabled)allProviders else nearbyMatches(allProviders,location,
+                state.selectedCategory,state.searchQuery,
+                state.sortBy,com.homeapp.core.time.currentTimeEpochSeconds(),publicCatalogue=auth !is com.homeapp.data.model.AuthState.SignedIn)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     fun onSearchQueryChange(query: String) {

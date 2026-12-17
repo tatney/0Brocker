@@ -1354,5 +1354,64 @@
     "untrackedSourceFiles": [
       "androidApp/src/androidTest/kotlin/com/homeapp/PaymentGateDeviceTest.kt"
     ]
+  },
+  {
+    "versionCode": 51,
+    "versionName": "1.0.0-live.20261217.51",
+    "date": "2026-12-17",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-17T18:50:37.688Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "1c03e3a4c637761cceadfe69b3be6707028e4103",
+    "dirty": true,
+    "notes": "Add server request budgets, bounded discovery paging, retry backoff and production readiness checks",
+    "apk": "apk/archive/2026-12-17-build-51-live/Hive-live-2026-12-17-build-51.apk",
+    "sha256": "7a55f8c77fc71f4159522237f50cf9dd35b7e11dd324d874b3593c2219fa4405",
+    "sourcePatch": "apk/archive/2026-12-17-build-51-live/source.patch",
+    "untrackedSourceFiles": [
+      "admin/tests/discovery-pages-db.test.mjs",
+      "admin/tests/request-budgets-db.test.mjs",
+      "admin/tests/staging-load.test.mjs",
+      "docs/PRODUCTION-READINESS-2026-12-17.md",
+      "scripts/staging-load.mjs",
+      "shared/src/commonMain/kotlin/com/homeapp/core/widgets/DiscoveryPagingControls.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/data/cloud/DiscoveryPager.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/DiscoveryPagerTest.kt",
+      "supabase/functions/_shared/request-budget.ts",
+      "supabase/migrations/20261218000000_request_budgets.sql",
+      "supabase/migrations/20261218001000_discovery_pages.sql"
+    ]
+  },
+  {
+    "versionCode": 52,
+    "versionName": "1.0.0-live.20261217.52",
+    "date": "2026-12-17",
+    "timeZone": "Africa/Nairobi",
+    "builtAtUtc": "2026-12-17T18:55:22.126Z",
+    "channel": "live",
+    "buildType": "debug",
+    "applicationId": "com.homeapp",
+    "commit": "1c03e3a4c637761cceadfe69b3be6707028e4103",
+    "dirty": true,
+    "notes": "Production hardening: request budgets, paged discovery, retry backoff; preserve area and distance in detail requests",
+    "apk": "apk/archive/2026-12-17-build-52-live/Hive-live-2026-12-17-build-52.apk",
+    "sha256": "5e4d2c3335f6694edd748b458499ff13d4767de2b3702cbef91cd876f313c38b",
+    "sourcePatch": "apk/archive/2026-12-17-build-52-live/source.patch",
+    "untrackedSourceFiles": [
+      "admin/tests/discovery-pages-db.test.mjs",
+      "admin/tests/request-budgets-db.test.mjs",
+      "admin/tests/staging-load.test.mjs",
+      "docs/PRODUCTION-HARDENING-2026-12-17.md",
+      "docs/PRODUCTION-READINESS-2026-12-17.md",
+      "scripts/staging-load.mjs",
+      "shared/src/commonMain/kotlin/com/homeapp/core/widgets/DiscoveryPagingControls.kt",
+      "shared/src/commonMain/kotlin/com/homeapp/data/cloud/DiscoveryPager.kt",
+      "shared/src/jvmTest/kotlin/com/homeapp/DiscoveryPagerTest.kt",
+      "supabase/functions/_shared/request-budget.ts",
+      "supabase/migrations/20261218000000_request_budgets.sql",
+      "supabase/migrations/20261218001000_discovery_pages.sql"
+    ]
   }
 ]

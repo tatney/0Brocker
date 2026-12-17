@@ -1,6 +1,11 @@
 name: Hosted health check
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '7,37 * * * *'
+concurrency:
+  group: hosted-health
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:

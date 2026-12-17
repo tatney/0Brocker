@@ -30,6 +30,7 @@ function fixture({role='admin',identityStatus=200,uploadFails=false,publishLost=
   calls.push({url,options});
   if(url.endsWith('/auth/v1/user'))return Response.json({id:userId,app_metadata:{role},user_metadata:{role:'admin'}},{status:identityStatus});
   assert.equal(options.headers.Authorization,'Bearer '+env.SUPABASE_SERVICE_ROLE_KEY);
+  if(url.endsWith('/rpc/reserve_edge_budget'))return Response.json({allowed:recent<10,retry_after:60});
   if(url.includes('image_hash=eq.'))return Response.json(assets);
   if(url.includes('created_by=eq.'))return Response.json(Array.from({length:recent},()=>({id:'recent'})));
   if(url.endsWith('/rest/v1/service_icon_assets')&&options.method==='POST'){assets.push(JSON.parse(options.body));return Response.json(null,{status:201});}
@@ -55,7 +56,7 @@ test('icon upload authenticates admin role, validates bytes and publishes only a
 });
 test('unauthenticated, forged-admin, oversized and invalid image requests cannot write storage',async()=>{
  for(const [config,make,status] of [[{},f=>f.request({},false),401],[{role:'user'},f=>f.request(),403],[{identityStatus:401},f=>f.request(),401],[{},f=>f.request({label:'Bad',png:Buffer.from('<svg/>').toString('base64')}),400],[{},f=>f.request({label:'Huge',png:'a'.repeat(200000)}),413],[{recent:10},f=>f.request(),429]]){
-  const f=fixture(config);assert.equal((await f.serve(make(f))).status,status);assert.equal(f.calls.some(c=>c.options.method==='POST'),false);
+  const f=fixture(config);assert.equal((await f.serve(make(f))).status,status);assert.equal(f.calls.some(c=>c.options.method==='POST'&&!c.url.endsWith('/rpc/reserve_edge_budget')),false);
  }
  const f=fixture();const preflight=await f.serve(new Request('https://example.invalid',{method:'OPTIONS'}));assert.equal(preflight.status,204);assert.equal(f.calls.length,0);
 });

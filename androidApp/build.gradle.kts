@@ -67,6 +67,21 @@ val appVersion = Properties().apply {
 }
 val trackedVersionCode = appVersion.getProperty("versionCode").toInt()
 val trackedVersionName = appVersion.getProperty("versionName")
+// Release credentials belong to the operator/CI secret store, never to source control.
+val releaseStore = providers.environmentVariable("HIVE_RELEASE_STORE_FILE").orNull
+val releaseStorePassword = providers.environmentVariable("HIVE_RELEASE_STORE_PASSWORD").orNull
+val releaseAlias = providers.environmentVariable("HIVE_RELEASE_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("HIVE_RELEASE_KEY_PASSWORD").orNull
+val releaseSigningReady = listOf(releaseStore, releaseStorePassword, releaseAlias, releaseKeyPassword).all { !it.isNullOrBlank() }
+val validateHiveReleaseSigning = tasks.register("validateHiveReleaseSigning") {
+    doLast {
+        check(releaseSigningReady) { "Release signing requires HIVE_RELEASE_STORE_FILE, HIVE_RELEASE_STORE_PASSWORD, HIVE_RELEASE_KEY_ALIAS and HIVE_RELEASE_KEY_PASSWORD." }
+        check(!isPreviewApp && !isLiveQaApp) { "Production release must use the live application identity." }
+        check(rootProject.file(releaseStore!!).isFile && !releaseStore.endsWith("debug.keystore", ignoreCase = true)) { "Provide an operator-owned release keystore." }
+        check(publicSetting("VITE_SUPABASE_URL").startsWith("https://") && publicCloudKey.isNotBlank()) { "Release requires public backend configuration." }
+    }
+}
+tasks.configureEach { if (name == "preReleaseBuild") dependsOn(validateHiveReleaseSigning) }
 
 android {
     namespace = "com.homeapp"
@@ -98,8 +113,18 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+    signingConfigs {
+        if (releaseSigningReady) create("hiveRelease") {
+            storeFile = rootProject.file(releaseStore!!)
+            storePassword = releaseStorePassword
+            keyAlias = releaseAlias
+            keyPassword = releaseKeyPassword
+        }
+    }
     buildTypes {
         release {
+            isDebuggable = false
+            if (releaseSigningReady) signingConfig = signingConfigs.getByName("hiveRelease")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

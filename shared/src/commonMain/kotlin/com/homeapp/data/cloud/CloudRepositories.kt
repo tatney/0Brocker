@@ -42,7 +42,10 @@ class CloudMarketplaceRepository: MarketplaceRepository {
         (area?.let { SupabaseGateway.areaCatalog("provider_catalog",it.id) } ?: SupabaseGateway.catalog("provider_catalog",catalogLocation())).rows().map(::provider)
     }
     override fun observeProvidersByCategory(category: String) = observeAllProviders().map {rows->rows.filter {it.category.equals(category,true)}}
-    override fun observeProviderById(id: Long) = observeAllProviders().map {rows->rows.firstOrNull {it.id==id}}
+    override fun observeProviderById(id: Long) = areaDiscoveryFlow<ServiceProvider?>(null) { area ->
+        val point=com.homeapp.features.services.map.UserLocation.point.value.takeIf { com.homeapp.features.coverage.CoverageSelection.choice.value.useDevice }
+        discoveryPage("provider","",json("id" to id,"area" to area?.id,"lat" to point?.lat,"lng" to point?.lng),null,::provider).items.firstOrNull()
+    }
     override suspend fun searchProviders(query: String) = SupabaseGateway.catalog("provider_catalog").rows().map(::provider).filter { com.homeapp.features.services.map.serviceQueryMatches(it, query) }
     private suspend fun booking(row: JsonObject): Booking {
         val me=(AppContainer.authRepository.observeSession().first() as? AuthState.SignedIn)?.user?.id?:0L
@@ -77,12 +80,14 @@ class CloudMarketplaceRepository: MarketplaceRepository {
     override suspend fun insertReview(review: Review) { SupabaseGateway.rpc("submit_booking_review",json("p_booking" to review.bookingId,"p_scores" to JsonArray(listOf(review.quality,review.professionalism,review.timeliness,review.communication,review.valueRating,review.overall).map(::JsonPrimitive)),"p_comment" to review.comment)) }
 }
 class CloudPropertyRepository: PropertyRepository {
-    private fun property(r: JsonObject) = Property(r.long("id"),r.string("title"),r.string("location"),r.string("city"),r.string("listing_type"),r.string("asset_type"),r.string("property_category"),r.long("price_ugx"),r.string("price_label"),r.double("rating"),true,r.string("bedrooms"),r.string("emoji"),1000000000000L+r.long("owner_id"),r.string("owner_name"),true,r.double("ownership_valid_until").toLong(),(r["map_latitude"] as? JsonPrimitive)?.doubleOrNull,(r["map_longitude"] as? JsonPrimitive)?.doubleOrNull,r.string("virtual_tour_url").takeIf { com.homeapp.features.property.validVirtualTourUrl(it) },r["tour_media"]?.toString() ?: "[]")
+    internal fun property(r: JsonObject) = Property(r.long("id"),r.string("title"),r.string("location"),r.string("city"),r.string("listing_type"),r.string("asset_type"),r.string("property_category"),r.long("price_ugx"),r.string("price_label"),r.double("rating"),true,r.string("bedrooms"),r.string("emoji"),1000000000000L+r.long("owner_id"),r.string("owner_name"),true,r.double("ownership_valid_until").toLong(),(r["map_latitude"] as? JsonPrimitive)?.doubleOrNull,(r["map_longitude"] as? JsonPrimitive)?.doubleOrNull,r.string("virtual_tour_url").takeIf { com.homeapp.features.property.validVirtualTourUrl(it) },r["tour_media"]?.toString() ?: "[]")
     override fun observeAll() = areaDiscoveryFlow(emptyList<Property>()) { area -> (area?.let { SupabaseGateway.areaCatalog("property_catalog",it.id) } ?: SupabaseGateway.catalog("property_catalog")).rows().map(::property)}
     override fun search(query: String) = observeAll().map {it.filter {p->p.title.contains(query,true)||p.location.contains(query,true)||p.city.contains(query,true)}}
     override fun observeByType(type: String) = observeAll().map {it.filter {p->p.listingType==type}}
     override fun observeByFilters(listingType: String?,assetType: String?,category: String?) = observeAll().map {it.filter {p->(listingType==null||p.listingType==listingType)&&(assetType==null||p.assetType==assetType)&&(category==null||p.category==category)}}
-    override fun observeById(id: Long) = observeAll().map {it.firstOrNull {p->p.id==id}}
+    override fun observeById(id: Long) = areaDiscoveryFlow<Property?>(null) { area ->
+        discoveryPage("property","",json("id" to id,"area" to area?.id),null,::property).items.firstOrNull()
+    }
     override fun observeFavoriteProperties() = combine(observeAll(),cloudFlow(emptyList<Long>()) {SupabaseGateway.read("property_favorites?select=property_id").rows().map {it.long("property_id")}}) {rows,ids->rows.filter {it.id in ids}}
     override fun isFavorite(id: Long) = cloudFlow(false) { SupabaseGateway.read("property_favorites?select=property_id&property_id=eq.$id").rows().isNotEmpty() }
     override suspend fun toggleFavorite(id: Long) {

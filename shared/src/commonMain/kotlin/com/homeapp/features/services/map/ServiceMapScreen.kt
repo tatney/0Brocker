@@ -133,7 +133,8 @@ fun ServiceMapScreen(
     val viewport=viewModel.viewport
     val uiState by viewModel.uiState.collectAsState()
     val eligible by viewModel.providers.collectAsState()
-    val all by remember{com.homeapp.data.AppContainer.marketplaceRepository.observeAllProviders()}.collectAsState(emptyList())
+    val paging by viewModel.paging.collectAsState()
+    val all by remember{if(com.homeapp.data.cloud.CloudRuntime.enabled)viewModel.providers else com.homeapp.data.AppContainer.marketplaceRepository.observeAllProviders()}.collectAsState(emptyList())
     val userLocation by viewModel.userLocation.collectAsState()
     val coverageChoice by com.homeapp.features.coverage.CoverageSelection.choice.collectAsState()
     val areaBrowsing = !coverageChoice.useDevice
@@ -143,7 +144,8 @@ fun ServiceMapScreen(
     val previewMap=com.homeapp.data.cloud.CloudRuntime.preview&&userLocation==null
     val source=if(previewMap||areaBrowsing)all.filter{it.lat.isFinite()&&it.lng.isFinite()&&it.lat in -90.0..90.0&&it.lng in -180.0..180.0&&it.lng!=0.0}else eligible
     val hasSearch=uiState.searchQuery.isNotBlank()
-    val displayed=serviceMapResults(source,uiState.searchQuery,uiState.selectedCategory,ratingOnly,uiState.sortBy)
+    val displayed=if(com.homeapp.data.cloud.CloudRuntime.enabled)source.filter{!ratingOnly||it.rating>=4.5}
+        else serviceMapResults(source,uiState.searchQuery,uiState.selectedCategory,ratingOnly,uiState.sortBy)
     LaunchedEffect(displayed.map{it.id}){if(displayed.none{it.id==uiState.selectedProvider?.id})viewModel.onProviderSelect(displayed.firstOrNull())}
     val selected=displayed.firstOrNull{it.id==uiState.selectedProvider?.id}
     val mapCenter = remember(userLocation, source.firstOrNull()?.id,areaBrowsing) { (if(areaBrowsing)null else userLocation) ?: source.firstOrNull()?.let { GeoPoint(it.lat,it.lng) } ?: GeoPoint(0.3476,32.5825) }
@@ -231,6 +233,7 @@ fun ServiceMapScreen(
                     }
                     Text(deviceLocationStatus, style=MaterialTheme.typography.bodySmall, color=ServicesBrand.Muted)
                     com.homeapp.features.coverage.CoveragePanel(if(uiState.selectedCategory==ServiceCategory.ALL)"SERVICES" else uiState.selectedCategory.name)
+                    if(com.homeapp.data.cloud.CloudRuntime.enabled)com.homeapp.core.widgets.DiscoveryPagingControls(paging,viewModel::loadMore,viewModel::refresh)
                     if(areaBrowsing) Text("Browsing an area. Availability is confirmed for your service address when booking.",style=MaterialTheme.typography.bodySmall)
                     TextButton(onClick={UserLocation.request()}) { Text("Refresh my location") }
                     Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
