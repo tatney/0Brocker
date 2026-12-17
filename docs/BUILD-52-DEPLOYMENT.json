@@ -1,0 +1,27 @@
+{
+  "verifiedAt": "2026-12-17T19:05:34.418Z",
+  "site": "https://0brocker-admin.vercel.app",
+  "download": "https://0brocker-admin.vercel.app/download",
+  "release": "https://github.com/tatney/0Brocker/releases/tag/hive-live-build-52",
+  "versionCode": 52,
+  "bytes": 111528041,
+  "sha256": "5e4d2c3335f6694edd748b458499ff13d4767de2b3702cbef91cd876f313c38b",
+  "manifestStatus": 200,
+  "redirectStatus": 307,
+  "apkStatus": 200,
+  "deployment": "dpl_6p6q8rsjYJumUdJvG5MPodgMZW62",
+  "previousDeployment": "dpl_HJGkjz1bXfJDjawaCpcE73EMbY7F",
+  "sourceCommit": "2b6b94fbee09391db6ed8634791aa3dd0c4edf08",
+  "branch": "feature/v1-owner-marketplace",
+  "releaseTag": "hive-live-build-52",
+  "distribution": "Debug-signed live testing prerelease",
+  "checks": {
+    "adminBrowserTests": 18,
+    "hostedDesktopMobileLogin": "passed",
+    "securityHeaders": "passed",
+    "publicApkDownloadHash": "matched",
+    "backendDiscovery": "4 endpoints passed",
+    "device": "Samsung SM-A805F update installation, version 52 and successful launch verified"
+  },
+  "monitoring": "Workflow pushed on feature branch. Scheduled execution still requires default-branch merge and repository secrets; alert delivery is unverified."
+}
